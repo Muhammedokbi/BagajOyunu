@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Bagaj korku oyunu</title>
+<link rel="artifact-thumbnail" href="gorsel/kapak.jpg">
+<meta name="claude:search" content="Bagaj, tarayıcıda oynanan birinci şahıs Türkçe korku oyunu ve onu başlatan üç dakikalık kısa film. Yağmurlu bir ormanda el feneriyle dolaşılır, dört çivi toplanır, yer altındaki dehlizden bir beden çıkarılıp yakılır; bu sırada Bertuğ adlı bir cin duyar, arar ve kovalar. Yaklaşık bir saatlik hikâye, altı bölüm, iki son, kayıt, harita, klavye, fare, dokunmatik ve oyun kolu desteği vardır. Karanlık, sisli, sinematik görünümlü; hayatta kalma korkusu türünde.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050608">
+<link rel="stylesheet" href="./css/yazi.css">
+<link rel="stylesheet" href="./css/site.css">
+<link rel="stylesheet" href="./css/oyun.css">
+<script type="importmap">{ "imports": { "three": "./lib/three.module.min.js" } }</script>
+</head>
+<body data-mod="site">
+
+<div id="site">
+  <header id="film-bolumu">
+    <video id="film" poster="./gorsel/film-kapak.jpg" controls playsinline preload="metadata" aria-label="Bagaj, üç dakikalık kısa film"></video>
+    <div id="giris-yazi">
+      <h1 class="gizli-ad">Bagaj</h1>
+      <p>Önce film: üç dakika, bir araba, bir bagaj.<br>Sonra oyun: aynı orman, bir saat, bir beden.</p>
+      <div class="dugmeler">
+        <button id="devam" type="button" class="ana" hidden>Kaldığı yerden</button>
+        <button id="yeni" type="button" class="ana">Oyuna başlayınız</button>
+        <button id="izle" type="button" class="yan">Filmi izleyiniz</button>
+      </div>
+      <div id="kayitsatir"><p class="kucuk" id="kayitbilgi"></p><button id="esitle" type="button" hidden>Kaydı hesapla eşitleyiniz</button></div>
+    </div>
+  </header>
+
+  <main>
+    <section id="hikaye">
+      <img src="./gorsel/o.jpg" alt="Yağmurlu ormanda, el fenerinin ucunda duran yarı çıplak, sakallı, sıska bir adam: Bertuğ" loading="lazy" width="1280" height="720">
+      <div>
+        <h2>Üç gün sonra, aynı yolda</h2>
+        <p>6 Kasım 2024. Orman muhafızı Yiğit, telsizden gelen ihbar üzerine gece yarısı eski orman yoluna çıkar. Yol bitmez, aynı tabela tekrar tekrar geçer. Vardığında araba boştur, dörtlüleri yanıyordur, bagajdan ses geliyordur.</p>
+        <p>Dört defineci yerin altındaki bir mahzeni açmış, bedeni taşa bağlayan dört demir çiviyi sökmüş. Aşağıya dört kişi inmiş, yukarı beş kişi çıkmış. Beşincisi Bertuğ.</p>
+        <p>Bağlanmadan yanmıyor, yanmadan durmuyor. Dört çivi bulunacak, beden bağlanacak, hızarın kazanına kadar sırtta taşınacak.</p>
+      </div>
+    </section>
+
+    <section id="kimler">
+      <h2>Kim kim</h2>
+      <dl>
+        <div class="biz"><dt>Yiğit</dt><dd>Oyunda yönetilen kişi. Orman muhafızı, direksiyonda o var. İnsan, cin değil.</dd></div>
+        <div class="cin"><dt>Bertuğ</dt><dd>Cin. 1961'de ormana gömülmüş. Filmde bagajdaki oydu, oyunda kovalayan o.</dd></div>
+        <div><dt>Erdem</dt><dd>Telsizin öbür ucundaki ses. Merkezde gece nöbetinde.</dd></div>
+        <div><dt>Kadir</dt><dd>Yiğit'in devriye arkadaşı. Yan koltukta oturuyor, yol boyunca tek kelime etmiyor.</dd></div>
+        <div><dt>Ömer</dt><dd>Filmdeki sürücü. Bagajdan sağ çıktı, su değirmeninde saklanıyor. Çivisi çarkın göbeğinde.</dd></div>
+        <div><dt>Okbi ve Mehdi</dt><dd>Hızarın ustası ve yanındaki genç işçi. Üç gecedir kapıyı içeriden zincirlemiş bekliyorlar.</dd></div>
+        <div><dt>Devrim</dt><dd>Kulübenin nöbetçisi. Üç gecedir orada, telsizi ölü. Kapıyı dinlemekten uyuyamıyor.</dd></div>
+        <div><dt>Alperen</dt><dd>Dört çiviyi söken defineci. Kampta, ateşin başında bekliyor. Kendininkini dışarı gömmüş.</dd></div>
+        <div><dt>Ozan</dt><dd>Yangın kulesinin tepesinde. Çivisini kilitli dolaba koymuş, aşağı inmiyor.</dd></div>
+        <div><dt>Berk</dt><dd>Türbenin önünde, elinde kürekle bekliyor. Çivisi doğru ölünün başucunda.</dd></div>
+      </dl>
+    </section>
+
+    <section id="bolumler" aria-label="Bölümler">
+      <h2>Altı bölüm, yaklaşık bir saat</h2>
+      <ol id="bolumliste"></ol>
+    </section>
+
+    <section id="o-nasil">
+      <div>
+        <h2>O nasıl avlanıyor</h2>
+        <dl>
+          <dt>Görüyor</dt><dd>Yanan fener uzaktan belli oluyor. Fener kapanınca ve eğilince görüş mesafesi yarıya iniyor.</dd>
+          <dt>Duyuyor</dt><dd>Koşmak, suya basmak, kapı açmak ve dedektör ses çıkarıyor. Atılan taş başka yere çekiyor.</dd>
+          <dt>Arıyor</dt><dd>Dolapların, yatak altlarının, lahitlerin önünde durup dinliyor. Nefes tutulmazsa buluyor.</dd>
+          <dt>Yavaşlıyor</dt><dd>Kovalarken arkaya dönüp yüzüne ışık tutulursa gözünü kapatıyor, ağırlaşıyor. En çok Kâbus'ta işe yarıyor.</dd>
+          <dt>Kaçıyor</dt><dd>İşaret fişeğinin ışığına ve son bölümlerde bulunan tüfeğe dayanamıyor. İkisi de az.</dd>
+          <dt>Taş atıyor</dt><dd>Kovalarken durup taş savuruyor. Değen taş yavaşlatıyor, feneri de söndürebiliyor.</dd>
+        </dl>
+      </div>
+      <div>
+        <h2>O nasıl avlanıyor</h2>
+        <dl>
+          <dt>Görüyor</dt><dd>Yanan fener uzaktan belli oluyor. Fener kapanınca ve eğilince görüş mesafesi yarıya iniyor.</dd>
+          <dt>Duyuyor</dt><dd>Koşmak, suya basmak, kapı açmak ve dedektör ses çıkarıyor. Atılan taş başka yere çekiyor.</dd>
+          <dt>Arıyor</dt><dd>Dolapların, yatak altlarının, lahitlerin önünde durup dinliyor. Nefes tutulmazsa buluyor.</dd>
+          <dt>Yavaşlıyor</dt><dd>Kovalarken arkaya dönüp yüzüne ışık tutulursa gözünü kapatıyor, ağırlaşıyor. En çok Kâbus'ta işe yarıyor.</dd>
+          <dt>Kaçıyor</dt><dd>İşaret fişeğinin ışığına ve son bölümlerde bulunan tüfeğe dayanamıyor. İkisi de az.</dd>
+          <dt>Çöküyor</dt><dd>Yanında dua okununca olduğu yere çöküp kulaklarını kapatıyor. Yeniden okumak için beklemek gerekiyor.</dd>
+        </dl>
+      </div>
+      <div>
+        <h2>O nasıl avlanıyor</h2>
+        <dl>
+          <dt>Görüyor</dt><dd>Yanan fener uzaktan belli oluyor. Fener kapanınca ve eğilince görüş mesafesi yarıya iniyor.</dd>
+          <dt>Duyuyor</dt><dd>Koşmak, suya basmak, kapı açmak ve dedektör ses çıkarıyor. Atılan taş başka yere çekiyor.</dd>
+          <dt>Arıyor</dt><dd>Dolapların, yatak altlarının, lahitlerin önünde durup dinliyor. Nefes tutulmazsa buluyor.</dd>
+          <dt>Yavaşlıyor</dt><dd>Kovalarken arkaya dönüp yüzüne ışık tutulursa gözünü kapatıyor, ağırlaşıyor. En çok Kâbus'ta işe yarıyor.</dd>
+          <dt>Kaçıyor</dt><dd>İşaret fişeğinin ışığına ve son bölümlerde bulunan tüfeğe dayanamıyor. İkisi de az.</dd>
+          <dt>Kapatıyor</dt><dd>Yakaladığını arabanın bagajına koyuyor. Oradan çıkmak mümkün, ama gürültüsüz değil.</dd>
+        </dl>
+      </div>
+      <figure><canvas id="siteharita" width="900" height="900" role="img" aria-label="Karaçam ormanının haritası: araba, çukur, kulübe, kamp, değirmen, kule, mezarlık ve hızar"></canvas></figure>
+    </section>
+
+    <section id="kontroller">
+      <h2>Kontroller</h2>
+      <div class="ikili">
+        <table><caption>Klavye ve fare</caption><tbody>
+          <tr><th>W A S D</th><td>Yürüme</td></tr><tr><th>Fare</th><td>Bakma</td></tr><tr><th>Shift</th><td>Koşma</td></tr><tr><th>C</th><td>Eğilme</td></tr><tr><th>E</th><td>Kullanma, basılı tutma</td></tr><tr><th>F</th><td>Fener</td></tr><tr><th>R</th><td>Pil değiştirme</td></tr><tr><th>G</th><td>İşaret fişeği</td></tr><tr><th>Q</th><td>Taş atma</td></tr><tr><th>T</th><td>Dua okuma, basılı tutarak</td></tr><tr><th>Sol tık, V</th><td>Tüfek, son bölümlerde</td></tr><tr><th>Boşluk</th><td>Saklanırken nefes tutma</td></tr><tr><th>M</th><td>Harita, kâğıtlar, eşyalar</td></tr><tr><th>Esc</th><td>Duraklatma, fareyi serbest bırakma</td></tr><tr><th>Arabada</th><td>W gaz, S fren, A ve D direksiyon, F uzun far</td></tr>
+        </tbody></table>
+        <div><table><caption>Telefon ve tablet</caption><tbody>
+          <tr><th>Sol taraf</th><td>Sürükleyince yürür, sonuna kadar itince koşar</td></tr><tr><th>Sağ taraf</th><td>Sürükleyince bakar</td></tr><tr><th>El düğmesi</th><td>Kullanma, basılı tutma</td></tr><tr><th>Diğerleri</th><td>Fener, eğilme, taş, fişek, dua, tüfek, harita</td></tr><tr><th>Arabada</th><td>Sol parmak yukarı gaz, aşağı fren, yana direksiyon</td></tr><tr><th>Yön</th><td>Telefon yatay tutulunca daha rahat</td></tr>
+        </tbody></table>
+        <table><caption>Oyun kolu</caption><tbody>
+          <tr><th>Çubuklar</th><td>Sol yürütür, sağ baktırır</td></tr><tr><th>A, B, X, Y</th><td>Kullanma, eğilme, fener, harita</td></tr><tr><th>LB, RB</th><td>Taş, işaret fişeği</td></tr><tr><th>Yön tuşları</th><td>Yukarı dua, sağ tüfek, aşağı pil</td></tr><tr><th>LT, RT</th><td>Nefes tutma, koşma</td></tr><tr><th>Start</th><td>Duraklatma</td></tr><tr><th>Arabada</th><td>RT gaz, LT fren, sol çubuk direksiyon</td></tr>
+        </tbody></table></div>
+      </div>
+      <p>Oyun her adımda kendiliğinden kaydediyor.</p>
+    </section>
+  </main>
+
+  <footer>
+    <claude-share></claude-share>
+    <p>Cinayet, ceset, kan, ani yüksek ses ve parlayan ışık içerir. 16 yaş ve üzeri için.</p>
+    <p>Kişiler, yerler ve plaka hayal ürünüdür. Film ve oyundaki ara sahneler <a href="https://www.theatrejs.com/">Theatre.js</a> ile kurgulandı, görüntü <a href="https://threejs.org/">Three.js</a> ile çiziliyor. Yazı tipi Barlow (SIL OFL). Konuşmalar CC0 lisanslı Piper Türkçe sesleriyle üretildi.</p>
+  </footer>
+</div>
+
+<div id="oyun" hidden>
+  <canvas id="tuval" tabindex="-1" aria-label="Oyun ekranı"></canvas>
+
+  <div id="hud" class="gizli">
+    <div id="hedef" aria-live="polite"></div>
+    <div id="bildirim" aria-live="polite"></div>
+    <div id="goz" aria-hidden="true" data-t="0" hidden><svg viewBox="0 0 120 68"><defs><clipPath id="gozkirp"><path id="gozk" d="M6 34Q60 33 114 34Q60 35 6 34Z"/></clipPath><radialGradient id="gozr"><stop offset="0" stop-color="#ff7a3c"/><stop offset=".55" stop-color="#b3200f"/><stop offset="1" stop-color="#3a0a05"/></radialGradient></defs><g clip-path="url(#gozkirp)"><path id="goza" d="M6 34Q60 33 114 34Q60 35 6 34Z"/><path class="damar" d="M8 34q12-5 20-3t10-3M14 37q10 1 16-1t9 4M112 34q-12-6-19-3t-11-4M107 37q-9 2-15-1t-10 4M36 45q7-5 9-3M84 46q-7-6-10-3"/><g id="gozi"><circle cx="60" cy="33" r="14.5" fill="url(#gozr)"/><ellipse id="gozb" cx="60" cy="33" rx="6" ry="10.5"/><circle cx="55" cy="27.5" r="2.2" fill="#fff8e8" opacity=".85"/></g></g><path id="gozc" class="cizgi" d="M6 34Q60 33 114 34Q60 35 6 34Z"/><path id="gozu" class="cizgi ince" d="M12 30Q60 24 108 30"/></svg><span id="gozy">Gizlenme %100</span></div>
+    <i id="nisangah"></i>
+    <div id="ipucu" hidden><kbd id="iptus">E</kbd><b id="ipad"></b><span id="ipek"></span><i id="ipbar"></i></div>
+    <i id="soluk"></i>
+    <div id="cep"><span id="pilc" title="Fener"><i></i><i></i><i></i><i></i><i></i></span><span title="Yedek pil"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 2.5h5V5H15v12.5H5V5h2.5z"/></svg><b id="pils">0</b></span><span id="fisekk" title="İşaret fişeği" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7l3-5 3 5v10.5H7z"/></svg><b id="fiseks">0</b></span><span id="tufekk" title="Tüfek fişeği" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 2.5h7v10h-7zM6.5 12.5h7v5h-7zM8.7 15h2.6"/></svg><b id="tufeks">0</b></span><span id="duak" title="Dua"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M9.2 17.5C5.6 15.9 3 12 3 5.6c1.5-.5 2.6.3 2.9 1.8l1 3.6 2.3 2.2zM10.8 17.5C14.4 15.9 17 12 17 5.6c-1.5-.5-2.6.3-2.9 1.8l-1 3.6-2.3 2.2z"/></svg>Dua <b id="duas">hazır</b></span><span id="olumk" title="Kaç kere ölündü"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5c-4 0-6.6 2.7-6.6 6.2 0 2.2 1 3.7 2.4 4.6v3.2h8.4v-3.2c1.4-.9 2.4-2.4 2.4-4.6 0-3.5-2.6-6.2-6.6-6.2zM8.3 16.5v-2m3.4 2v-2"/><circle cx="7.4" cy="9.2" r="1.3"/><circle cx="12.6" cy="9.2" r="1.3"/></svg>Ölüm <b id="olums">0</b></span></div>
+  </div>
+  <p id="altyazi2" aria-live="polite"></p>
+  <div id="bolumad" aria-hidden="true"></div>
+  <div id="sonyazi" hidden><strong>BAGAJ</strong><span id="sonalt"></span></div>
+  <button id="atla" type="button" hidden>Sahneyi geçiniz <kbd>Boşluk</kbd></button>
+  <button id="tikla" type="button" hidden>Bakmak için ekrana tıklayınız</button>
+
+  <div id="dua" aria-hidden="true"></div>
+  <div id="mini" class="pano" hidden><p>Çalıştırma ipi</p><div class="ray"><i class="bolge"></i><i class="igne"></i></div><p class="kucuk"><span class="ytus">İğne kızıl aralıktayken <kbd>E</kbd> ile çekiniz.</span><span class="ydokun">İğne kızıl aralıktayken el düğmesine basınız.</span><span class="ykol">İğne kızıl aralıktayken <kbd>E</kbd> ile çekiniz.</span> <b id="minin">0/3</b></p><button id="minikapat" type="button">Bırakınız</button></div>
+  <div id="nisan" class="pano" hidden><div class="serit"><div id="nisanh"></div><b id="nisans">00</b></div><ul id="nisanl"></ul><p class="kucuk"><span class="ytus">Fareyle ya da A ve D ile nişanı kırmızı lambalara getiriniz. Bitince <kbd>E</kbd> tuşuna basınız.</span><span class="ydokun">Parmağı yana kaydırıp nişanı kırmızı lambalara getiriniz. Bitince el düğmesine basınız.</span><span class="ykol">Sağ çubukla nişanı kırmızı lambalara getiriniz. Bitince <kbd>E</kbd> düğmesine basınız.</span></p></div>
+  <div id="bagaj" hidden><i class="hava"></i><p id="bagajm"></p><button id="tekme" type="button">Tekme atınız <kbd>E</kbd></button><i class="itme"></i></div>
+  <div id="kilit" class="perde" role="dialog" aria-modal="true" aria-labelledby="kilitb" hidden><div class="kutu"><h2 id="kilitb"></h2><p id="kilita"></p><div id="hane"></div><div class="tuslar"><button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" data-k="kapat">Çıkış</button><button type="button" data-k="0">0</button><button type="button" data-k="sil">Sil</button></div></div></div>
+  <div id="notk" class="perde" role="dialog" aria-modal="true" aria-labelledby="nota" hidden><article id="notic"><h2 id="nota"></h2><div id="notm"></div><button id="notkapat" type="button">Kapatınız</button></article></div>
+  <div id="harita" class="perde" role="dialog" aria-modal="true" aria-label="Harita ve eşyalar" hidden><div class="genis"><nav id="sekmeler" role="tablist"><button type="button" role="tab" data-s="harita">Harita</button><button type="button" role="tab" data-s="kagit">Kâğıtlar</button><button type="button" role="tab" data-s="esya">Eşyalar</button><button type="button" id="haritakapat" class="kapat">Kapatınız</button></nav><div id="s_harita"><canvas id="haritac"></canvas></div><div id="s_kagit" hidden><div id="kagitl"></div><div id="kagitm"></div></div><div id="s_esya" hidden><ul id="esyal"></ul><p id="sureyaz" class="kucuk"></p></div></div></div>
+
+  <div id="dokun" hidden>
+    <i id="cubuk"><i></i></i>
+    <button type="button" data-t="kullan" class="buyuk" aria-label="Kullan"><svg viewBox="0 0 24 24"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-5.8a1.5 1.5 0 0 1 3 0V10m0-3.6a1.5 1.5 0 0 1 3 0V14c0 4-2.4 7-6 7s-5-1.7-6.6-4.6L3.9 13a1.4 1.4 0 0 1 2.3-1.6L9 14.3z"/></svg></button>
+    <button type="button" data-t="fener" aria-label="Fener"><svg viewBox="0 0 24 24"><path d="M8 3h8v4l-2 3v11h-4V10L8 7zM12 12v3"/></svg></button>
+    <button type="button" data-t="egil" aria-label="Eğil"><svg viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg></button>
+    <button type="button" data-t="tas" aria-label="Taş at"><svg viewBox="0 0 24 24"><path d="m5 14 3-6 6-2 5 4 0 6-5 3-7-1z"/></svg></button>
+    <button type="button" data-t="fisek" aria-label="İşaret fişeği"><svg viewBox="0 0 24 24"><path d="M9 21V9l3-6 3 6v12zM9 13h6"/></svg></button>
+    <button type="button" data-t="dua" aria-label="Dua oku"><svg viewBox="0 0 24 24"><path d="M11 21C6.8 19 3.8 14.4 3.8 6.8c1.8-.6 3 .4 3.4 2.1l1.2 4.3 2.6 2.6zM13 21c4.2-2 7.2-6.6 7.2-14.2-1.8-.6-3 .4-3.4 2.1l-1.2 4.3-2.6 2.6z"/></svg></button>
+    <button type="button" data-t="tufek" aria-label="Tüfekle ateş et"><svg viewBox="0 0 24 24"><path d="M3 9.5h13l5 2.6v3.4h-3.4L15 13H9.5L8 15.5H6.4L7 13H3zM3 11.2h11"/></svg></button>
+    <button type="button" data-t="pil" aria-label="Pil değiştir"><svg viewBox="0 0 24 24"><path d="M9.5 3h5v2.5H17V21H7V5.5h2.5zM12 9v6m-3-3h6"/></svg></button>
+    <button type="button" data-t="nefes" aria-label="Nefes tut">Nefes</button>
+    <button type="button" data-t="harita" aria-label="Harita"><svg viewBox="0 0 24 24"><path d="m4 6 5-2 6 2 5-2v14l-5 2-6-2-5 2zM9 4v14m6-12v14"/></svg></button>
+    <button type="button" data-t="duraklat" aria-label="Duraklat"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  </div>
+
+  <div id="girisfilm" hidden><video id="girisv" playsinline preload="none" aria-label="Açılış filmi"></video><button id="filmigec" type="button">Filmi geçiniz <kbd>Boşluk</kbd></button><p id="arkada" class="kucuk"></p></div>
+  <div id="yukleme" hidden><strong>Bagaj</strong><i class="lamba sol"></i><i class="lamba sag"></i><p id="yukd">Orman hazırlanıyor</p><progress id="yukp" max="100" value="0" aria-label="Yükleniyor"></progress></div>
+
+  <div id="duraklat" class="perde" role="dialog" aria-modal="true" aria-label="Duraklatıldı" hidden><div class="kutu">
+    <h2>Duraklatıldı</h2><button id="surdur" type="button" class="ana">Oyuna dönünüz</button><button id="sonkayit" type="button">Son kayda dönünüz</button><button id="surusgec" type="button" hidden>Sürüşü geçiniz</button><button id="ayarac" type="button">Ayarlar</button><button id="cikis" type="button">Siteye dönünüz</button><p class="kucuk" id="durbilgi"></p></div></div>
+  <div id="olum" class="perde" role="dialog" aria-modal="true" aria-label="Hava bitti" hidden><div class="kutu"><h2>Hava bitti</h2><p>Bagaj bir daha açılmadı. Üç gün sonra radyoda bir muhafızın adı geçti.</p><button id="olumdevam" type="button" class="ana">Son kayda dönünüz</button><button id="olumcik" type="button">Siteye dönünüz</button></div></div>
+  <div id="bitti" class="perde" role="dialog" aria-modal="true" aria-label="Oyun bitti" hidden><div class="kutu"><h2 id="bittib"></h2><p id="bittim"></p><button id="bittisite" type="button" class="ana">Siteye dönünüz</button></div></div>
+</div>
+
+<dialog id="baslangic" aria-labelledby="basb"><form method="dialog">
+  <h2 id="basb">Yeni oyun</h2>
+  <fieldset><legend>Zorluk</legend><label><input type="radio" name="zorluk" value="hikaye" id="z1"><b>Hikâye</b><span>O daha yavaş, fener uzun dayanır.</span></label><label><input type="radio" name="zorluk" value="korku" id="z2" checked><b>Korku</b><span>Tasarlandığı gibi.</span></label><label><input type="radio" name="zorluk" value="kabus" id="z3"><b>Kâbus</b><span>Hızlı, keskin kulaklı, pil az. Işık tutulunca yavaşlar.</span></label></fieldset>
+  <p class="kucuk" id="uyarikayit"></p>
+  <div class="dugmeler"><button id="basla" type="button" class="ana">Filmle başlayınız</button><button value="iptal" class="yan">Vazgeçiniz</button></div>
+</form></dialog>
+
+<dialog id="ayarlar" aria-labelledby="ayb"><form method="dialog">
+  <h2 id="ayb">Ayarlar</h2>
+  <label>Ses <input type="range" id="a_ses" min="0" max="1" step="0.05"></label><label>Müzik <input type="range" id="a_muzik" min="0" max="1" step="0.05"></label><label>Bakış hızı <input type="range" id="a_hassas" min="0.3" max="2.5" step="0.05"></label><label>Parlaklık <input type="range" id="a_parlaklik" min="0.6" max="2.2" step="0.05"></label><label>Görüş açısı <input type="range" id="a_fov" min="58" max="88" step="1"></label>
+  <label>Görüntü <select id="a_kalite"><option value="oto">Otomatik</option><option value="dusuk">Düşük</option><option value="orta">Orta</option><option value="yuksek">Yüksek</option></select></label>
+  <label class="kutucuk"><input type="checkbox" id="a_altyazi"> Altyazı</label><label class="kutucuk"><input type="checkbox" id="a_sarsinti"> Kamera sallanması</label><label class="kutucuk"><input type="checkbox" id="a_flas"> Az ışık parlaması</label><label class="kutucuk"><input type="checkbox" id="a_ters"> Ters dikey bakış</label>
+  <div class="dugmeler"><button class="ana" value="tamam">Tamam</button></div>
+</form></dialog>
+
+<section id="hata" role="alert" hidden><h2>Oyun burada açılamadı</h2><p id="hatametin"></p><button type="button" id="hatayenile">Yeniden deneyiniz</button></section>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

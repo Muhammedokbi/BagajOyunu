@@ -1,0 +1,1 @@
+{"name":"bagaj-oyun","version":"1.0.0","private":true,"type":"module","description":"BAGAJ: film ile açılan, tarayıcıda oynanan birinci şahıs korku oyunu","scripts":{"start":"node araclar/sunucu.mjs"}}
