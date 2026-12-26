@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Bagaj kurgu masası</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="./css/film.css">
+<style>#perde{aspect-ratio:2.39;height:auto}#not{position:fixed;left:50%;top:44%;translate:-50% 0;margin:0;color:#b3ada0;pointer-events:none}</style>
+<script type="importmap">{ "imports": { "three": "./lib/three.module.min.js" } }</script>
+<script>window.process ??= { env: { NODE_ENV: 'production' } };</script>
+<!-- Theatre Studio yalnızca kurgu sırasında gerekir; AGPL lisanslı olduğu için projeye gömülmedi, CDN'den gelir. -->
+<script src="https://cdn.jsdelivr.net/npm/@theatre/browser-bundles@0.7.2/dist/core-and-studio.js"></script>
+</head>
+<body data-mod="film">
+<main id="sinema"><div id="perde"><canvas id="tuval"></canvas></div></main>
+<p id="not">Sahne kuruluyor…</p>
+<script type="module">
+// Kurgu masası: bütün anahtar kareler Theatre Studio'da açılır.
+// Zaman çizelgesi için solda Film sayfası seçilir. Dışa aktarılan JSON,
+// src/film/bagaj.theatre-project-state.json dosyasının yerine konur.
+window.Theatre.studio.initialize();
+const [{ Dunya }, { Film }] = await Promise.all([import('./src/dunya/dunya.js'), import('./src/film/sahne.js')]);
+await Promise.all(['500 40px "Barlow Condensed"', '700 40px "Barlow Condensed"'].map((f) => document.fonts.load(f)));
+const film = new Film(await (await fetch('./src/film/bagaj.theatre-project-state.json')).json()); await film.hazir;
+const dunya = new Dunya(document.getElementById('tuval'), { kalite: 'orta' }); await dunya.kur(); document.getElementById('not').remove(); window.Theatre.studio.setSelection([film.nesne.kamera]);
+const olcek = () => { const g = document.getElementById('perde'); dunya.boyutla(g.clientWidth, g.clientHeight, devicePixelRatio || 1); }; olcek(); addEventListener('resize', olcek);
+let ses = false; addEventListener('pointerdown', async () => { if (ses) return; ses = true; const c = new AudioContext(); await film.sesBagla('./ses/bagaj.mp3', c, c.destination); });
+let son = 0; const kare = (ms) => { requestAnimationFrame(kare); film.tik(ms); const t = film.konum, dt = t - son; son = t; dunya.uygula(film.deger, t, dt); dunya.ciz(dt > 0 && dt < 0.2 ? dt : 0); }; requestAnimationFrame(kare);
+window.__studyo = { film, dunya };
+</script>
+</body>
+</html>

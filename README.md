@@ -47,6 +47,12 @@ Bağlanmadan yanmıyor, yanmadan durmuyor. Dört çivi bulunacak, beden bağlana
 
 ![Oyundaki kişiler](gorsel/readme/kim-kim.jpg)
 
+## Açılış filmi
+
+[![Filmin bütün kurgusu Theatre.js zaman çizelgesinde](film/gorsel/kurgu-masasi.jpg)](film/README.md)
+
+Oyunu açan üç dakikalık film [Theatre.js](https://www.theatrejs.com) ile kurgulandı. Oyunda hazır videosu oynuyor; aslı tarayıcıda gerçek zamanlı çiziliyor ve kurgu masasıyla birlikte [`film/`](film/README.md) klasöründe duruyor.
+
 ## Tuşlar
 
 | Tuş | İş |
@@ -99,7 +105,8 @@ araclar/dagitim/itch.sh cikti
 | `src/dunya/`, `src/efekt/` | Orman, hava, ışık ve film görüntüsü |
 | `model/` | Sürülen arabanın modeli |
 | `ses/` | Sesler ve konuşmalar |
-| `video/film.mp4` | Açılış filmi |
+| `film/` | Açılış filminin kaynağı: Theatre.js kurgusu, sahneler, kurgu masası |
+| `video/film.mp4` | Açılış filminin hazır videosu |
 | `araclar/` | Yerel sunucu, sınama botu, ses ve model betikleri |
 
 ## Kullanılanlar
@@ -110,4 +117,4 @@ araclar/dagitim/itch.sh cikti
 
 ---
 
-**English:** BAGAJ ("Trunk") is a first-person horror game that runs in the browser and opens with a three-minute short film. Six chapters, about an hour, two endings. Turkish voice and subtitles only. [Play it on itch.io](https://alokbi.itch.io/bagaj).
+**English:** BAGAJ ("Trunk") is a first-person horror game that runs in the browser and opens with a three-minute short film. Six chapters, about an hour, two endings. Turkish voice and subtitles only. The film is a real-time Theatre.js and Three.js piece; its source is in [`film/`](film/README.md). [Play it on itch.io](https://alokbi.itch.io/bagaj).

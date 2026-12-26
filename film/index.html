@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Bagaj kısa korku filmi</title>
+<meta name="claude:search" content="Bagaj, tarayıcıda gerçek zamanlı oynayan üç dakikalık Türkçe kısa korku filmi. Yağmurlu bir orman yolunda giden eski bir otomobille başlar; radyoda kayıp haberi, bagajdan gelen sesler, ormanda bir cinayet ve ters köşe bir son vardır. Theatre.js zaman çizelgesi ve Three.js ile çizilir; oynat, duraklat, ileri sar, altyazı, kalite ve tam ekran düğmeleri bulunur. Karanlık, sisli, sinematik bir görünümü vardır.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050608">
+<link rel="stylesheet" href="./css/film.css">
+<script type="importmap">{ "imports": { "three": "./lib/three.module.min.js" } }</script>
+</head>
+<body data-mod="yukleme">
+<main id="sinema">
+  <div id="perde">
+    <canvas id="tuval" aria-label="Bagaj, kısa korku filmi"></canvas>
+    <p id="tarih" aria-hidden="true"></p>
+    <div id="filmadi" aria-hidden="true"><span>BAGAJ</span></div>
+    <div id="jenerik" aria-hidden="true">
+      <p>Bu filmdeki kişiler, yerler ve plaka hayal ürünüdür.</p>
+      <p>Theatre.js ve Three.js ile, izlendiği anda çizildi.</p>
+    </div>
+  </div>
+  <p id="altyazi" aria-live="polite"></p>
+  <div id="perdekara"></div>
+</main>
+
+<section id="yukleme" aria-live="polite">
+  <h1>Bagaj</h1>
+  <i class="lamba sol"></i><i class="lamba sag"></i>
+  <p id="durum">Yağmur başlıyor</p>
+  <progress id="ilerleme" max="100" value="0" aria-label="Yükleniyor"></progress>
+</section>
+
+<section id="acilis" aria-label="Açılış">
+  <button id="baslat" type="button">Filmi başlat</button>
+  <p>3 dakika 10 saniye. En iyisi karanlıkta, kulaklıkla.</p>
+  <p class="uyari">Cinayet, kan ve ani yüksek ses içerir. Şimşek sahnelerinde ışık parlar.</p>
+  <div class="ayar">
+    <label><input id="flas" type="checkbox"> Işık parlamalarını azalt</label>
+    <label for="kalite">Görüntü
+      <select id="kalite"><option value="oto">Otomatik</option><option value="dusuk">Düşük</option><option value="orta">Orta</option><option value="yuksek">Yüksek</option></select>
+    </label>
+  </div>
+</section>
+
+<section id="bitis" aria-label="Film bitti">
+  <button id="yeniden" type="button">Yeniden izle</button>
+  <button id="basadon" type="button" class="ikincil">Açılış ekranı</button>
+</section>
+
+<div id="kumanda" role="group" aria-label="Oynatıcı">
+  <button id="oynat" type="button" aria-label="Duraklat"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="dur" d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/><path class="git" d="M8 4.6v14.8L19.5 12z"/></svg></button>
+  <div id="serit"><div id="bolumler"></div><input id="sar" type="range" min="0" max="190" step="0.05" value="0" aria-label="Filmde ileri geri sar"></div>
+  <output id="sure">0:00 / 3:10</output>
+  <button id="sesd" type="button" aria-label="Sesi kapat" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.2v5.6h3.8L13 19V5L7.8 9.2z"/><path class="dalga" d="M15.6 8.4a5 5 0 0 1 0 7.2M18 6a8.4 8.4 0 0 1 0 12" /><path class="carpi" d="m16 9.5 5 5m0-5-5 5"/></svg></button>
+  <button id="altd" type="button" aria-label="Altyazı" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="cerceve" d="M3.5 5.5h17v13h-17z"/><path class="cizgi" d="M6.5 11.5h4m2.5 0h4.5M6.5 15h7m2.5 0h1.5"/></svg></button>
+  <button id="tam" type="button" aria-label="Tam ekran"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="cizgi" d="M4 9V4.5h4.5M15.5 4.5H20V9M20 15v4.5h-4.5M8.5 19.5H4V15"/></svg></button>
+</div>
+
+<section id="hata" role="alert" hidden><h2>Film burada açılamadı</h2><p id="hatametin"></p><button type="button" onclick="location.reload()">Yeniden dene</button></section>
+
+<script src="./lib/theatre-core.min.js"></script>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

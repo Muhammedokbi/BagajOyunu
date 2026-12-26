@@ -1,0 +1,237 @@
+{
+ "CEKIM": {
+  "kus": {
+   "bas": 0,
+   "sure": 12.5,
+   "son": 12.5
+  },
+  "arka": {
+   "bas": 12.5,
+   "sure": 11,
+   "son": 23.5
+  },
+  "teker": {
+   "bas": 23.5,
+   "sure": 5,
+   "son": 28.5
+  },
+  "pov": {
+   "bas": 28.5,
+   "sure": 5.6,
+   "son": 34.1
+  },
+  "gecis": {
+   "bas": 34.1,
+   "sure": 3.5,
+   "son": 37.6
+  },
+  "pov2": {
+   "bas": 37.6,
+   "sure": 3.9,
+   "son": 41.5
+  },
+  "radyo": {
+   "bas": 41.5,
+   "sure": 9,
+   "son": 50.5
+  },
+  "kapak": {
+   "bas": 50.5,
+   "sure": 4.5,
+   "son": 55
+  },
+  "yolda": {
+   "bas": 55,
+   "sure": 3.6,
+   "son": 58.6
+  },
+  "savrulma": {
+   "bas": 58.6,
+   "sure": 7,
+   "son": 65.6
+  },
+  "inis": {
+   "bas": 65.6,
+   "sure": 14,
+   "son": 79.6
+  },
+  "bagajPov": {
+   "bas": 79.6,
+   "sure": 9,
+   "son": 88.6
+  },
+  "bagajIci": {
+   "bas": 88.6,
+   "sure": 5,
+   "son": 93.6
+  },
+  "izler": {
+   "bas": 93.6,
+   "sure": 6,
+   "son": 99.6
+  },
+  "yanal": {
+   "bas": 99.6,
+   "sure": 13,
+   "son": 112.6
+  },
+  "fenerPov": {
+   "bas": 112.6,
+   "sure": 13,
+   "son": 125.6
+  },
+  "cukurGenel": {
+   "bas": 125.6,
+   "sure": 9,
+   "son": 134.6
+  },
+  "cukurPov": {
+   "bas": 134.6,
+   "sure": 16,
+   "son": 150.6
+  },
+  "kapanis": {
+   "bas": 150.6,
+   "sure": 8,
+   "son": 158.6
+  },
+  "kus2": {
+   "bas": 158.6,
+   "sure": 9,
+   "son": 167.6
+  },
+  "radyo2": {
+   "bas": 167.6,
+   "sure": 9.5,
+   "son": 177.1
+  },
+  "son": {
+   "bas": 177.1,
+   "sure": 13.4,
+   "son": 190.5
+  }
+ },
+ "ISARET": {
+  "gecti": 36.12,
+  "simsekKus": 7.2,
+  "simsekCukur": 132.1,
+  "tak1": [
+   43.4,
+   45.2,
+   45.7
+  ],
+  "dugme1": [
+   47.8,
+   49.5
+  ],
+  "takKapak": [
+   51.2,
+   52.25,
+   53.05,
+   53.65,
+   54.1
+  ],
+  "gorundu": 56.15,
+  "fren": 57.55,
+  "carpma": 58.6,
+  "durdu": 61.3,
+  "sondu": 62.3,
+  "kapiAc": 66.9,
+  "kapiKapa": 69,
+  "adimInis": [
+   68.8,
+   75
+  ],
+  "mandal": 80.4,
+  "kapakAc": [
+   80.6,
+   82.4
+  ],
+  "adimYanal": [
+   99.6,
+   112.6
+  ],
+  "simsekYanal": [
+   105.8,
+   109.2
+  ],
+  "fisilti": 121.5,
+  "don": 122.3,
+  "yuzyuze": 124.65,
+  "fenerOlur": 139.2,
+  "simsek": [
+   141.2,
+   143.6,
+   145.6,
+   146.85
+  ],
+  "darbe": 146.96,
+  "surukle": [
+   148,
+   150.4
+  ],
+  "kapakVur": 156.35,
+  "tak2": [
+   169.3,
+   171,
+   171.45
+  ],
+  "dugme2": [
+   174,
+   175.8
+  ],
+  "simsekSon": 180.1,
+  "sonTak": 189
+ },
+ "SURE": 190.5,
+ "ALTYAZI": [
+  [
+   "radyo",
+   23.9,
+   28.2,
+   "Karaçam’da kaybolan Bertuğ’dan üç gündür haber alınamıyor."
+  ],
+  [
+   "radyo",
+   28.6,
+   33.4,
+   "Jandarma, yoğun sis yüzünden aramalara sabaha kadar ara verdi."
+  ],
+  [
+   "radyo",
+   34,
+   41,
+   "Görgü tanıkları, o gece bölgede eski model, açık renk bir otomobil gördüklerini…"
+  ],
+  [
+   "ic",
+   90.1,
+   93,
+   "Bagaj boştu."
+  ],
+  [
+   "bertug",
+   121.5,
+   123.7,
+   "Çok üşüdüm…"
+  ],
+  [
+   "ic",
+   130.79999999999998,
+   134.2,
+   "Bu çukuru dün gece ben kazmıştım."
+  ],
+  [
+   "radyo",
+   161.79999999999998,
+   166.2,
+   "Karaçam yolunda kaybolan sürücüden üç gündür haber alınamıyor."
+  ],
+  [
+   "radyo",
+   166.6,
+   172,
+   "Görgü tanıkları, direksiyonda yarı çıplak, sakallı bir adam gördüklerini…"
+  ]
+ ]
+}

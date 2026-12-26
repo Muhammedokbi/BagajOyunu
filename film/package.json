@@ -1,0 +1,1 @@
+{"name":"bagaj","version":"1.0.0","private":true,"type":"module","description":"BAGAJ: Theatre.js ile kurgulanmış, tarayıcıda gerçek zamanlı oynayan kısa korku filmi","scripts":{"start":"node araclar/sunucu.mjs"}}
