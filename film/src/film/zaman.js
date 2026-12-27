@@ -1,7 +1,7 @@
 // Filmin saati. Görüntü (cekimler.js) ve ses (araclar/ses) aynı işaretlere bakar.
 const sureler = [
   ['kus', 12.5, 'Yol'], ['arka', 11], ['teker', 5], ['pov', 5.6], ['gecis', 3.5], ['pov2', 3.9], ['radyo', 9, 'Bagaj'], ['kapak', 4.5], ['yolda', 3.6], ['savrulma', 7],
-  ['inis', 14], ['bagajPov', 9], ['bagajIci', 5], ['izler', 6, 'Orman'], ['yanal', 13], ['fenerPov', 13], ['cukurGenel', 9, 'Çukur'], ['cukurPov', 16],
+  ['inis', 14], ['bagajPov', 9], ['bagajIci', 5], ['izler', 6, 'Orman'], ['yanal', 13], ['fenerPov', 13], ['kacis', 2.9], ['kacisPov', 2.2], ['cukurGenel', 3.9, 'Çukur'], ['cukurPov', 16],
   ['kapanis', 8], ['kus2', 9, 'Üç gün sonra'], ['radyo2', 9.5], ['son', 13.4],
 ];
 export const CEKIM = {}; export const BOLUMLER = [];
@@ -12,7 +12,7 @@ const a = (ad, s) => +(CEKIM[ad].bas + s).toFixed(3);
 
 /** Sesin de kullandığı olay anları (sekans saniyesi) */
 export const ISARET = {
-  gecti: a('gecis', 2.02), simsekKus: a('kus', 7.2), simsekCukur: a('cukurGenel', 6.5),
+  gecti: a('gecis', 2.02), simsekKus: a('kus', 7.2), simsekCukur: a('cukurGenel', 1.4), simsekKacis: a('kacis', 1.55), kacisBas: a('kacis', 0.25), donup: a('kacisPov', 0.62), takildi: a('kacisPov', 1.72), kapaklan: a('cukurGenel', 0.62),
   tak1: [a('radyo', 1.9), a('radyo', 3.7), a('radyo', 4.2)],
   dugme1: [a('radyo', 6.3), a('radyo', 8.0)],
   takKapak: [a('kapak', 0.7), a('kapak', 1.75), a('kapak', 2.55), a('kapak', 3.15), a('kapak', 3.6)],

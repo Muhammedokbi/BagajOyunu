@@ -47,10 +47,10 @@ export class Carpisma {
             if (t0 >= t1) continue; const y = ay + ((by - ay) * (t0 + t1)) / 2 / L; if (y > o.y0 && y < o.y1) return false; } } } }
     return true;
   }
-  /** Bakış doğrultusunda ilk engele uzaklık (yatay ışın) */
-  isin(ax, ay, az, dx, dy, dz, max = 12) {
+  /** Bakış doğrultusunda ilk engele uzaklık (yatay ışın); isik: tel örgü ışığı durdurmaz */
+  isin(ax, ay, az, dx, dy, dz, max = 12, isik = false) {
     const L = Math.hypot(dx, dz) || 1e-5, ux = dx / L, uz = dz / L, eg = dy / L; let en = max; const D = ++this.damga;
-    for (let s = 0; s <= max; s += H * 0.75) { if (s > en + H) break; const px = ax + ux * s, pz = az + uz * s; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const l = this.h.get((Math.floor(px / H) + i) * 4096 + Math.floor(pz / H) + j); if (!l) continue; for (const o of l) { if (o.d === D) continue; o.d = D; if (o.pasif || o.t === 2 || o.tur === 'sinir') continue; const X = o.x - ax, Z = o.z - az; let t;
+    for (let s = 0; s <= max; s += H * 0.75) { if (s > en + H) break; const px = ax + ux * s, pz = az + uz * s; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const l = this.h.get((Math.floor(px / H) + i) * 4096 + Math.floor(pz / H) + j); if (!l) continue; for (const o of l) { if (o.d === D) continue; o.d = D; if (o.pasif || o.t === 2 || o.tur === 'sinir' || (isik && o.tel)) continue; const X = o.x - ax, Z = o.z - az; let t;
       if (o.t === 0) { const q = X * ux + Z * uz, e = Math.abs(X * uz - Z * ux); if (e > o.r || q < 0) continue; t = q - Math.sqrt(o.r * o.r - e * e); }
       else { const u0 = -X * o.c + Z * o.s, v0 = -X * o.s - Z * o.c, du = ux * o.c - uz * o.s, dv = ux * o.s + uz * o.c; let t0 = 0, t1 = max; for (const [q, d, h] of [[u0, du, o.hx], [v0, dv, o.hz]]) { if (Math.abs(d) < 1e-6) { if (Math.abs(q) > h) t1 = -1; continue; } let a = (-h - q) / d, b = (h - q) / d; if (a > b) { const w = a; a = b; b = w; } t0 = Math.max(t0, a); t1 = Math.min(t1, b); } if (t0 >= t1) continue; t = t0; }
       const y = ay + eg * t; if (t >= 0 && t < en && y > o.y0 && y < o.y1) en = t; } } }

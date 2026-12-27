@@ -1,5 +1,6 @@
 """BAGAJ film sesi. Her şey burada sentezlenir; hazır ses kaydı yok (konuşmalar konusma.py'den).
-Kullanım: python miks.py <konuşma-klasörü> <çıktı.wav> [stem-klasörü]"""
+Kullanım: python miks.py <konuşma-klasörü> <çıktı.wav> [stem-klasörü] [yalnız bu kanallar] [müzik.wav]
+Müzik dosyası verilirse buradaki sentez müziğin yerine o kullanılır."""
 import sys, json, pathlib, numpy as np, soundfile as sf
 from scipy.signal import butter, sosfilt, sosfiltfilt, fftconvolve, resample_poly, lfilter
 from math import gcd
@@ -54,9 +55,9 @@ def yagmur():
     damla = np.zeros((2, N), np.float32)
     for t in np.arange(B('cukurPov'), S('cukurPov') + 1, 0.37): s = 0.05 + rs.uniform(0, .03); f0 = rs.uniform(500, 1000); x = np.sin(osilator(np.linspace(f0, f0 * 2.1, sn(s)))) * np.hanning(sn(s)); koy(damla, x.astype(np.float32), t + rs.uniform(0, .3), rs.uniform(.05, .2), rs.uniform(-.8, .8))
     k = lambda **d: cekim_kazanc({a: d.get(a, 0) for a in C})
-    y = taban * k(kus=.40, arka=.52, teker=.55, gecis=.55, kapak=.52, savrulma=(.55, .40), inis=.46, bagajIci=.42, izler=.32, yanal=.24, fenerPov=.20, cukurGenel=.24, cukurPov=.22, kus2=.40, son=(.52, .40))
-    y += tik * k(kus=.22, arka=.5, teker=.5, gecis=.5, kapak=.5, savrulma=.5, inis=.55, bagajIci=.5, izler=.3, yanal=.12, fenerPov=.1, cukurGenel=.12, cukurPov=.3, kus2=.22, son=.5) * 0.5
-    y += yaprak * k(izler=.6, yanal=.8, fenerPov=.8, cukurGenel=.8, cukurPov=.55) * 0.5
+    y = taban * k(kus=.40, arka=.52, teker=.55, gecis=.55, kapak=.52, savrulma=(.55, .40), inis=.46, bagajIci=.42, izler=.32, yanal=.24, fenerPov=.20, kacis=.30, kacisPov=.26, cukurGenel=.24, cukurPov=.22, kus2=.40, son=(.52, .40))
+    y += tik * k(kus=.22, arka=.5, teker=.5, gecis=.5, kapak=.5, savrulma=.5, inis=.55, bagajIci=.5, izler=.3, yanal=.12, fenerPov=.1, kacis=.16, kacisPov=.12, cukurGenel=.12, cukurPov=.3, kus2=.22, son=.5) * 0.5
+    y += yaprak * k(izler=.6, yanal=.8, fenerPov=.8, kacis=.8, kacisPov=.8, cukurGenel=.8, cukurPov=.55) * 0.5
     y += cati * k(pov=.50, pov2=.50, radyo=.42, yolda=.50, radyo2=.42)
     ac = zarf((I['kapakAc'][0], 0), (I['kapakAc'][1], 1)); bp = k(bagajPov=1); y += kapali * bp * (1 - ac) * .62 + (taban * .45 + tik * .2 + cati * .16) * bp * ac
     kp = k(kapanis=1); kv = zarf((I['kapakVur'], 0), (I['kapakVur'] + .02, 1)); y += (taban * .45 + tik * .2 + cati * .16) * kp * (1 - kv) + kapali * kp * kv * .6
@@ -65,7 +66,7 @@ def yagmur():
     y *= zarf((0, 0), (2.2, 1), (I['yuzyuze'] - 1.1, 1), (I['yuzyuze'] - .5, .35), (I['yuzyuze'] + .9, .5), (I['yuzyuze'] + 2, 1), (SURE - 4.6, 1), (SURE - 2.6, .22), (SURE - .2, .0))
     bog = zarf((I['darbe'], 0), (I['darbe'] + .03, 1), (I['darbe'] + 1.6, 1), (S('cukurPov'), .0)); y = y * (1 - bog) + f_alcak(y, 420, 2) * bog * 1.1
     r = f_bant(beyaz(N, 2), 160, 620, 1) * (0.5 + 0.5 * yavas(0.22)) + f_bant(beyaz(N, 2), 500, 1100, 2) * np.clip(yavas(0.3), 0, 1) * .6
-    y += r * k(kus=.42, arka=.2, teker=.25, gecis=.25, kapak=.2, savrulma=.2, inis=.3, bagajIci=.2, izler=.35, yanal=.42, fenerPov=.36, cukurGenel=.42, cukurPov=.22, kus2=.42, son=.25) * .5
+    y += r * k(kus=.42, arka=.2, teker=.25, gecis=.25, kapak=.2, savrulma=.2, inis=.3, bagajIci=.2, izler=.35, yanal=.42, fenerPov=.36, kacis=.42, kacisPov=.42, cukurGenel=.42, cukurPov=.22, kus2=.42, son=.25) * .5
     return y * 0.17
 
 # ---------- motor, lastik, silecek ----------
@@ -189,12 +190,29 @@ def efekt():
     s0 = I['simsekYanal'][0]
     for t in adimlar(s0 + .5, S('yanal'), 7.0, 16.3, 4.9): E(adim('ciplak'), t, np.interp(t, [s0, S('yanal')], [.10, .34]), np.interp(t, [s0, S('yanal')], [-.8, -.3]), IR_ORMAN, .3, .8)
     for i in range(10): E(adim(), B('fenerPov') + .35 + i * .88, .34, .08 * (-1) ** i, IR_ORMAN, .12, .6)
-    for t in adimlar(B('cukurGenel'), B('cukurGenel') + 4.6, 27.0, 30.4, 4.4): E(adim(), t, .34, -.25, IR_ORMAN, .22, .8)
+    if len(sys.argv) > 5: # müzik dışarıdan geliyorsa yüz yüze anının çığlığı burada
+        x = kume(.86, 380, 3400, 26, .9, 2.4); x = np.tanh(x * 2.6) * np.interp(np.linspace(0, 1, x.shape[1]), [0, .01, .7, 1], [0, 1, .85, 1]).astype(np.float32); koy(y, x, I['yuzyuze'] - .02, .62); koy(y, np.tanh(tin(47, .4, 1.4) * 2.2), I['yuzyuze'] - .02, 1.0); n = sn(.84); c = np.zeros(n)
+        for f in (720, 1240, 2550, 3300): c += f_bant(beyaz(n), f * .86, f * 1.16, 2) * (1 + .6 * np.sin(np.arange(n) / SR * 2 * np.pi * 31))
+        koy(y, np.tanh(c * 1.2).astype(np.float32) * np.interp(np.arange(n) / n, [0, .03, .8, 1], [0, 1, .8, 1]).astype(np.float32), I['yuzyuze'] - .02, .34)
+    # kaçış: koşan adımlar, soluk soluğa; arkada dört ayak üstünde gelen
+    for t in adimlar(B('kacis') + .2, S('kacis'), 9.1, 21.6, 2.5): E(adim(), t, .62, -.1, IR_ORMAN, .18, .8); E(f_alcak(beyaz(sn(.12)), 420, 1) * sonum(.12, .03), t, .5, -.1, IR_ORMAN, .15, .5)
+    t = B('kacisPov') + .08
+    while t < I['takildi']: E(adim(), t, .7, .05, IR_ORMAN, .12, .6); E(f_alcak(beyaz(sn(.12)), 380, 1) * sonum(.12, .03), t, .6, 0, IR_ORMAN, .12, .5); t += .265
+    t = B('kacis') + .6; i = 0
+    while t < I['takildi'] + .3: u = np.interp(t, [B('kacis'), I['donup'], I['takildi'] + .3], [.12, .62, .8]); E(adim('ciplak'), t, u, np.interp(t, [B('kacis'), I['donup']], [.45, .1]), IR_ORMAN, .3, .8); E(tin(74, .05)[:sn(.2)], t, u * .5, .2, IR_ORMAN, .2, .5); t += (.075, .13)[i % 2]; i += 1
+    def hirla(s, g=1): n = sn(s); a = .5 + .5 * np.sin(osilator(27 + 6 * yavas(5, n))); return ((f_bant(beyaz(n), 110, 620, 2) * 1.6 + f_bant(beyaz(n), 900, 2400, 1) * .35) * a * np.sin(np.linspace(0, np.pi, n)) ** .7 * g).astype(np.float32)
+    E(hirla(.8), I['donup'] - .1, 1.0, .15, IR_ORMAN, .25); E(hirla(1.1), B('kacis') + 1.0, .5, .5, IR_ORMAN, .4)
+    k = I['kapaklan']; E(f_alcak(beyaz(sn(.6)), 300, 1) * sonum(.6, .08, .003) * 2 + np.pad(tin(50, .13) * 1.3, (0, sn(.6)))[:sn(.6)], k, .95, -.2, IR_ORMAN, .3, .8); E(adim(), k + .05, .9, -.2, IR_ORMAN, .3, .6); n = sn(.5); E((f_bant(beyaz(n), 260, 1700, 1) * np.linspace(1, 0, n) ** 1.4).astype(np.float32), k + .04, .55, -.15, IR_ORMAN, .25, .6)
+    E(f_alcak(beyaz(sn(.4)), 340, 1) * sonum(.4, .05, .003) * 1.6, I['takildi'] + .28, .8, 0, IR_ORMAN, .2, .6); E(nefes(True, .42) * 1.5, I['kacisBas'], .5, 0, IR_ORMAN, .15, .3)
+    t = B('kacis') + .75; i = 0
+    while t < B('cukurPov') + .2: s = float(np.interp(t, [B('kacis'), I['kapaklan'], B('cukurPov')], [.27, .34, .62])); E(nefes(i % 2 == 0, s) * 1.25, t, float(np.interp(t, [B('kacis'), B('kacisPov'), B('cukurPov')], [.2, .36, .3])), 0, IR_ARABA, .12, .1); t += s * 1.08; i += 1
+    t = I['kapaklan'] + .5
+    while t < B('cukurPov') + 1.5: E(kalp(), t, .62); t += .47
     # bagaj
     E(tin(520, .018) * .8 + tin(1730, .01) * .6 + tin(180, .03), I['mandal'], .62, 0, IR_ARABA, .5, .3); E(tin(610, .02) * .6 + tin(95, .05), I['mandal'] + .14, .5, 0, IR_ARABA, .5, .3); a = I['kapakAc']; E(gicirti(a[1] - a[0], 180, 390, 30), a[0], .42, 0, IR_ARABA, .5, .4)
     v = I['kapakVur']; E(gicirti(.6, 380, 200, 60), v - .62, .4, 0, IR_ARABA, .4, .3); E(np.tanh(tak(1.8, 1.4) * 1.8), v, 1.0, 0, IR_ARABA, .6, .5); E(tin(47, .32) * 1.0, v, .9)
     # el feneri düğmesi ve ölen ampul
-    for t in (B('inis') + 6.62, B('cukurGenel') + .28): E(tin(2900, .004) + tin(1400, .006) * .7, t, .22, .1, IR_ORMAN, .1, .3)
+    for t in (B('inis') + 6.62,): E(tin(2900, .004) + tin(1400, .006) * .7, t, .22, .1, IR_ORMAN, .1, .3)
     fo = I['fenerOlur']; n = sn(1.15); E((f_bant(beyaz(n), 2400, 9000, 1) * (np.abs(yavas(26, n)) > .55) * .5 + np.sin(osilator(100 * np.ones(n))) * (np.abs(yavas(20, n)) > .5) * .2).astype(np.float32), fo - .9, .22, .1, IR_CUKUR, .2, .4)
     # gök gürültüsü
     for t, g, yk, gec in ((I['simsekKus'], .42, .1, .9), (I['simsekCukur'], .72, .5, .28), (B('arka') + 8.2, .34, .1, 0), (B('inis') + 11.4, .30, .1, 0), (I['simsekYanal'][0], .72, .55, .22), (I['simsekYanal'][1], .85, .7, .14), (I['simsek'][0], .74, .5, .30), (I['simsek'][1], .9, .75, .12), (I['simsek'][2], .95, .8, .08), (B('kapanis') + 2.9, .5, .3, .5), (B('kus2') + 1.5, .3, .05, 0), (I['simsekSon'], .9, .75, .1), (B('son') + 7.4, .34, .08, 0)): E(gok(g, yk), t + gec, .80, 0)
@@ -261,14 +279,16 @@ def konusma():
 # ---------- son miks ----------
 # Çekim çekim dinamik (dB): sessiz yerler gerçekten sessiz kalsın ki darbeler vursun
 FADER = [(0, -4), (8, -2), (B('arka'), -1.5), (B('teker'), -1), (B('pov'), -2.5), (I['gecti'] - .6, -2), (I['gecti'], 0), (I['gecti'] + 1.2, -2.5), (B('radyo'), -4), (I['dugme1'][1], -2), (B('kapak'), -.5), (I['gorundu'], 1), (I['fren'], 1.5), (I['durdu'], 1), (I['sondu'] + .6, -5), (B('inis') + 8, -6), (B('bagajPov'), -4), (B('bagajIci'), -5),
-         (B('izler'), -6), (B('yanal') + 3, -6), (I['simsekYanal'][0] - .1, -5.5), (I['simsekYanal'][0], 1), (I['simsekYanal'][0] + 2.5, -3.5), (B('fenerPov'), -5), (I['fisilti'], -5), (I['yuzyuze'] - .5, -7), (I['yuzyuze'] - .03, -7), (I['yuzyuze'], 4), (I['yuzyuze'] + .82, 4), (I['yuzyuze'] + 1.1, -9), (B('cukurGenel') + 3, -6),
+         (B('izler'), -6), (B('yanal') + 3, -6), (I['simsekYanal'][0] - .1, -5.5), (I['simsekYanal'][0], 1), (I['simsekYanal'][0] + 2.5, -3.5), (B('fenerPov'), -5), (I['fisilti'], -5), (I['yuzyuze'] - .5, -7), (I['yuzyuze'] - .03, -7), (I['yuzyuze'], 4), (I['yuzyuze'] + .82, 4), (I['yuzyuze'] + 1.1, -4), (B('kacis') + 1, -2), (I['takildi'], 0), (I['kapaklan'] + .3, 0), (I['kapaklan'] + 1.6, -5),
          (I['fenerOlur'], -5), (I['simsek'][1] - .05, -4), (I['simsek'][1], .5), (I['simsek'][2], .5), (I['darbe'] - .24, 2), (I['darbe'], 4), (I['darbe'] + 1.4, 0), (I['surukle'][0], -5), (B('kapanis'), -6), (I['kapakVur'] - .1, -4), (I['kapakVur'], 3.5), (I['kapakVur'] + 1, -6), (B('kus2') + 3, -3), (B('radyo2'), -4), (I['dugme2'][1], -2), (I['simsekSon'] - .06, -4), (I['simsekSon'], 1.5), (I['simsekSon'] + 1.4, -1.5), (B('son') + 5, -1), (B('son') + 5.4, 1), (SURE, 0)]
 
 if __name__ == '__main__':
     import time
     from scipy.ndimage import maximum_filter1d, uniform_filter1d
+    dis = sys.argv[5] if len(sys.argv) > 5 else None # dışarıdan gelen müzik
     K = dict(yagmur=1.9, motor=.70, efekt=.92, radyo=.98, muzik=.66, ses=1.35); top = np.zeros((2, N), np.float32); stem = pathlib.Path(sys.argv[3]) if len(sys.argv) > 3 else None; yalniz = sys.argv[4].split(',') if len(sys.argv) > 4 else None # yalnız bu kanalları yeniden üret
     for ad, f in (('yagmur', yagmur), ('motor', motor), ('radyo', radyo), ('efekt', efekt), ('muzik', muzik), ('ses', konusma)):
+        if ad == 'muzik' and dis: continue
         t = time.time(); dosya = stem / f'{ad}.wav' if stem else None
         if yalniz is not None and ad not in yalniz and dosya.exists(): x = sf.read(dosya, dtype='float32')[0].T
         else:
@@ -280,5 +300,10 @@ if __name__ == '__main__':
         if ad != 'efekt' and ad != 'ses': x = x * (1 - zarf((I['darbe'] - .24, 0), (I['darbe'] - .2, 1), (I['darbe'] - .02, 1), (I['darbe'] + .04, 0))) # darbeden hemen önce nefes kesen boşluk
         top += x; print(f'{ad:7s} rms {np.sqrt((x ** 2).mean()):.4f}  tepe {np.abs(x).max():.2f}  {time.time() - t:.1f} sn', flush=True)
     top = f_yuksek(top, 26, 2) * 10 ** (zarf(*FADER) / 20) * 1.05
+    if dis == 'yok': top = top * .8 # yalnız efektler (fragman kurgusu müziği kendisi koyar)
+    elif dis:
+        m, sr = sf.read(dis, dtype='float32', always_2d=True); g = gcd(SR, sr); m = resample_poly(m[:int((SURE + 1) * sr)], SR // g, sr // g, axis=0).T.astype(np.float32)[:, :N]; m = np.pad(m, ((0, 0), (0, max(0, N - m.shape[1])))) * .62
+        for x0, x1, g in [(I['fisilti'] - .3, I['fisilti'] + 2.0, .55)] + [(a, b, .3) for _, a, b, _ in Z['ALTYAZI']]: m *= 1 - g * zarf((x0 - .25, 0), (x0, 1), (x1, 1), (x1 + .4, 0)) # söz duyulsun
+        m *= zarf((0, 1), (I['sonTak'] + .5, 1), (SURE - .06, 0)); top = top * .8 + m
     e = np.abs(top).max(0); w = sn(.004); e = maximum_filter1d(e, w * 2 + 1); g = np.minimum(1, .9 / np.maximum(e, 1e-6)); g = uniform_filter1d(g, w); g = np.minimum(g, uniform_filter1d(g, sn(.05))); top = np.tanh(top * g * 1.02) / np.tanh(1.02) * .92
     top *= zarf((0, 0), (.05, 1), (SURE - .12, 1), (SURE - .01, 0)); sf.write(sys.argv[2], top.T.astype(np.float32), SR, subtype='PCM_16'); print('yazıldı', sys.argv[2], f'tepe {np.abs(top).max():.2f}')

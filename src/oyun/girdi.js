@@ -17,7 +17,7 @@ export class Girdi {
   }
   /** Esc basılıyken bağlanmak aynı basışla bağın kopması demektir: tuş kalkınca bağlanır */
   kilitle() { if (this.dokunmatik || this.kilitRed) return; if (this.esc) { this.bekleyen = true; return; } try { const s = this.tuval.requestPointerLock?.({ unadjustedMovement: false }); s?.catch?.(() => this.#kilitOlmadi()); } catch { this.#kilitOlmadi(); } }
-  /** Tarayıcı Esc'ten sonra kısa süre bağlamaz. Fare bir kez bağlandıysa bu geçicidir, "tıklayınız" yazısı çıkar; hiç bağlanamadıysa fare bağsız kullanılır */
+  /** Tarayıcı Esc'ten sonra kısa süre bağlamaz. Fare bir kez bağlandıysa bu geçicidir, "tıklayın" yazısı çıkar; hiç bağlanamadıysa fare bağsız kullanılır */
   #kilitOlmadi() { if (!this.kilitOldu) this.kilitRed = true; }
   /** Bir pencere Esc ile kapandı: aynı basış duraklatmayı açmasın */
   escKapandi() { this.escT = performance.now(); this.vuruldu.clear(); }

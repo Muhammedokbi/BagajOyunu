@@ -4,14 +4,14 @@
 
 **[BAGAJ oyununu](../README.md) açan üç dakikalık korku filminin kaynağı.**
 
-Film bir video değil, izlendiği anda tarayıcıda çiziliyor. Kurgunun tamamı **Theatre.js** zaman çizelgesinde duruyor, görüntüyü **Three.js** çiziyor. Hazır model, doku ya da ses kaydı yok: araba, orman, oyuncular, yağmur ve müzik kodla, konuşmalar Piper ile üretildi.
+Film bir video değil, izlendiği anda tarayıcıda çiziliyor. Kurgunun tamamı **Theatre.js** zaman çizelgesinde duruyor, görüntüyü **Three.js** çiziyor. Hazır model ya da doku yok: araba, orman, oyuncular, yağmur ve efektler kodla, konuşmalar Piper ile üretildi. Müzik: Karaçam V3.
 
 Yalnızca izlemek için hazır video: [`video/film.mp4`](../video/film.mp4)
 
 | | |
 | --- | --- |
 | ![Yağmurda yolun ortasında duran araba](gorsel/yol.jpg) | ![Radyonun sesini açan eldivenli el](gorsel/radyo.jpg) |
-| ![Bagajın içinden görünen sürücü ve feneri](gorsel/bagaj.jpg) | ![Ormanda sürücünün arkasından gelen karaltı](gorsel/orman.jpg) |
+| ![Bagajın içinden görünen sürücü ve feneri](gorsel/bagaj.jpg) | ![Ormanda kaçan adam, arkasında dört ayak üstünde koşan Bertuğ](gorsel/kacis.jpg) |
 
 ## Hikâye
 
@@ -19,7 +19,7 @@ Yalnızca izlemek için hazır video: [`video/film.mp4`](../video/film.mp4)
 
 <details><summary>Sonu (sürprizi bozar)</summary>
 
-Bertuğ'u öldüren, sürücünün kendisi. Bagaj boş çıkınca çıplak ayak izlerini izliyor; izler, bir gece önce kendi kazdığı çukura varıyor. Üç şimşek ve bir kürek. Üç gün sonra aynı saatte aynı araba aynı yolda; bagajdan yine sesler geliyor. Bu kez radyonun sesini, bileğinde çivi deliği olan çamurlu bir el açıyor. Bertuğ'un kim olduğunu oyun anlatıyor.
+Bertuğ'u öldüren, sürücünün kendisi. Bagaj boş çıkınca çıplak ayak izlerini izliyor, arkasını dönünce Bertuğ'la yüz yüze geliyor. Kaçarken bir gece önce kendi kazdığı çukurun başına kapaklanıyor. Üç şimşek ve bir kürek. Üç gün sonra aynı saatte aynı araba aynı yolda; bagajdan yine sesler geliyor. Bu kez radyonun sesini, bileğinde çivi deliği olan çamurlu bir el açıyor. Bertuğ'un kim olduğunu oyun anlatıyor.
 </details>
 
 ## Çalıştırma
@@ -38,7 +38,7 @@ Tuşlar: boşluk oynatır ve duraklatır, sol/sağ ok 5 saniye atlar, `M` ses, `
 
 `http://localhost:5173/studyo.html` filmi Theatre Studio içinde açar (internet bağlantısı ister). Soldan bir nesne seçilince altta zaman çizelgesi ve anahtar kareler görünür. Düzenleme bitince **Bagaj > Export** ile alınan JSON, `src/film/bagaj.theatre-project-state.json` dosyasının yerine konur.
 
-Aynı kurgu kodla da değiştirilebilir. `src/film/cekimler.js` 22 çekimin listesidir; şu komut listeyi Theatre durumuna çevirir:
+Aynı kurgu kodla da değiştirilebilir. `src/film/cekimler.js` 24 çekimin listesidir; şu komut listeyi Theatre durumuna çevirir:
 
 ```bash
 node araclar/durum-uret.mjs

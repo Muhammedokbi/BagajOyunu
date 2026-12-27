@@ -32,7 +32,7 @@ export class Silahlar {
 
   adim(dt, g) {
     const o = this.o, O = o.oyuncu, c = o.canavar; this.sersem = Math.max(0, this.sersem - dt); this.dolT = Math.max(0, this.dolT - dt); this.#dua(dt, g); this.#tufek(dt, g); this.#karanliktan(dt);
-    O.agir = (this.sersem > 0 ? 0.55 : 1) * (this.duaO > 0 ? 0.5 : 1); if (c.var && !c.sahnede && c.durum === 'kovala' && c.uzak() < 22) o.ogret('dua', 'Dua', 'T tuşunu basılı tutunuz. Dua bitince Bertuğ olduğu yere çöker.', 'Dua düğmesini basılı tutunuz. Dua bitince Bertuğ olduğu yere çöker.');
+    O.agir = (this.sersem > 0 ? 0.55 : 1) * (this.duaO > 0 ? 0.5 : 1); if (c.var && !c.sahnede && c.durum === 'kovala' && c.uzak() < 22) o.ogret('dua', 'Dua', 'T tuşunu basılı tutun. Dua bitince Bertuğ olduğu yere çöker.', 'Dua düğmesini basılı tutun. Dua bitince Bertuğ olduğu yere çöker.');
   }
 
   // ---------- dua ----------
@@ -65,13 +65,13 @@ export class Silahlar {
   /** a noktasından b noktasına T saniyede düşen atış */
   #yay(a, b, T, onun) { return this.#firlat(a, new Vector3((b.x - a.x) / T, (b.y - a.y) / T + 4.9 * T, (b.z - a.z) / T), onun); }
   /** Bertuğ'un attığı taş */
-  onunTasi(p, yon) { const o = this.o, O = o.oyuncu, a = new Vector3(p.x + Math.sin(yon) * 0.4, p.y + 1.72, p.z + Math.cos(yon) * 0.4), T = clamp(Math.hypot(O.p.x - a.x, O.p.z - a.z) / 16, 0.42, 1.3), s = SAPMA[o.d.zorluk] || 0.85, r = Math.sqrt(Math.random()) * s, w = Math.random() * 6.28, on = T * ara(0.6, 1.1); this.#yay(a, new Vector3(O.p.x + O.hiz.x * on + Math.cos(w) * r, O.p.y + O.boy * 0.68, O.p.z + O.hiz.z * on + Math.sin(w) * r), T, true); o.sesler.o('tas_ucus', a, 1); o.ogret('tas_at', 'Bertuğ taş atıyor', 'Yana kaçınız. Değen taş yavaşlatır, feneri de söndürebilir.'); }
+  onunTasi(p, yon) { const o = this.o, O = o.oyuncu, a = new Vector3(p.x + Math.sin(yon) * 0.4, p.y + 1.72, p.z + Math.cos(yon) * 0.4), T = clamp(Math.hypot(O.p.x - a.x, O.p.z - a.z) / 16, 0.42, 1.3), s = SAPMA[o.d.zorluk] || 0.85, r = Math.sqrt(Math.random()) * s, w = Math.random() * 6.28, on = T * ara(0.6, 1.1); this.#yay(a, new Vector3(O.p.x + O.hiz.x * on + Math.cos(w) * r, O.p.y + O.boy * 0.68, O.p.z + O.hiz.z * on + Math.sin(w) * r), T, true); o.sesler.o('tas_ucus', a, 1); o.ogret('tas_at', 'Bertuğ taş atıyor', 'Yana kaçın. Değen taş yavaşlatır, feneri de söndürebilir.'); }
   /** Ortada yokken karanlıktan gelen taş: değmez, yanına düşer */
   #karanliktan(dt) {
     const o = this.o, O = o.oyuncu, c = o.canavar; if (!o.yonetmen.acik || c.sahnede || O.sak || O.yeralti || o.dunya.hava.sis < 0.02 || c.durum === 'kovala' || o.oto || Math.abs(O.p.y - zeminY(O.p.x, O.p.z)) > 1.2) return; if ((this.karT -= dt) > 0) return; this.karT = ara(80, 150) / o.zor.tempo;
     for (let i = 0; i < 12; i++) { const w = O.yaw + Math.PI + ara(-1.5, 1.5), m = ara(13, 18), x = O.p.x + Math.sin(w) * m, z = O.p.z + Math.cos(w) * m, y = zeminY(x, z) + 1.5; if (!o.carp.gorus(x, y, z, O.p.x, O.p.y + 1.4, O.p.z)) continue; const T = m / 14, e = Math.random() * 6.28, r = ara(1.1, 1.9), bx = O.p.x + O.hiz.x * T + Math.cos(e) * r, bz = O.p.z + O.hiz.z * T + Math.sin(e) * r; this.#yay(new Vector3(x, y, z), new Vector3(bx, zeminY(bx, bz) + 0.05, bz), T, true); o.sesler.o('tas_ucus', { x, y, z }, 0.9); o.sonra(T + 0.9, () => o.sesler.o('fisilti', { x, y, z }, 0.9)); return; } this.karT = 6;
   }
-  #degdi() { const o = this.o, O = o.oyuncu; this.sersem = 1.5; O.sars += 1.15; O.yaw += ara(-0.1, 0.1); O.pitch -= 0.06; o.sesler.cal('tas_vur', 1); this.kan = 0.5; O.fener.titre = 1; if (O.fener.acik && Math.random() < (SONER[o.d.zorluk] ?? 0.3)) o.sonra(0.25, () => { O.fener.acik = false; o.sesler.cal('tik2', 0.6); o.ogret('sondu', 'Fener söndü', 'F tuşuyla yeniden yakınız.', 'Fener düğmesiyle yeniden yakınız.'); }); }
+  #degdi() { const o = this.o, O = o.oyuncu; this.sersem = 1.5; O.sars += 1.15; O.yaw += ara(-0.1, 0.1); O.pitch -= 0.06; o.sesler.cal('tas_vur', 1); this.kan = 0.5; O.fener.titre = 1; if (O.fener.acik && Math.random() < (SONER[o.d.zorluk] ?? 0.3)) o.sonra(0.25, () => { O.fener.acik = false; o.sesler.cal('tik2', 0.6); o.ogret('sondu', 'Fener söndü', 'F tuşuyla yeniden yakın.', 'Fener düğmesiyle yeniden yakın.'); }); }
   /** Her durumda ilerler: uçan taş havada kalmaz */
   ucur(dt) {
     const o = this.o, O = o.oyuncu, c = o.canavar; for (const q of this.tas) { if (q.d !== 1) continue; const p = q.m.position, ex = p.x, ez = p.z; q.t += dt; q.v.y -= 9.8 * dt; p.addScaledVector(q.v, dt); q.m.rotation.x += dt * 9; q.m.rotation.z += dt * 5; if (q.t > 6) { q.d = 0; q.m.visible = false; continue; }

@@ -80,9 +80,19 @@
    "sure": 13,
    "son": 125.6
   },
-  "cukurGenel": {
+  "kacis": {
    "bas": 125.6,
-   "sure": 9,
+   "sure": 2.9,
+   "son": 128.5
+  },
+  "kacisPov": {
+   "bas": 128.5,
+   "sure": 2.2,
+   "son": 130.7
+  },
+  "cukurGenel": {
+   "bas": 130.7,
+   "sure": 3.9,
    "son": 134.6
   },
   "cukurPov": {
@@ -115,6 +125,11 @@
   "gecti": 36.12,
   "simsekKus": 7.2,
   "simsekCukur": 132.1,
+  "simsekKacis": 127.15,
+  "kacisBas": 125.85,
+  "donup": 129.12,
+  "takildi": 130.22,
+  "kapaklan": 131.32,
   "tak1": [
    43.4,
    45.2,
@@ -217,8 +232,8 @@
   ],
   [
    "ic",
-   130.79999999999998,
-   134.2,
+   132.6,
+   136,
    "Bu çukuru dün gece ben kazmıştım."
   ],
   [

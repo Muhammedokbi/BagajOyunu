@@ -3,6 +3,8 @@ import { clamp, lerp, smoothstep } from '../yardimci/matematik.js';
 import { SES_ADI } from './metinler.js';
 
 const DONGU = ['ortam', 'yagmur', 'yagmur_cati', 'ruzgar', 'dere', 'cark', 'dehliz', 'telsiz', 'gerilim', 'nefes', 'nefes_kos', 'motor', 'lastik'];
+/** Karaçam müziğinin (ses/karacam.mp3) kullanılan bölümleri: [başı, sonu (0: bitince susar), güç] */
+const KARACAM = { dehliz: [54, 126, 0.42], olum: [191.7, 0, 0.8], final: [130.4, 188, 0.5], yak: [191.7, 0, 0.75], jenerik: [0, 188, 0.6] };
 export class Sesler {
   constructor() { this.ctx = null; this.dizin = null; this.veri = null; this.tampon = {}; this.dongular = {}; this.ortam = {}; this.g = { ana: 1, muzik: 1, efekt: 1 }; this.sozS = null; this.kapali = false; this.kalpT = 0; this.muzikAd = null; this.kay = {}; this.kendi = {}; }
   /** Dosyaları indir; çözme işi ilk tıklamadan önce biter */
@@ -31,7 +33,7 @@ export class Sesler {
     for (const ad of DONGU) this.ortam[ad] = this.#dongu(ad, ad === 'gerilim' ? this.mzk : this.efekt, 0); this.ortam.surus_radyo = this.#dongu('radyo', this.mzk, 0); await c.resume?.().catch?.(() => {}); if (this.bekleyenMuzik) this.muzik(this.bekleyenMuzik);
   }
   ayarla(g) { Object.assign(this.g, g); if (!this.ctx) return; const t = this.ctx.currentTime; this.ana.gain.setTargetAtTime(this.kapali ? 0 : this.g.ana, t, 0.05); this.mzk.gain.setTargetAtTime(this.g.muzik, t, 0.05); this.efekt.gain.setTargetAtTime(this.g.efekt, t, 0.05); }
-  duraklat(v) { if (!this.ctx) return; if (v) this.ctx.suspend?.(); else this.ctx.resume?.(); }
+  duraklat(v) { if (!this.ctx) return; if (v) { this.ctx.suspend?.(); this.kar?.a.pause(); } else { this.ctx.resume?.(); this.kar?.a.play()?.catch?.(() => {}); } }
   #parca(ad) { const p = this.dizin?.parca[ad]; if (!p) return null; const l = p.v; let i = Math.floor(Math.random() * l.length); if (l.length > 1 && i === p.son) i = (i + 1) % l.length; p.son = i; return { d: p.d, b: l[i][0] + (this.kay[p.d] || 0), s: l[i][1], g: p.g ?? 1 }; }
   #kaynak(p, hiz, cikis, guc) { const c = this.ctx, s = c.createBufferSource(), g = c.createGain(); s.buffer = this.tampon[p.d]; s.playbackRate.value = hiz; g.gain.value = guc * p.g; s.connect(g); g.connect(cikis); s.start(0, p.b, p.s); s.onended = () => { g.disconnect(); }; return { s, g }; }
   cal(ad, guc = 1, hiz = 1, ek = {}) { if (!this.ctx || this.kapali) return; const p = this.#parca(ad); if (!p) return; if (ek?.sure) p.s = Math.min(p.s, ek.sure); const h = hiz * (1 + (Math.random() - 0.5) * 0.07); if (ek?.sag !== undefined && this.ctx.createStereoPanner) { const n = this.ctx.createStereoPanner(); n.pan.value = ek.sag ? 0.16 : -0.16; n.connect(this.efekt); return this.#kaynak(p, h, n, guc); } return this.#kaynak(p, h, this.efekt, guc); }
@@ -56,6 +58,11 @@ export class Sesler {
   dongu(anahtar, poz, guc = 1, ad = anahtar) { if (!this.ctx) return; let d = this.dongular[anahtar]; if (!poz) { if (d) { const t = this.ctx.currentTime; d.g.gain.setTargetAtTime(0, t, 0.09); d.s.stop(t + 0.6); delete this.dongular[anahtar]; } return; } if (d && d.ad !== ad) { this.dongu(anahtar, null); d = null; } if (!d) { const n = this.#panner(poz, ad === 'siren' ? 14 : 3); n.connect(this.efekt); d = this.#dongu(ad, n, 0); if (!d) return; d.n = n; this.dongular[anahtar] = d; } this.#yer(d.n, { x: poz.x, y: poz.y + 0.5, z: poz.z }); d.g.gain.setTargetAtTime(guc * d.tg, this.ctx.currentTime, 0.12); }
   muzik(ad) { // 'kovalama' yönetmene bağlı olarak kendiliğinden söner
     if (!this.ctx) { this.bekleyenMuzik = ad; return; } if (ad === 'bolum') return void this.#kaynak(this.#parca('bolum') || { d: '', b: 0, s: 0 }, 1, this.mzk, 0.9); if (this.muzikAd === ad) return; const t = this.ctx.currentTime; if (this.mz) { this.mz.g.gain.setTargetAtTime(0, t, this.muzikAd === 'kovalama' ? 1.1 : 0.7); const s = this.mz.s; setTimeout(() => { try { s.stop(); } catch { /* bitmiş */ } }, 6000); this.mz = null; } this.muzikAd = ad; if (!ad) return; const p = this.dizin?.parca[ad]; if (!p) return; if (p.dongu) this.mz = this.#dongu(ad, this.mzk, 0); else { const k = this.#kaynak({ d: p.d, b: p.v[0][0] + (this.kay[p.d] || 0), s: p.v[0][1], g: 0 }, 1, this.mzk, 0); this.mz = { ...k, tg: p.g ?? 1 }; } if (this.mz) this.mz.g.gain.setTargetAtTime(this.mz.tg, t, ad === 'kovalama' ? 0.12 : 0.8);
+  }
+  /** Uzun müzik: belleğe açılmaz, akışla çalar. Aynı bölüme dönülünce kaldığı yerden sürer. ad null: söner */
+  karacam(ad) {
+    if (!this.ctx || this.karAd === ad) return; this.karAd = ad; const t = this.ctx.currentTime, e = this.kar; if (e) { this.kar = null; if (e.ad !== 'olum') (this.karKon ??= {})[e.ad] = e.a.currentTime; e.g.gain.setTargetAtTime(0, t, ad ? 0.35 : 0.9); setTimeout(() => { e.a.pause(); e.a.removeAttribute('src'); e.a.load(); }, 5000); } if (!ad) return;
+    const [bas, son, guc] = KARACAM[ad], a = new Audio('./ses/karacam.mp3'), g = this.ctx.createGain(); g.gain.value = 0; try { this.ctx.createMediaElementSource(a).connect(g); } catch { return; } g.connect(this.mzk); const k = this.karKon?.[ad]; a.addEventListener('loadedmetadata', () => { a.currentTime = k > bas && (!son || k < son - 5) ? k : bas; }, { once: true }); a.addEventListener('timeupdate', () => { if (son && a.currentTime > son) a.currentTime = bas; }); a.play()?.catch?.(() => {}); g.gain.setTargetAtTime(guc, t + 0.05, ad === 'olum' || ad === 'yak' ? 0.08 : 1.2); this.kar = { a, g, ad };
   }
   #hedef(ad, v, tc = 0.35) { const d = this.ortam[ad]; if (d) d.g.gain.setTargetAtTime(v * d.tg, this.ctx.currentTime, tc); }
   /** Sürüşün anlık değerleri: devir, hız, yol kenarı, radyo */

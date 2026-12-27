@@ -7,23 +7,27 @@ import { clamp, lerp, smoothstep, gurultu3 } from '../yardimci/matematik.js';
 
 const HIZ = 18.5, KACIS_SON = 2470, DUR = SON - 44; // m/s, m
 export const TOMRUK = [[2000, -1], [2105, 1], [2210, -1], [2310, 1], [2405, -1]]; // [metre, kapalı şerit: 1 sağ, -1 sol]
-const TABELA = [[470, 0], [1190, 0], [1708, 1]], KAYITLAR = [0, 440, 1150, SUSMA + 4, 2500], ESKI = { 980: 440, 1930: 1150, 3066: SUSMA + 4, 4400: 2500 }; // ESKI: 5,4 km'lik yoldan kalan kayıtlar
+const TABELA = [[470, 0], [1190, 0], [1758, 1]], KAYITLAR = [0, 440, 1150, SUSMA + 4, 2500], ESKI = { 980: 440, 1930: 1150, 3066: SUSMA + 4, 4400: 2500 }; // ESKI: 5,4 km'lik yoldan kalan kayıtlar
 const yeni = (s) => ({ s, d: 1.55, psi: 0, v: 0, yon: 0, far: 0, uzun: false, farTitre: 0, fren: 0, ic: 0, gosterge: 0, silecek: 0, silecekAcik: 0, yatis: 0, dalis: 0, motor: 0, goz: { x: 0, y: 0, z: 0, r: 0 }, bak: { x: 0, y: 0 }, fov: 60, simsek: 0, karanlik: 1, yagmur: 1, sis: 1, gerilim: 0, karart: 1, beyaz: 0, kan: 0, ayna: true, isilti: [], nokta: [] });
 
 export class Surus {
-  constructor(oyun) { this.o = oyun; this.g = new SurusSahne(oyun.dunya); this.acik = false; this.w = yeni(0); this.O = { acik: false }; this.t = 0; this.v = Array.from({ length: 6 }, () => new Vector3()); }
+  constructor(oyun) { this.o = oyun; this.g = new SurusSahne(oyun.dunya); this.acik = false; this.w = yeni(0); this.O = { acik: false }; this.t = 0; this.sozSira = []; this.sozSon = 0; this.v = Array.from({ length: 6 }, () => new Vector3()); }
   kur() { this.g.kur(); }
   get tomruk() { return TOMRUK; }
 
   basla(mesafe = 0, bitince = null) {
     const o = this.o; this.bitince = bitince || this.bitince; const m0 = ESKI[mesafe] ?? (mesafe || 0), bas = KAYITLAR.filter((k) => k <= m0 + 5).pop() || 0; this.w = yeni(bas); this.t = 0; this.sars = 0; this.O = { acik: false, evre: 0 }; this.kilit = null; this.mars = { t: 0, n: 0 }; this.asama = bas === SUSMA + 4 ? 'kacis' : bas > KACIS_SON ? 'son' : 'yol'; this.ara = 24; this.vur = 0; this.carp = {}; this.kaput = 0; this.kT = 0; this.goz2 = null; this.bakis = null; this.uyum = 1; this.sesT = 0; this.km = -1; this.zaman = []; this.bitti = false; this.ogrendi = false; this.simsekT = 9; this.kadirVar = bas < 1562;
-    const w = this.w; if (bas) { w.motor = 1; w.far = 1; w.gosterge = 1; w.silecekAcik = 1; w.v = 9; } this.#olaylar(); while (this.oi < this.olay.length && this.olay[this.oi][0] < bas) this.oi++; if (!this.acik) this.g.gir(o.canavar); this.acik = true; o.durum = 'surus'; o.yonetmen.sifirla(); o.arayuz.sahne(false); this.#hedef(true); if (bas === SUSMA + 4) this.#kacis(); if (!bas) this.#sonra(1.3, () => { this.bakis = { x: -1.32, y: -0.16, fov: 58, son: this.t + 2.9 }; w.ic = 0.7; this.#sonra(0.5, () => this.#soyle('yig17')); this.#sonra(2.75, () => this.#soyle('kad1')); this.#sonra(3.1, () => { w.ic = 0; }); });
+    const w = this.w; if (bas) { w.motor = 1; w.far = 1; w.gosterge = 1; w.silecekAcik = 1; w.v = 9; } this.#olaylar(); while (this.oi < this.olay.length && this.olay[this.oi][0] < bas) this.oi++; if (!this.acik) this.g.gir(o.canavar); this.acik = true; this.sozSira = []; this.sozSon = 0; o.durum = 'surus'; o.yonetmen.sifirla(); o.arayuz.sahne(false); this.#hedef(true); if (bas === SUSMA + 4) this.#kacis(); if (!bas) this.#sonra(1.3, () => { this.bakis = { x: -1.32, y: -0.16, fov: 58, son: this.t + 2.9 }; w.ic = 0.7; this.#sonra(0.5, () => this.#soyle('yig17')); this.#sonra(2.75, () => this.#soyle('kad1')); this.#sonra(3.1, () => { w.ic = 0; }); });
   }
   cik() { if (!this.acik) return; this.acik = false; this.g.cik(); this.o.sesler.muzik(null); this.o.arayuz.ipucu(null); }
   /** Duraklatma menüsünden: doğrudan arabanın yanına */
   gec() { if (!this.acik) return; this.cik(); this.bitince?.(); }
   #sonra(s, f) { this.zaman.push([this.t + s, f]); }
-  #soyle(id) { this.o.soyle(id); }
+  /** Sözler birbirini kesmez: öncekinin bitmesini bekler. Kayıtlar uzarsa da sıra bozulmaz */
+  #soyle(id) { const o = this.o; if (this.sozSira.length || this.sozSon > o.t) { this.sozSira.push(id); return; } this.sozSon = o.t + o.soyle(id) + 0.2; }
+  #sozAdim() { const o = this.o; if (this.sozSira.length && o.t >= this.sozSon) { const q = this.sozSira.shift(); if (typeof q === 'function') q(); else this.sozSon = o.t + o.soyle(q) + 0.2; } }
+  /** Konuşma bitince yapılacak iş */
+  #sozdenSonra(f) { if (this.sozSira.length || this.sozSon > this.o.t) this.sozSira.push(f); else f(); }
   #kaydet(m) { this.o.d.surus = m; this.o.kaydet(); }
 
   /** Yolun metresine bağlı olaylar */
@@ -31,16 +35,17 @@ export class Surus {
     const o = this.o, S = o.sesler, w = this.w; this.oi = 0; const e = (m, f) => this.olay.push([m, f]); this.olay = [];
     e(45, () => this.#soyle('yol1')); e(135, () => this.#soyle('yig1')); e(205, () => this.#soyle('merkez1')); e(300, () => this.#soyle('yig2')); e(355, () => this.#soyle('merkez2')); e(440, () => this.#kaydet(440)); e(475, () => this.#soyle('yol2')); e(568, () => this.#soyle('yig3')); e(648, () => this.#soyle('kad2')); e(676, () => this.#soyle('yol3')); e(806, () => this.#soyle('yig4')); e(850, () => this.#soyle('yig18')); e(900, () => this.#soyle('kad3')); e(928, () => this.#soyle('yig19')); e(962, () => this.#soyle('kad4')); e(820, () => { this.goz2 = { s: 905, d: -5.4 }; });
     // yol kenarında bekleyen Bertuğ
-    e(930, () => { this.O = { acik: true, tur: 'otostop', s: 1022, d: 4.15, yon: Math.PI / 2 + 0.35, evre: 0 }; }); e(1008, () => { S.cal('vurus', 0.4); w.gerilim = 0.5; }); e(1021, () => S.soz('yol4', null)); e(1022, () => { o.arayuz.altyazi('Çok üşüdüm. Araba sıcak mı?', 'cinT', 3.2); }); e(1085, () => { this.O.acik = false; }); e(1088, () => this.#soyle('kad5')); e(1118, () => this.#soyle('yig5')); e(1176, () => this.#soyle('kad6'));
+    e(930, () => { this.O = { acik: true, tur: 'otostop', s: 1022, d: 4.15, yon: Math.PI / 2 + 0.35, evre: 0 }; }); e(1008, () => { S.cal('vurus', 0.4); w.gerilim = 0.5; }); e(1021, () => this.#soyle('yol4')); e(1085, () => { this.O.acik = false; }); e(1088, () => this.#soyle('kad5')); e(1118, () => this.#soyle('yig5')); e(1176, () => this.#soyle('kad6'));
     e(1150, () => this.#kaydet(1150)); e(1232, () => this.#soyle('yig6')); e(1284, () => this.#soyle('kad7')); e(1320, () => this.#soyle('yol5')); e(1424, () => this.#soyle('yig7')); e(1462, () => { w.farTitre = 0.55; this.#sonra(0.8, () => { w.farTitre = 0; }); });
     // yan koltuk: Erdem "Kadir burada" der; koltuktaki, ışık titreyince Bertuğ olur, sonra koltuk boş kalır
-    e(1488, () => this.#soyle('yol6')); e(1562, () => {
-      this.bakis = { x: -1.4, y: -0.06, fov: 50, son: this.t + 3.9 }; w.ic = 0.9; w.gerilim = 0.6; this.#sonra(1.05, () => { w.farTitre = 1; w.ic = 0; S.cal('tik1', 0.9); this.kadirVar = false; });
+    const dikil = () => { if (w.s > 1740 || this.O.s === 1759.4) return; this.O = { acik: true, tur: 'dur', s: 1759.4, d: 5.05, yon: Math.PI, evre: 0 }; w.farTitre = 0.3; }; /* üçüncü tabelanın dibinde durur */
+    e(1488, () => this.#soyle('yol6')); e(1562, () => this.#sozdenSonra(() => {
+      this.bakis = { x: this.o.dunya.en < 1 ? -1.84 : -1.4, y: -0.06, fov: this.o.dunya.en < 1 ? 58 : 50, son: this.t + 3.9 }; /* dik telefonda koltuk ekranın dışında kalmasın */ w.ic = 0.9; w.gerilim = 0.6; this.#sonra(1.05, () => { w.farTitre = 1; w.ic = 0; S.cal('tik1', 0.9); this.kadirVar = false; });
       this.#sonra(1.4, () => { w.farTitre = 0; w.ic = 1.5; w.gerilim = 1; this.sars = 0.8; this.O = { acik: true, tur: 'yan', arabada: true, x: -0.335, y: -0.485, z: -0.13, yon: 0, evre: 0 }; S.cal('vurus2', 1); S.cal('ciglik2', 0.55); });
-      this.#sonra(2.55, () => { w.farTitre = 1; w.ic = 0; }); this.#sonra(2.85, () => { if (this.O.tur === 'yan') this.O.acik = false; w.farTitre = 0; w.ic = 0.9; }); this.#sonra(4.1, () => { w.ic = 0; }); this.#sonra(3.5, () => this.#soyle('yig8'));
-    });
+      this.#sonra(2.55, () => { w.farTitre = 1; w.ic = 0; }); this.#sonra(2.85, () => { if (this.O.tur === 'yan') this.O.acik = false; w.farTitre = 0; w.ic = 0.9; }); this.#sonra(4.1, () => { w.ic = 0; }); this.#sonra(3.5, () => this.#soyle('yig8')); this.#sonra(2.95, dikil);
+    }));
     // üçüncü tabela
-    e(1645, () => { this.O = { acik: true, tur: 'dur', s: 1709.4, d: 5.05, yon: Math.PI, evre: 0 }; w.farTitre = 0.3; }); e(1698, () => { S.cal('vurus', 0.7); w.gerilim = 0.8; }); e(1742, () => { this.O.acik = false; w.farTitre = 0.5; });
+    e(1702, () => { if (this.O.tur !== 'yan' || !this.O.acik) dikil(); }); e(1748, () => { S.cal('vurus', 0.7); w.gerilim = 0.8; }); e(1790, () => { this.O.acik = false; w.farTitre = 0.5; });
     e(SUSMA, () => this.#sus());
     e(KACIS_SON, () => { this.O.acik = false; this.asama = 'son'; S.muzik(null); S.o('ciglik_uzak', this.#arka(18), 1); w.gerilim = 0.1; this.#hedef(true); }); e(2500, () => this.#kaydet(2500)); e(2530, () => this.#soyle('yol7')); e(2610, () => this.#soyle('yig11'));
     // yolun ortasında
@@ -48,18 +53,18 @@ export class Surus {
     e(2845, () => this.#soyle('yol8')); e(DUR - 34, () => { this.kilit = { fren: 0.34 }; }); this.olay.sort((a, b) => a[0] - b[0]);
   }
   #arka(m) { const p = this.g.yol.nokta(Math.max(0, this.w.s - m), this.w.d, {}); return { x: p.x, y: 1, z: p.z }; }
-  #hedef(ses) { const o = this.o, w = this.w, k = Math.ceil((DUR - w.s) / 100) / 10, m = this.asama === 'sustu' ? 'Motoru yeniden çalıştırınız' : this.asama === 'kaput' ? 'Frene basınız, onu düşürünüz' : this.asama === 'kacis' ? 'Durmayınız, tomruklardan kaçınız' : !w.motor && w.s < 5 ? 'Kontağı çeviriniz' : `Yoldaki araca gidiniz (${k.toFixed(1).replace('.', ',')} km)`; if (m !== this.hm) { this.hm = m; o.arayuz.hedef([m], !ses); } }
+  #hedef(ses) { const o = this.o, w = this.w, k = Math.ceil((DUR - w.s) / 100) / 10, m = this.asama === 'sustu' ? 'Motoru yeniden çalıştırın' : this.asama === 'kaput' ? 'Fren! Düşürün onu!' : this.asama === 'kacis' ? 'Durmayın! Tomruklardan kaçın!' : !w.motor && w.s < 5 ? 'Kontağı çevirin' : `Yoldaki araca gidin (${k.toFixed(1).replace('.', ',')} km)`; if (m !== this.hm) { this.hm = m; o.arayuz.hedef([m], !ses); } }
 
   // --- motorun susması: üç deneme, her şimşekte biraz daha yakın ---
   #sus() { const w = this.w, S = this.o.sesler; this.asama = 'sustu'; w.motor = 0; w.farTitre = 1; S.cal('motor_sus', 1); this.#sonra(0.7, () => { w.far = 0; w.farTitre = 0; w.gosterge = 0; w.silecekAcik = 0; w.karanlik = 0.62; S.muzik(null); }); this.mars = { t: 0, n: 0 }; this.#sonra(3.4, () => this.#soyle('yig9')); this.#hedef(true); }
   #simsek(ara, d = 0.3) { const w = this.w; w.simsek = 1; this.o.sesler.cal('gok_yakin', 0.9); this.O = { acik: true, tur: 'dur', s: w.s + ara, d: d + w.d * 0.7, yon: Math.PI, evre: 0 }; w.ic = 0; this.#sonra(0.62, () => { if (this.O.tur === 'dur') this.O.acik = false; }); }
   #marsAdim(dt, bas) {
-    const m = this.mars, w = this.w, o = this.o, S = o.sesler, ilk = w.s < 5; const hazir = ilk || w.v < 0.5; o.arayuz.ipucu(hazir && !w.motor ? { ad: 'Kontağı çeviriniz', tus: 'E', tut: true, oran: m.t / (ilk ? 1.1 : 1.6) } : null); if (!hazir) return; if (!bas) { m.t = 0; m.ses = false; return; } if (m.dinlen > this.t) return; if (!m.ses) { m.ses = true; S.cal('mars', 0.9); } m.t += dt;
+    const m = this.mars, w = this.w, o = this.o, S = o.sesler, ilk = w.s < 5; const hazir = ilk || w.v < 0.5; o.arayuz.ipucu(hazir && !w.motor ? { ad: 'Kontağı çevirin', tus: 'E', tut: true, oran: m.t / (ilk ? 1.1 : 1.6) } : null); if (!hazir) return; if (!bas) { m.t = 0; m.ses = false; return; } if (m.dinlen > this.t) return; if (!m.ses) { m.ses = true; S.cal('mars', 0.9); } m.t += dt;
     if (ilk) { if (m.t > 1.1) this.#calis(); return; } if (m.n === 2 && m.t > 0.75 && !m.yuz) { m.yuz = true; w.simsek = 1; S.cal('cam_vur', 1); S.cal('ciglik2', 1); this.sars = 1.5; w.gerilim = 1; this.O = { acik: true, tur: 'cam', arabada: true, x: 1.31, y: -0.55, z: -0.1, yon: -Math.PI / 2 - 0.1, evre: 0 }; this.bakis = { x: 1.3, y: -0.02, fov: 54, son: this.t + 1.0 }; w.ic = 0.6; this.#sonra(0.6, () => { w.ic = 0; }); }
     if (m.t > 1.6) { m.t = 0; m.ses = false; m.n++; m.dinlen = this.t + 0.9; if (m.n === 1) this.#simsek(17); else if (m.n === 2) this.#simsek(6.4, 0.2); else this.#calis(); }
   }
   #calis() { const w = this.w, S = this.o.sesler; w.motor = 1; w.far = 1; w.gosterge = 1; w.silecekAcik = 1; w.karanlik = 1; S.cal('motor_ac', 1); this.o.arayuz.ipucu(null); this.mars.t = 0; this.mars.ses = false; if (w.s > 5) { this.O.acik = false; this.#kaydet(SUSMA + 4); this.#sonra(0.5, () => this.#kacis()); } else { this.#ogret(); this.#hedef(true); } }
-  #ogret() { const o = this.o; if (this.ogrendi) return; this.ogrendi = true; o.ogret('surmek', 'Araba', 'W ile gaza, S ile frene basınız. A sola, D sağa döndürür.', 'Sol tarafta parmağı yukarı kaydırıp gaz veriniz, aşağı çekip fren yapınız, yana kaydırıp dönünüz.', 'RT ile gaza, LT ile frene basınız. Sol çubukla dönünüz.'); this.#sonra(9, () => o.ogret('uzun', 'Uzun far', 'F ile uzun farı açıp kapatınız.', 'Fener düğmesiyle uzun farı açıp kapatınız.')); }
+  #ogret() { const o = this.o; if (this.ogrendi) return; this.ogrendi = true; o.ogret('surmek', 'Araba', 'W ile gaza, S ile frene basın. A sola, D sağa döndürür.', 'Sol tarafta parmağı yukarı kaydırıp gaz verin, aşağı çekip fren yapın, yana kaydırıp dönün.', 'RT ile gaza, LT ile frene basın. Sol çubukla dönün.'); this.#sonra(9, () => o.ogret('uzun', 'Uzun far', 'F ile uzun farı açıp kapatın.', 'Fener düğmesiyle uzun farı açıp kapatın.')); }
 
   // --- kovalamaca ---
   #kacis() { this.asama = 'kacis'; this.ara = 28; this.vur = 0; this.kT = 0; this.O = { acik: true, tur: 'kos', geri: true, yon: 0, evre: 0 }; this.o.sesler.muzik('kovalama'); this.aynaGerek = true; this.w.gerilim = 0.6; this.#sonra(1.4, () => this.#soyle('yig10')); this.#hedef(true); }
@@ -71,10 +76,10 @@ export class Surus {
     this.kT += dt; this.ara = Math.min(28, this.ara + (w.v - (12.6 + (this.ara > 20 ? 1.6 : 0)) * z * Math.min(1, 0.42 + this.kT * 0.075)) * dt); w.gerilim = lerp(w.gerilim, clamp(1.05 - this.ara / 26, 0.35, 1), 1 - Math.exp(-dt * 2)); this.O.evre += dt * 13;
     if (this.ara < 3) { this.ara = Math.max(1.4, this.ara); this.vur += dt; if ((this.sesT -= dt) < 0) { this.sesT = 0.75; S.cal('teneke', 1); this.sars = Math.max(this.sars, 0.7); } if (this.vur > 2.1) { this.asama = 'kaput'; this.kaput = 0; this.O = { acik: true, tur: 'kaput', arabada: true, x: 0.2, y: 0.47, z: 1.9, yon: Math.PI, evre: 0 }; w.ic = 0.55; S.cal('carpma', 1); this.sars = 1.6; this.#soyle('yig13'); this.#hedef(true); } } else this.vur = Math.max(0, this.vur - dt * 0.6);
   }
-  #yakalan() { const w = this.w, o = this.o; this.asama = 'yakalandi'; o.d.yakalanma++; o.sesler.cal('yakalandi', 1); o.sesler.muzik(null); w.gerilim = 1; this.sars = 2; this.kilit = { fren: 1 }; this.O = { acik: true, tur: 'yuz', arabada: true, x: 0.33, y: -0.44, z: 0.74, yon: Math.PI, evre: 0 }; this.bakis = { x: 0.02, y: 0.06, fov: 42, son: this.t + 2.4 }; /* ön cama yapışır */ w.far = 0; w.ic = 1.7; this.#sonra(1.1, () => { w.karart = 1; }); this.#sonra(2.2, () => { this.basla(SUSMA + 4); o.bildir('Yeniden', 'Yavaşlamayınız, yetişiyor. Kaputa çıkarsa frene basınız.'); }); }
+  #yakalan() { const w = this.w, o = this.o; this.asama = 'yakalandi'; o.d.yakalanma++; o.sesler.cal('yakalandi', 1); o.sesler.muzik(null); w.gerilim = 1; this.sars = 2; this.kilit = { fren: 1 }; this.O = { acik: true, tur: 'yuz', arabada: true, x: 0.33, y: -0.44, z: 0.74, yon: Math.PI, evre: 0 }; this.bakis = { x: 0.02, y: 0.06, fov: 42, son: this.t + 2.4 }; /* ön cama yapışır */ w.far = 0; w.ic = 1.7; this.#sonra(1.1, () => { w.karart = 1; }); this.#sonra(2.2, () => { this.basla(SUSMA + 4); o.bildir('Yeniden', 'Yavaşlamayın! Yetişiyor! Kaputa çıkarsa frene basın.'); }); }
 
   adim(dt, g) {
-    const w = this.w, o = this.o, S = o.sesler, K = this.kilit; this.t += dt; if (this.zaman.length) { const l = this.zaman; this.zaman = []; for (const z of l) if (z[0] <= this.t) z[1](); else this.zaman.push(z); } if (!this.acik) return;
+    const w = this.w, o = this.o, S = o.sesler, K = this.kilit; this.t += dt; if (this.zaman.length) { const l = this.zaman; this.zaman = []; for (const z of l) if (z[0] <= this.t) z[1](); else this.zaman.push(z); } if (!this.acik) return; this.#sozAdim();
     if (g.vur.has('fener') && w.motor) { w.uzun = !w.uzun; S.cal('tik1', 0.6); }
     const gaz = K || !w.motor ? 0 : Math.max(clamp(g.y), g.kos ? 1 : 0), fren = K ? K.fren : Math.max(clamp(-g.y), g.nefes ? 1 : 0), dir = K ? 0 : clamp(g.x, -1, 1);
     w.bak.x = clamp(w.bak.x + g.yaw, -2.3, 2.3); w.bak.y = clamp(w.bak.y + g.pitch, -0.7, 0.6); if (Math.abs(g.yaw) + Math.abs(g.pitch) > 1e-4) this.bakT = 0; else if ((this.bakT = (this.bakT || 0) + dt) > 0.9 && w.v > 3) { const k = Math.exp(-dt * 2.2); w.bak.x *= k; w.bak.y *= k; }

@@ -2,9 +2,9 @@
 /** Takılı ilk kol. Bazı tarayıcılar gömülü sayfada izin vermez ve hata fırlatır */
 export function kolBul() { try { for (const k of navigator.getGamepads?.() ?? []) if (k) return k; } catch { /* izin yok */ } return null; }
 
-const KARSI = { E: 'A', F: 'X', R: 'aşağı yön tuşu', G: 'RB', C: 'B', Q: 'LB', M: 'Y', T: 'yukarı yön tuşu', V: 'sağ yön tuşu', Shift: 'RT', Boşluk: 'LT', 'W A S D ile yürüyünüz, fareyle bakınız': 'Sol çubukla yürüyünüz, sağ çubukla bakınız' };
+const KARSI = { E: 'A', F: 'X', R: 'aşağı yön tuşu', G: 'RB', C: 'B', Q: 'LB', M: 'Y', T: 'yukarı yön tuşu', V: 'sağ yön tuşu', Shift: 'RT', Boşluk: 'LT', 'W A S D ile yürüyün, fareyle bakın': 'Sol çubukla yürüyün, sağ çubukla bakın' };
 /** Klavye tuşu geçen metni kola çevirir */
-export const kolYaz = (m) => m.replace(/W A S D ile yürüyünüz, fareyle bakınız|(?<!\p{L})(?:Shift|Boşluk|[EFRGCQMTV])(?!\p{L})/gu, (t) => KARSI[t]);
+export const kolYaz = (m) => m.replace(/W A S D ile yürüyün, fareyle bakın|(?<!\p{L})(?:Shift|Boşluk|[EFRGCQMTV])(?!\p{L})/gu, (t) => KARSI[t]);
 
 export class KolMenu {
   /** `oyun` ve `duraklat/surdur` sayfa akışından gelir */
