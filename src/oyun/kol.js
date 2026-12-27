@@ -24,8 +24,9 @@ export class KolMenu {
     if (a) { this.#yut(k); return f ? f.click() : this.#sec(l[0]); } if (!dx && !dy) return; if (!f) return this.#sec(l[0]);
     const haber = () => f.dispatchEvent(new Event('input', { bubbles: true }));
     if (dx && f.type === 'range') { dx > 0 ? f.stepUp() : f.stepDown(); return haber(); } if (dx && f.tagName === 'SELECT') { f.selectedIndex = Math.max(0, Math.min(f.options.length - 1, f.selectedIndex + dx)); return haber(); }
-    const m = (e) => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, [fx, fy] = m(f); let en = null, ep = 1e9;
-    for (const e of l) { if (e === f) continue; const [x, z] = m(e), u = (x - fx) * dx + (z - fy) * dy, v = Math.abs((x - fx) * dy) + Math.abs((z - fy) * dx); if (u > 5 && u + v * 2.2 < ep) { ep = u + v * 2.2; en = e; } } this.#sec(en);
+    const m = (e) => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2, r.width / 2, r.height / 2]; }, [fx, fy, fw, fh] = m(f); let en = null, ep = 1e9;
+    /* yana kaçıklık kenarlar arasından ölçülür: geniş düğme, dar olanın altındaysa atlanmaz */
+    for (const e of l) { if (e === f) continue; const [x, z, w, h] = m(e), u = (x - fx) * dx + (z - fy) * dy, a = Math.abs((x - fx) * dy), b = Math.abs((z - fy) * dx), v = Math.max(0, a - (w + fw) * Math.abs(dy)) + Math.max(0, b - (h + fh) * Math.abs(dx)), s = u + v * 2.2 + (a + b) * 0.08; if (u > 5 && s < ep) { ep = s; en = e; } } this.#sec(en);
   }
   #sec(e) { if (!e) return; e.focus({ focusVisible: true }); e.scrollIntoView({ block: 'nearest' }); }
   /** Pencerede harcanan basış oyuna geçmesin */
