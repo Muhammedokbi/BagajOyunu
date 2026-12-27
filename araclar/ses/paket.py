@@ -116,10 +116,28 @@ q = np.arange(sn(9.2)) / SR; f = np.interp(q, [0, 4.5, 9.2], [90, 430, 540]); sr
 
 # ---------- konuşmalar ----------
 SOZ = json.loads((KON.parent / 'sozler.json').read_text())
+# ---------- dört ayak, ölüm, kan, trafo, zıplatan vuruşlar ----------
+def dort(i): return topla((ciplak(1.7), 0, 1), (ciplak(1.4), .055 + .008 * i, .9), (tin(74 + 6 * i, .03), .01, .9), (ciplak(1.6), .15, .95), (ciplak(1.2), .205 + .006 * i, .8), (f_bant(beyaz(sn(.05)), 2200, 7000, 1) * sonum(.05, .006), .004, .5), (f_bant(beyaz(sn(.05)), 2200, 7000, 1) * sonum(.05, .006), .154, .5), (f_bant(beyaz(sn(.3)), 420, 1500, 1) * np.hanning(sn(.3)) * .6, .02, .7))
+ekle('dort_ayak', 'efekt', C(4, dort), 1.0)
+def catirti(i): return topla((f_bant(beyaz(sn(.06)), 900, 6500, 1) * sonum(.06, .007), 0, 1.3), (tak(1.2, 1.7, 1.3)[:sn(.3)], .003, .8), (f_bant(beyaz(sn(.05)), 700, 5200, 1) * sonum(.05, .006), .05 + .02 * i, 1.1), (f_bant(beyaz(sn(.05)), 600, 4200, 1) * sonum(.05, .007), .12 + .03 * i, .7), (tin(120, .03), .002, .8))
+ekle('kemik', 'efekt', C(3, catirti), .95)
+def bogma_x(sure=1.8): n = sn(sure); t = tt(sure); k = bogaz(sure, [118, 150, 92, 60], ((520, 1), (1180, .8), (2400, .3)), .95, .3); return (k / (np.abs(k).max() + 1e-6) * (.45 + .55 * np.abs(np.sin(2 * np.pi * (5 + 2 * np.sin(t * 2)) * t))) * egri(sure, (0, 0), (.06, 1), (sure * .7, .8), (sure, 0)) + sum(np.pad(np.sin(osilator(np.linspace(f, f * 1.7, sn(.05)))) * np.hanning(sn(.05)), (sn(a), n - sn(a) - sn(.05))) for f, a in zip(rs.uniform(240, 620, 16), rs.uniform(.1, sure - .2, 16))) * .35).astype(np.float32)
+ekle('bogma', 'efekt', C(2, lambda i: O(bogma_x(1.7 + .4 * i), .15, .3)), 1.0)
+def fiskir(i): n = sn(1.2); t = tt(1.2); return topla((f_bant(beyaz(n), 420, 3200, 1) * (np.exp(-t / .07) + .7 * np.exp(-((t - .24) / .05) ** 2) + .5 * np.exp(-((t - .46) / .06) ** 2) + .3 * np.exp(-((t - .7) / .07) ** 2)), 0, 1.4), (darbeler(60, sonum(.012, .003, .0004), n) * np.exp(-t / .5), .05, 1.6), *[(np.sin(osilator(np.linspace(f, f * 2, sn(.05)))) * np.hanning(sn(.05)), a, .6) for f, a in zip(rs.uniform(260, 760, 9), rs.uniform(.1, 1.0, 9))], (tin(58, .07), 0, 1.3))
+ekle('kan_fiskir', 'efekt', C(2, fiskir), .95); ekle('kan_damla', 'efekt', C(3, lambda i: topla(*[(np.sin(osilator(np.linspace(f, f * 2.3, sn(.045)))) * np.hanning(sn(.045)) * np.exp(-tt(.045) / .02), a, .8) for f, a in ((520 + 90 * i, 0), (430, .34 + .05 * i), (610, .81))])), .5)
+def patla(): n = sn(2.4); t = tt(2.4); b = np.sign(np.sin(2 * np.pi * 50 * t)) * (np.exp(-t / .5)) * (.6 + .4 * yavas(40, n)); return O(np.tanh(topla((np.tanh(tak(2.6, 1.6, .6) * 2.2), 0, 1.5), (f_bant(beyaz(n), 60, 1400, 1) * np.exp(-t / .35), 0, 2), (f_bant(b.astype(np.float32), 200, 4200, 1), .02, 1.2), (darbeler(150, sonum(.005, .0012, .0001) * 6, n) * np.exp(-t / .7), .03, 1.2)) * 1.2), .3, 1)
+ekle('pano_patla', 'genis', [patla()], 1.0); ekle('kivilcim', 'efekt', C(3, lambda i: (darbeler(220, sonum(.004, .0009, .0001) * 6, sn(.5)) + f_bant(np.sign(np.sin(2 * np.pi * 100 * tt(.5))).astype(np.float32) * beyaz(sn(.5)), 1800, 7000, 1) * .5) * egri(.5, (0, 0), (.01, 1), (.1 + .08 * i, .4), (.5, 0))), .6)
+ekle('salter', 'efekt', [topla((metal(310, .09), 0, 1), (tak(1.5, 1.3, .9)[:sn(.4)], 0, 1.2), (tin(88, .06), 0, 1.2), (metal(540, .05), .07, .6))], .9)
+_L = 4.0; ekle('trafo', 'dmono', [dongule((sum(np.sin(2 * np.pi * 100 * k * tt(_L + .8) + k) / k ** .8 for k in (1, 2, 3, 4, 6, 8)) * (1 + .12 * yavas(3, sn(_L + .8))) + f_bant(beyaz(sn(_L + .8)), 2400, 6400, 1) * .10).astype(np.float32), _L)], .32, dongu=_L)
+def sicra(i): n = sn(2.0); t = tt(2.0); k = mono(kume(2.0, 760 + 160 * i, 3100 + 300 * i, 20, .02, 9)) * egri(2.0, (0, 1), (.35, .8), (2.0, 0)); c = mono(ciglik(i % 3, .9)); return yanki(np.tanh(topla((k / (np.abs(k).max() + 1e-6), 0, 1.5), (f_bant(beyaz(sn(.12)), 300, 9000, 1) * sonum(.12, .02), 0, 2.2), (tin(41, .5, 2), 0, 2), (tin(82, .25, 1.4), 0, 1), (c / (np.abs(c).max() + 1e-6), .015, 1.1)) * 1.25), IR_BUYUK, .25, .8)
+ekle('sicrama', 'genis', C(3, sicra), 1.0)
+def cildir(): n = sn(3.0); t = tt(3.0); a = bogaz(3.0, [48, 96, 150, 110, 40], ((360, 1), (820, 1), (1900, .6)), .95, .2); b = mono(ciglik(1, 2.2)); return O(np.tanh(topla((a / (np.abs(a).max() + 1e-6) * egri(3.0, (0, 0), (.5, .7), (1.6, 1), (3.0, 0)), 0, 1.6), (b / (np.abs(b).max() + 1e-6), .55, .9), (np.sin(osilator(np.interp(t, [0, 1.4, 3], [28, 52, 30]))) * egri(3.0, (0, 0), (1.2, 1), (3.0, 0)), 0, 1.3)) * 1.3), .35, 1)
+ekle('cildir', 'genis', [cildir()], 1.0)
+
 def cinsesi(x): b = np.tanh(f_alcak(resample_poly(x, 118, 100).astype(np.float32), 3400, 1) * 2); n = lambda q: q / (np.abs(q).max() + 1e-6); return topla((n(fisilda(x, .88, 1.0)), 0, .44), (sikistir(n(b), .12, 3), 0, .75)) # Bertuğ: perdesi düşük ses, üstünde fısıltı
 def radyola(x, ciz=.05): x = sikistir(x); n = len(x) + sn(.5); x = np.pad(x, (sn(.18), n - len(x) - sn(.18))); y = np.tanh(f_bant(x, 320, 3300, 2) * 1.9) * .62; y += f_bant(y, 1500, 3000, 1) * .5; c = f_bant(beyaz(n), 500, 4600, 1) * (.6 + .4 * np.abs(yavas(4, n))); e = egri(n / SR, (0, 1), (.12, .5), (.2, .25), (n / SR - .3, .25), (n / SR - .2, .9), (n / SR, .5))[:n]; return y + c * ciz * 3 * np.pad(e, (0, n - len(e))) + darbeler(12, sonum(.006, .0012, .0001) * 8, n) * ciz
 for ad, s in SOZ.items():
-    k = 'insan' if ad == 'isindim' else s['s'] # son sözünde Bertuğ artık cin değil: süzgeçsiz, kendi sesi
+    k = 'insan' if ad == 'isindim' else 'olum' if ad.endswith('_ol') else s['s'] # son sözünde Bertuğ artık cin değil: süzgeçsiz, kendi sesi
     x = oku(ad); x = {'merkez': lambda: radyola(x, .05), 'haber': lambda: radyola(x, .07), 'kayit': lambda: np.tanh(f_bant(sikistir(np.interp(np.arange(len(x)) + 26 * np.sin(np.arange(len(x)) / SR * 5.1), np.arange(len(x)), x).astype(np.float32)), 260, 3800, 2) * 1.5) * .7 + f_bant(beyaz(len(x)), 1500, 6000, 1) * .05,
         # hızardakiler: aynı iki sesin perdesi değişir (Okbi kalın, Mehdi genç); taklit: Mehdi'nin sesi, altında fısıltı
         'okbi': lambda: mono(yanki(sikistir(resample_poly(x, 109, 100).astype(np.float32), .12, 3), IR_ODA, .2, .25)), 'mehdi': lambda: mono(yanki(sikistir(resample_poly(x, 89, 100).astype(np.float32), .12, 3), IR_ODA, .2, .25)),
@@ -130,8 +148,13 @@ for ad, s in SOZ.items():
         'devrim': lambda: mono(yanki(sikistir(resample_poly(x, 94, 100).astype(np.float32), .12, 3), IR_ODA, .2, .25)), 'alperen': lambda: sikistir(np.tanh(f_alcak(resample_poly(x, 102, 100).astype(np.float32), 5200, 1) * 2.4) * .5, .12, 3),
         'ozan': lambda: (lambda b: sikistir(np.interp(np.arange(len(b)) + 34 * np.sin(np.arange(len(b)) / SR * 2 * np.pi * 5.6), np.arange(len(b)), b).astype(np.float32), .12, 3))(resample_poly(x, 95, 100).astype(np.float32)),
         'berk': lambda: (lambda b: sikistir(f_alcak(b, 4200, 1) * .8 + np.pad(fisilda(x, .9, 1.12), (0, len(b)))[:len(b)] * .42, .12, 3))(resample_poly(x, 112, 100).astype(np.float32)),
+        # Kadir: alçak, düz, kulağın dibinde; altında ancak ikinci dinleyişte duyulan bir fısıltı. Ahmet: telin arkasından, biraz tınlak
+        'kadir': lambda: (lambda b: sikistir(f_alcak(b, 5000, 1), .11, 3) + np.pad(fisilda(x, .86, 1.09), (0, len(b)))[:len(b)] * .17)(resample_poly(x, 109, 100).astype(np.float32)),
+        'ahmet': lambda: (lambda b: mono(yanki(sikistir(b + f_bant(b, 1300, 2600, 1) * .5, .12, 3), IR_ODA, .3, .35)))(resample_poly(x, 98, 100).astype(np.float32)),
+        # öldürülürken: bağırır, sesi yırtılır, sonunda boğulur
+        'olum': lambda: (lambda b: O(topla((np.tanh(b / (np.abs(b).max() + 1e-6) * 3.2 * egri(len(b) / SR, (0, .8), (len(b) / SR * .6, 1.15), (len(b) / SR, 1))[:len(b)]) * .8, 0, 1), (bogma_x(1.5), max(0, len(b) / SR - .22), .9)), .25, .6))(np.interp(np.arange(int(len(x) * .87)) / .87 + 60 * np.sin(np.arange(int(len(x) * .87)) / SR * 2 * np.pi * 6.5), np.arange(len(x)), x).astype(np.float32)),
         'insan': lambda: mono(yanki(sikistir(x, .12, 3), IR_ODA, .25, .45)), 'cin': lambda: mono(yanki(cinsesi(x), IR_CUKUR, .2, .35)), 'cinT': lambda: radyola(np.pad(cinsesi(x) * .9, (sn(.3), sn(.3))), .10)}[k]()
-    ekle('soz_' + ad, 'soz', [x], {'cin': 1.05, 'cinT': .9, 'surucu': 1.0, 'devrim': 1.1, 'alperen': 1.15, 'ozan': 1.1, 'berk': 1.1, 'okbi': 1.1, 'mehdi': 1.1, 'taklit': 1.15}.get(k, .8))
+    ekle('soz_' + ad, 'soz', [x], {'olum': 1.25, 'kadir': 1.15, 'ahmet': 1.1, 'cin': 1.05, 'cinT': .9, 'surucu': 1.0, 'devrim': 1.1, 'alperen': 1.15, 'ozan': 1.1, 'berk': 1.1, 'okbi': 1.1, 'mehdi': 1.1, 'taklit': 1.15}.get(k, .8))
 ekle('telsiz_fisilti', 'soz', [radyola(np.pad(fisilda(oku(a), 1.15, 1.4), (sn(.3), sn(.3))), .12) for a in ('telfis', 'fis1', 'fis2')], .7)
 
 # ---------- müzik ----------

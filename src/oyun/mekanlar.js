@@ -9,6 +9,7 @@ import { degirmenKur } from './yer/degirmen.js';
 import { kuleKur } from './yer/kule.js';
 import { mezarlikKur } from './yer/mezarlik.js';
 import { hizarKur } from './yer/hizar.js';
+import { trafoKur } from './yer/trafo.js';
 import { rastgele } from '../yardimci/matematik.js';
 
 function cikisKur(D, C) { // toprağın altından çıkan taş ağız
@@ -23,7 +24,7 @@ function yolSonlari(D, C) { // fırtınada devrilen çamlar yolu iki yandan kapa
 }
 
 export function mekanlariKur(D, C) {
-  const y = { kulube: kulubeKur(D, C), kamp: kampKur(D, C), degirmen: degirmenKur(D, C), kule: kuleKur(D, C), mezarlik: mezarlikKur(D, C), hizar: hizarKur(D, C), cikis: cikisKur(D, C), yol: yolSonlari(D, C) };
+  const y = { kulube: kulubeKur(D, C), kamp: kampKur(D, C), degirmen: degirmenKur(D, C), kule: kuleKur(D, C), mezarlik: mezarlikKur(D, C), hizar: hizarKur(D, C), cikis: cikisKur(D, C), trafo: trafoKur(D, C), yol: yolSonlari(D, C) };
   // çukurun dibindeki mühürlü kapak
   const c = SAHNE.cukur, [kx, kz] = cukurDunya(-0.35, 0), k = new Insaat(D.sahne, C, D.M, kx, CUKUR_Y - c.derin - 0.02, kz, c.yon + Math.PI / 2); k.kutu('tas', 1.02, 0.16, 0.94, 0, 0.05, 0, { carp: false }); const delik = k.kutu(new MeshBasicMaterial({ color: 0x000000 }), 0.62, 0.02, 0.62, 0, 0.135, 0, { carp: false, golge: false }); void delik; const kapak = k.grup(0.62, 0.2, 0.1, 0.4); { const m = new Mesh(new PlaneGeometry(1, 1), D.M.tas); void m; } const kap = k.kutu('demir', 0.7, 0.06, 0.7, 0.62, 0.22, 0.22, { carp: false, rz: 0.5, ry: 0.3 }); void kap; void kapak; for (const [x, z] of [[-0.4, -0.38], [0.4, -0.38], [-0.4, 0.38], [0.4, 0.38]]) k.boru('koyu', 0.035, 0.035, 0.03, x, 0.13, z); k.bitir();
   // çukurun ağzında düşmeyi önleyen engel
@@ -31,7 +32,7 @@ export function mekanlariKur(D, C) {
   y.cukur = { ins: k, nok: { kenar: { x: c.x + 1.9, z: c.z + 0.2 } } };
   // sınır
   const ox = (SINIR.x0 + SINIR.x1) / 2, w = (SINIR.x1 - SINIR.x0) / 2; for (const z of [SINIR.z0 + 5, SINIR.z1 - 5]) C.kutu(ox, z, w + 5, 0.5, 0, -10, 40, { gor: false, tur: 'sinir' }); C.kutu(SINIR.x0 + 5, 0, 0.5, 150, 0, -10, 40, { gor: false, tur: 'sinir' }); C.kutu(8.6, 0, 0.5, 150, 0, -10, 40, { gor: false, tur: 'sinir' });
-  y.eleme = (kam, yerAlti) => { for (const ad in y) { const i = y[ad].ins; if (!i) continue; const R = { kule: 30, hizar: 22, degirmen: 26, mezarlik: 20, kamp: 16, kulube: 14, yol: 60 }[ad] || 8, gor = ad === 'kule' ? 110 : 58; i.kok.visible = !yerAlti && Math.hypot(kam.x - i.x, kam.z - i.z) < gor + R; } };
+  y.eleme = (kam, yerAlti) => { for (const ad in y) { const i = y[ad].ins; if (!i) continue; const R = { kule: 30, hizar: 22, degirmen: 26, mezarlik: 20, kamp: 16, kulube: 14, trafo: 24, yol: 60 }[ad] || 8, gor = ad === 'kule' ? 110 : 58; i.kok.visible = !yerAlti && Math.hypot(kam.x - i.x, kam.z - i.z) < gor + R; } };
   y.saklan = Object.values(y).flatMap((m) => m.saklan || []); y.kapilar = Object.values(y).flatMap((m) => m.ins?.kapilar || []);
   return y;
 }

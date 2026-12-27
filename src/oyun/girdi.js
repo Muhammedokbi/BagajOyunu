@@ -7,14 +7,21 @@ export class Girdi {
     this.tuval = tuval; this.basili = new Set(); this.vuruldu = new Set(); this.bakX = this.bakY = 0; this.eksen = { x: 0, y: 0 }; this.kilitli = false; this.surukle = false; this.hassas = 1; this.ters = false; this.acik = false; this.dokunmatik = matchMedia('(pointer: coarse)').matches; this.kilitRed = false; this.parmak = {}; this.sonKol = false; this.dKos = false; for (const t of ['keydown', 'mousedown', 'touchstart']) addEventListener(t, () => { this.sonKol = false; }, true);
     addEventListener('keydown', (e) => { if (!this.acik || e.metaKey || e.altKey || (e.target.closest?.('input,select,textarea'))) return; const t = TUS[e.code]; if (!t) return; if (['Space', 'Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter'].includes(e.code) || (e.ctrlKey && t !== 'egil')) e.preventDefault(); if (!e.repeat) { this.basili.add(t); this.vuruldu.add(t); } });
     addEventListener('keyup', (e) => { const t = TUS[e.code]; if (t) this.basili.delete(t); }); addEventListener('blur', () => { this.basili.clear(); this.parmak = {}; });
-    document.addEventListener('pointerlockchange', () => { const k = document.pointerLockElement === tuval; if (this.kilitli && !k) this.kilitCozuldu?.(); this.kilitli = k; }); document.addEventListener('pointerlockerror', () => { this.kilitRed = true; });
+    document.addEventListener('pointerlockchange', () => { const k = document.pointerLockElement === tuval; if (this.kilitli && !k) this.kilitCozuldu?.(); this.kilitli = k; if (k) this.kilitOldu = true; }); document.addEventListener('pointerlockerror', () => this.#kilitOlmadi());
+    this.esc = false; this.escT = -1e4; this.bekleyen = false; addEventListener('keydown', (e) => { if (e.code === 'Escape') this.esc = true; }, true); addEventListener('keyup', (e) => { if (e.code !== 'Escape') return; this.esc = false; if (this.bekleyen) { this.bekleyen = false; setTimeout(() => this.kilitle(), 40); } }, true); addEventListener('blur', () => { this.esc = false; });
     tuval.addEventListener('mousemove', (e) => { if (!this.acik) return; if (this.kilitli) { this.bakX += Math.max(-200, Math.min(200, e.movementX)); this.bakY += Math.max(-200, Math.min(200, e.movementY)); } else if (this.surukle || this.kilitRed) { if (this.sx !== undefined) { const k = this.surukle ? 1.5 : 1.15; this.bakX += (e.clientX - this.sx) * k; this.bakY += (e.clientY - this.sy) * k; } this.sx = e.clientX; this.sy = e.clientY; } });
     tuval.addEventListener('mouseleave', () => { this.sx = undefined; });
     tuval.addEventListener('mousedown', (e) => { if (!this.acik) return; if (!this.kilitli && !this.dokunmatik) { this.kilitle(); this.surukle = true; this.sx = e.clientX; this.sy = e.clientY; if (!this.kilitRed) return; } if (e.button === 0) { this.basili.add('kullan'); this.vuruldu.add('kullan'); this.vuruldu.add('tetik'); } if (e.button === 2) this.vuruldu.add('fener'); });
     addEventListener('mouseup', (e) => { this.surukle = false; if (e.button === 0) this.basili.delete('kullan'); }); tuval.addEventListener('contextmenu', (e) => e.preventDefault());
     this.#dokunma();
   }
-  kilitle() { if (this.dokunmatik || this.kilitRed) return; try { const s = this.tuval.requestPointerLock?.({ unadjustedMovement: false }); s?.catch?.(() => { this.kilitRed = true; }); } catch { this.kilitRed = true; } }
+  /** Esc basılıyken bağlanmak aynı basışla bağın kopması demektir: tuş kalkınca bağlanır */
+  kilitle() { if (this.dokunmatik || this.kilitRed) return; if (this.esc) { this.bekleyen = true; return; } try { const s = this.tuval.requestPointerLock?.({ unadjustedMovement: false }); s?.catch?.(() => this.#kilitOlmadi()); } catch { this.#kilitOlmadi(); } }
+  /** Tarayıcı Esc'ten sonra kısa süre bağlamaz. Fare bir kez bağlandıysa bu geçicidir, "tıklayınız" yazısı çıkar; hiç bağlanamadıysa fare bağsız kullanılır */
+  #kilitOlmadi() { if (!this.kilitOldu) this.kilitRed = true; }
+  /** Bir pencere Esc ile kapandı: aynı basış duraklatmayı açmasın */
+  escKapandi() { this.escT = performance.now(); this.vuruldu.clear(); }
+  get escYeni() { return this.esc || performance.now() - this.escT < 450; }
   birak() { this.kilitli = false; try { if (document.pointerLockElement) document.exitPointerLock(); } catch { /* destek yok */ } }
   #dokunma() { // sol yarı: yürüme çubuğu, sağ yarı: bakış
     const t = this.tuval, son = (e) => { for (const p of e.changedTouches) { const q = this.parmak[p.identifier]; if (q?.tur === 'cubuk') { this.eksen.x = this.eksen.y = 0; this.dKos = false; this.cubuk?.(null); } delete this.parmak[p.identifier]; } };

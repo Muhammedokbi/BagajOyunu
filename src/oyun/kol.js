@@ -19,7 +19,7 @@ export class KolMenu {
     if (start) { if (p?.open) p.close(); else if (o.durum === 'duraklat') this.surdur(); else this.duraklat(); return this.#yut(k); }
     if (!p) { if (o.durum === 'mini' && b) { o.miniBitir(false); return this.#yut(k); } if (o.durum === 'oyun' && (y || sec)) { o.arayuz.haritaAc(sec ? 'kagit' : 'harita'); this.#yut(k); this.#sec(document.querySelector('#sekmeler [aria-selected=true]')); } return; }
     const kay = k.axes[3] || 0; if (Math.abs(kay) > 0.2) for (const e of p.querySelectorAll('#notic,#kagitm,.kutu')) e.scrollTop += kay * 14;
-    if (b || (y && p.id === 'harita')) { ({ ayarlar: () => p.close(), harita: () => o.arayuz.haritaKapat(), notk: () => o.notKapat(), kilit: () => o.kilitKapat(), duraklat: this.surdur })[p.id]?.(); return this.#yut(k); }
+    if (b || (y && p.id === 'harita')) { ({ ayarlar: () => p.close(), harita: () => o.arayuz.haritaKapat(), notk: () => o.notKapat(), kilit: () => o.kilitKapat(), epano: () => o.panoKapat(), duraklat: this.surdur })[p.id]?.(); return this.#yut(k); }
     const l = [...p.querySelectorAll('button,input,select')].filter((e) => !e.disabled && e.offsetParent), f = l.includes(document.activeElement) ? document.activeElement : null;
     if (a) { this.#yut(k); return f ? f.click() : this.#sec(l[0]); } if (!dx && !dy) return; if (!f) return this.#sec(l[0]);
     const haber = () => f.dispatchEvent(new Event('input', { bubbles: true }));

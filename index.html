@@ -129,6 +129,7 @@
     <div id="hedef" aria-live="polite"></div>
     <div id="bildirim" aria-live="polite"></div>
     <div id="goz" aria-hidden="true" data-t="0" hidden><svg viewBox="0 0 120 68"><defs><clipPath id="gozkirp"><path id="gozk" d="M6 34Q60 33 114 34Q60 35 6 34Z"/></clipPath><radialGradient id="gozr"><stop offset="0" stop-color="#ff7a3c"/><stop offset=".55" stop-color="#b3200f"/><stop offset="1" stop-color="#3a0a05"/></radialGradient></defs><g clip-path="url(#gozkirp)"><path id="goza" d="M6 34Q60 33 114 34Q60 35 6 34Z"/><path class="damar" d="M8 34q12-5 20-3t10-3M14 37q10 1 16-1t9 4M112 34q-12-6-19-3t-11-4M107 37q-9 2-15-1t-10 4M36 45q7-5 9-3M84 46q-7-6-10-3"/><g id="gozi"><circle cx="60" cy="33" r="14.5" fill="url(#gozr)"/><ellipse id="gozb" cx="60" cy="33" rx="6" ry="10.5"/><circle cx="55" cy="27.5" r="2.2" fill="#fff8e8" opacity=".85"/></g></g><path id="gozc" class="cizgi" d="M6 34Q60 33 114 34Q60 35 6 34Z"/><path id="gozu" class="cizgi ince" d="M12 30Q60 24 108 30"/></svg><span id="gozy">Gizlenme %100</span></div>
+    <div id="sinir" data-t="0" hidden><span id="siniry">Sinir</span><i></i></div>
     <i id="nisangah"></i>
     <div id="ipucu" hidden><kbd id="iptus">E</kbd><b id="ipad"></b><span id="ipek"></span><i id="ipbar"></i></div>
     <i id="soluk"></i>
@@ -147,6 +148,8 @@
   <div id="kilit" class="perde" role="dialog" aria-modal="true" aria-labelledby="kilitb" hidden><div class="kutu"><h2 id="kilitb"></h2><p id="kilita"></p><div id="hane"></div><div class="tuslar"><button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" data-k="kapat">Çıkış</button><button type="button" data-k="0">0</button><button type="button" data-k="sil">Sil</button></div></div></div>
   <div id="notk" class="perde" role="dialog" aria-modal="true" aria-labelledby="nota" hidden><article id="notic"><h2 id="nota"></h2><div id="notm"></div><button id="notkapat" type="button">Kapatınız</button></article></div>
   <div id="harita" class="perde" role="dialog" aria-modal="true" aria-label="Harita ve eşyalar" hidden><div class="genis"><nav id="sekmeler" role="tablist"><button type="button" role="tab" data-s="harita">Harita</button><button type="button" role="tab" data-s="kagit">Kâğıtlar</button><button type="button" role="tab" data-s="esya">Eşyalar</button><button type="button" id="haritakapat" class="kapat">Kapatınız</button></nav><div id="s_harita"><canvas id="haritac"></canvas></div><div id="s_kagit" hidden><div id="kagitl"></div><div id="kagitm"></div></div><div id="s_esya" hidden><ul id="esyal"></ul><p id="sureyaz" class="kucuk"></p></div></div></div>
+
+  <div id="epano" class="perde" role="dialog" aria-modal="true" aria-label="Elektrik panosu" hidden><div class="panok"><header><h2>Elektrik panosu</h2><button id="panokapat" type="button" class="kapat">Kapatınız</button></header><section class="panoy"><h3>Kablo sırası</h3><ul id="panoi"></ul><p id="panou"></p></section><section class="panob"><ol id="panos"></ol><div id="panor"></div><div class="panod"><button id="panogeri" type="button">Son kabloyu sökünüz</button><button id="panosalter" type="button" class="ana">Şalteri kaldırınız</button></div></section></div></div>
 
   <div id="dokun" hidden>
     <i id="cubuk"><i></i></i>
@@ -174,7 +177,7 @@
 
 <dialog id="baslangic" aria-labelledby="basb"><form method="dialog">
   <h2 id="basb">Yeni oyun</h2>
-  <fieldset><legend>Zorluk</legend><label><input type="radio" name="zorluk" value="hikaye" id="z1"><b>Hikâye</b><span>O daha yavaş, fener uzun dayanır.</span></label><label><input type="radio" name="zorluk" value="korku" id="z2" checked><b>Korku</b><span>Tasarlandığı gibi.</span></label><label><input type="radio" name="zorluk" value="kabus" id="z3"><b>Kâbus</b><span>Hızlı, keskin kulaklı, pil az. Işık tutulunca yavaşlar.</span></label></fieldset>
+  <fieldset><legend>Zorluk</legend><label><input type="radio" name="zorluk" value="hikaye" id="z1"><b>Hikâye</b><span>Hikâyeyi görmek isteyene. O yine de yakalar.</span></label><label><input type="radio" name="zorluk" value="korku" id="z2" checked><b>Korku</b><span>Zor. Pil ve fişek az, O sık arar.</span></label><label><input type="radio" name="zorluk" value="kabus" id="z3"><b>Kâbus</b><span>Çok zor. Her sesi duyar, çabuk sinirlenir, saklananı bulur.</span></label></fieldset>
   <p class="kucuk" id="uyarikayit"></p>
   <div class="dugmeler"><button id="basla" type="button" class="ana">Filmle başlayınız</button><button value="iptal" class="yan">Vazgeçiniz</button></div>
 </form></dialog>
