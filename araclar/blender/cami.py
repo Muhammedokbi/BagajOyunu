@@ -158,7 +158,7 @@ def kur():
     with k.yerde((6.55, FY, -4.55)):
         for i in range(8): t = (i + .5) / 8 * TAU; k.yerde((0, 0, 0)); [k.kutu(.40, .95, .03, (math.cos(t) * .47, .55, math.sin(t) * .47), roty(-t + PI / 2), 'kereste2', pah=.006), k.kutu(.22, .22, .02, (math.cos(t) * .49, .62, math.sin(t) * .49), roty(-t + PI / 2) @ rotz(PI / 4), 'kereste', pah=.006), k.kutu(.10, .10, .02, (math.cos(t) * .495, .62, math.sin(t) * .495), roty(-t + PI / 2) @ rotz(PI / 4), 'pirinc', pah=.003)]
         k.torna([(0, .06), (.55, .06), (.57, .02), (.57, .0)], (0, 0, 0), roty(PI / 8), 'kereste2', n=8); k.torna([(0, 1.02), (.54, 1.02), (.57, 1.05), (.57, 1.10), (.52, 1.12), (0, 1.12)], (0, 0, 0), roty(PI / 8), 'kereste2', n=8); k.minder(.62, .14, .62, (0, 1.17, 0), None, 'boya_k2', (.5, .6, .5), .014, (24, 12), .03, .5)
-        [k.tahta(.42, .24, .03, (-.62 - i * .22, .72 - i * .32, .10), roty(PI / 2), 'kereste2') for i in range(2)]
+        [k.kutu(.23, .735 - i * .32, .42, (-.66 - i * .23, (.735 - i * .32) / 2, .10), None, 'kereste2', pah=.008) for i in range(2)] # iki basamak, yere kadar dolu
     for x, z, a in ((4.9, -3.95, .2), (8.1, -3.7, -.3), (-2.0, -4.1, .4)):
         with k.yerde((x, FY + .01, z), a): rahle(k)
     with k.yerde((X1 - .32, FY, -4.55), -PI / 2): # kitaplık
@@ -210,7 +210,7 @@ def kur():
         for x, w, z, d_ in ((-.60, .10, .42, .60), (.60, .10, .42, .60), (0, 1.30, .72, .10)): k.kutu(w, .46, d_, (x, .23, z), None, 'mermer', pah=.02, yosun=.7)
         k.kutu(1.12, .02, .52, (0, .40, .42), None, 'cam', pah=.002); k.cubuk((0, .98, .12), (0, .98, .24), .016, 'pirinc', n=10); k.hortum([(0, .98, .22), (0, .975, .27), (0, .93, .275)], .014, 'pirinc', n=8); k.kutu(.07, .012, .02, (0, 1.01, .20), None, 'pirinc', pah=.003); k.zincir([(-.18, 1.05, .15), (-.17, .85, .20), (-.14, .72, .24)], .0025, .03); k.torna([(0, 0), (.035, 0), (.05, .05), (.048, .05), (.033, .006)], (-.13, .66, .26), rotz(.3), 'pirinc', n=16)
     for m in M.p.values(): # ayna: z -> -z (kıble güneye, minber mihrabın sağına gelir)
-        for l in m.values(): l[:] = [((V * [1, 1, -1]).astype(np.float32), (N * [1, 1, -1]).astype(np.float32), U, C, T[:, ::-1]) for V, N, U, C, T in l]
+        for l in m.values(): l[:] = [((V * [1, 1, -1]).astype(np.float32), (N * [1, 1, -1]).astype(np.float32), U, C, T[:, ::-1], *e) for V, N, U, C, T, *e in l]
     return M
 def rahle(k):
     for s in (-1, 1): D = rotz(s * .62); k.kutu(.42, .016, .30, (0, 0, 0), None, 'kereste2') if False else k.kutu(.46, .016, .30, (s * .055, .205, 0), D, 'kereste2', pah=.003)

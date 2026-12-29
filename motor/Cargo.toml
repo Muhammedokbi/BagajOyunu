@@ -1,0 +1,20 @@
+[workspace]
+members = ["agir", "cekirdek", "masa", "oynatici"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[profile.release]
+opt-level = 3
+lto = false
+codegen-units = 16
+
+# dağıtılacak küçük ve hızlı program: cargo build --profile dagitim
+[profile.dagitim]
+inherits = "release"
+lto = "thin"
+codegen-units = 1
+strip = true

@@ -59,6 +59,15 @@ BAGAJ'ın yapımında işe yarayan yöntem. Önce mantık, sonra görüntü; her
 - **Beden araçtan sonra konur.** Arabadaki kişiler, araba o karede ilerledikten sonra yerleştirilir. Yoksa bir kare geride, koltuğun içinde kalırlar.
 - **Fotoğrafa bakılır, fotoğraf kullanılmaz.** Yüzler oyunun çizim tarzında modellenir; kaynak fotoğraf depoya girmez. Gerçek bir kişinin yüzü ancak onun izniyle yapılır.
 
+## Kendi motoru
+
+- Oyunun kendi motoru `motor/` klasöründe: gövdesi Rust, ağır hesabı C++. Unity ya da Three.js kullanmaz. Oyuna dokunmaz; `model/yer/*.bin.gz` modellerini okur, tek yazdığı `model/duzeltmeler.json`.
+- Haritayı görmek, ölçmek, düzeltmek için düzenleyici açmak gerekmez. `motor/program/bagaj-motor` komutları yeter: `yerler`, `nesneler kulube`, `havada`, `kare kulube/yatak-1 -o a.png`, `tasi`, `oturt`, `gizle`, `paketle`. Hepsine `--json` eklenir. Ekran kartı olmayan makinede de resim çeker.
+- Nesne adları Blender betiklerinden gelir: `with k.yerde(...): # açıklama` satırındaki açıklama nesnenin adı olur. Açıklamasız parça, onu koyan işlevin adını alır.
+- Harita değişince (yapı yeri, orman, ışık) `node motor/araclar/dunya.mjs` dökümü yeniler; yalnız model değiştiyse gerekmez.
+- Biçimler iki dilde yaşar, birlikte değişir: model dosyası (`ortak.py`, `model.js`, `model.rs`), düzeltme dosyası (`duzeltme.rs`, `duzeltme.js`).
+- Her değişiklikten sonra `cd motor && cargo test --release`; dağıtılacak programlar `motor/araclar/derle.sh`.
+
 ## Korku tasarımı
 
 - **Yönetmen.** Canavar rastgele dolaşmaz. Sakin, yaklaşma, kovalama ve soluk payı sırayla gelir; süreler zorluğa göre daralır.

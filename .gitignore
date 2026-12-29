@@ -4,3 +4,5 @@ cikti/
 .DS_Store
 Thumbs.db
 __pycache__/
+motor/target/
+motor/pencere.json

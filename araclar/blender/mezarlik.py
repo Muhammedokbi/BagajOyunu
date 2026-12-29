@@ -38,7 +38,7 @@ def kur():
     for q, kp in enumerate(O['kapi']): # kapı ayakları
         for x, z, y, a in kp:
             with k.yerde((x, y, z), -a):
-                for i in range(6): k.tas_blok(.56 - (i % 2) * .05, .30, .56 - ((i + 1) % 2) * .05, (0, -.10 + i * .305, 0), roty(R(-.03, .03)), yosun=.6)
+                for i in range(6): k.tas_blok(.56 - (i % 2) * .05, .33, .56 - ((i + 1) % 2) * .05, (0, -.10 + i * .335, 0), roty(R(-.03, .03)), yosun=.6)
                 k.tas_blok(.70, .13, .70, (0, 1.795, 0), yosun=.8); k.torna([(.20, 1.86), (.16, 1.90), (.14, 1.95), (.21, 2.02), (.245, 2.12), (.22, 2.24), (.13, 2.32), (0, 2.345)], (0, 0, 0), None, 'tas', n=18, yosun=.6)
     with k.parca('demirkapi', (0, 0, 0)): # dövme demir kanat: menteşe x=0
         for i in range(9): x = .06 + i * .142; k.cubuk((x, .14, 0), (x, 1.52 + .10 * math.sin(i / 8 * PI), 0), .0105, 'pas', n=7); y = 1.52 + .10 * math.sin(i / 8 * PI); k.torna([(.0105, 0), (.020, .02), (.010, .035), (.022, .06), (.0, .13)], (x, y, 0), None, 'pas', n=6)

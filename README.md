@@ -80,6 +80,23 @@ Oyundaki bütün modellerin Blender dosyaları [`modeller/`](modeller) klasörü
 
 Modelleri üreten betikler [`araclar/blender/`](araclar/blender) klasöründe.
 
+## Kendi motorumuz
+
+<p align="center"><img src="motor/ikon/logo.png" width="260" alt="Bagaj Motoru'nun logosu: yandan görünen bir kara delik"></p>
+
+Unity ya da Unreal kullanılmadı. BAGAJ'ın kendi motoru var: **Bagaj Motoru**. Rust ve C++ ile sıfırdan yazıldı, [`motor/`](motor/README.md) klasöründe duruyor. Logosu da hazır bir resim değil; ışığın kara delik çevresinde nasıl büküldüğü hesaplanarak çizildi ([`logo.py`](motor/ikon/logo.py)).
+
+<p align="center"><img src="gorsel/readme/motor.jpg" width="1000" alt="Bagaj Motoru düzenleyicisi: solda haritadaki nesneler, ortada orman ve kulübe, sağda seçili nesnenin ayarları, altta zaman çizelgesi"></p>
+
+- Oyunun bütün haritası içinde. Hayalet gibi uçulup geziliyor.
+- 3400'den fazla nesne adıyla listede. Seçiliyor, taşınıyor, gizleniyor; havada duran varsa tek tuşla yere oturuyor. Düzeltme oyuna geçiyor.
+- Oyunu paketliyor: itch.io zip'i, tek dosyalık `Bagaj.exe`, Linux programı.
+- Her işi yazıyla da yapılıyor. Yapay zekâ yardımcıları haritayı böyle gezip düzeltiyor.
+
+**Açmak için:** bu sayfadaki yeşil **Code** düğmesinden **Download ZIP**, sonra klasörde `motor/program/Bagaj Motoru.exe` (Windows) ya da `motor/program/bagaj-motor` (Linux). Kurulum yok.
+
+Oyun şu an tarayıcıda, Three.js ile çalışıyor ve motor ona dokunmuyor. Oyunun tamamının motora taşınması için yol haritası: [`MOTOR-PLANI.md`](MOTOR-PLANI.md).
+
 ## Tuşlar
 
 | Tuş | İş |
@@ -122,10 +139,6 @@ araclar/dagitim/itch.sh cikti
 
 `cikti/bagaj-itch.zip` doğrudan itch.io'ya yüklenir.
 
-## Motor
-
-Unity ya da Unreal kullanılmadı. Üçgenleri Three.js çiziyor, ara sahnelerin zaman çizelgesini Theatre.js tutuyor. Bertuğ'un aklı, sürüş, yağmur, su, ışık, ses ve görevler bu depodaki kod. Bunun ayrı bir motora dönüşmesi için hazırlanan plan: [`MOTOR-PLANI.md`](MOTOR-PLANI.md).
-
 ## Klasörler
 
 | Yer | İçerik |
@@ -140,15 +153,16 @@ Unity ya da Unreal kullanılmadı. Üçgenleri Three.js çiziyor, ara sahnelerin
 | `ses/` | Sesler, konuşmalar ve müzik (`karacam.mp3`) |
 | `film/` | Açılış filminin kaynağı: [Theatre.js kurgusu, sahneler, kurgu masası](film/README.md) |
 | `video/film.mp4` | Açılış filminin hazır videosu |
+| [`motor/`](motor/README.md) | Kendi motorumuz: Rust ve C++ kaynak kodu, hazır Windows ve Linux programları |
 | `araclar/` | Yerel sunucu, sınama botu; ses, model ve kapak betikleri |
 | `SKILL.md` | Projenin nasıl yapıldığı: aynı yöntemle yeni oyun ya da film yapacak yapay zekâ yardımcısı için |
 
 ## Kullanılanlar
 
-[Three.js](https://threejs.org) (MIT), [Theatre.js](https://www.theatrejs.com) (Apache 2.0), [Blender](https://www.blender.org) (modeller), Barlow ve Caveat yazı tipleri (SIL OFL), [Piper](https://github.com/rhasspy/piper) Türkçe sesleri (CC0). Sürülen arabanın modeli: Apex SRT. Yazılım: Muhammed Okbi. Müzik: Karaçam V3. Kod, görüntü, sesler ve metinler yapay zekâ ile üretildi.
+[Three.js](https://threejs.org) (MIT), [Theatre.js](https://www.theatrejs.com) (Apache 2.0), [Blender](https://www.blender.org) (modeller), motorda [wgpu](https://wgpu.rs) ve [egui](https://github.com/emilk/egui) (MIT ya da Apache 2.0), Barlow ve Caveat yazı tipleri (SIL OFL), [Piper](https://github.com/rhasspy/piper) Türkçe sesleri (CC0). Sürülen arabanın modeli: Apex SRT. Yazılım: Muhammed Okbi. Müzik: Karaçam V3. Kod, görüntü, sesler ve metinler yapay zekâ ile üretildi.
 
 > **Uyarı:** Kanlı ölüm sahneleri, ceset, ani yüksek ses ve parlayan ışık içerir. 16 yaş ve üzeri için. Olaylar, yerler ve plaka hayal ürünüdür.
 
 ---
 
-**English:** BAGAJ ("Trunk") V3 is a free first-person horror game that runs in the browser and opens with a three-minute short film. Six chapters, about an hour, three endings. Every building and character was modelled in Blender for this version; the source files are in [`modeller/`](modeller). Turkish voice and subtitles only. [Play it on itch.io](https://bagajstudio.itch.io/bagaj).
+**English:** BAGAJ ("Trunk") V3 is a free first-person horror game that runs in the browser and opens with a three-minute short film. Six chapters, about an hour, three endings. Every building and character was modelled in Blender for this version; the source files are in [`modeller/`](modeller). It also has its own engine and level editor, written from scratch in Rust and C++: [`motor/`](motor/README.md). Turkish voice and subtitles only. [Play it on itch.io](https://bagajstudio.itch.io/bagaj).

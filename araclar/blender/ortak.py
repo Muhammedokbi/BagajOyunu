@@ -24,7 +24,7 @@ def yonel(d, yukari=(0, 1, 0)):
     z = np.cross(x, u); z /= np.linalg.norm(z); y = np.cross(z, x); return np.stack([x, y, z], 1)
 
 class Model:
-    def __init__(s, ad, zemin=0.0): s.ad, s.p, s.zemin, s.yer, s.cer, s.sim = ad, {}, zemin, {}, [], None; s.ic, s.icmal = [], set() # iç eşyalar uzaktan çizilmez: kutunun içinde kalan parça 'ic' düğümüne gider
+    def __init__(s, ad, zemin=0.0): s.ad, s.p, s.zemin, s.yer, s.cer, s.sim = ad, {}, zemin, {}, [], None; s.nes, s._no, s._gor = None, 0, {}; s.ic, s.icmal = [], set() # iç eşyalar uzaktan çizilmez: kutunun içinde kalan parça 'ic' düğümüne gider
     def ekle(s, V, F, U, mat, dugum='sabit', yer=(0, 0, 0), don=None, ton=None, yosun=0.0, duz=False, olcek=1.0):
         """V köşe, F çokgen listesi, U uv. ton: parçanın renk sapması 0-1, yosun: ıslak ve yosunlu olma payı"""
         V = np.asarray(V, np.float32) * olcek
@@ -43,7 +43,21 @@ class Model:
             for k in range(3): np.add.at(N, T[:, k], g)
             N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-12
         t = R() if ton is None else ton; C = np.zeros((len(V), 4), np.float32); C[:, 0] = 1; C[:, 2] = t; C[:, 3] = yosun
-        s.p.setdefault(dugum, {}).setdefault(mat, []).append((V, N.astype(np.float32), U, C, T)); return s
+        s.p.setdefault(dugum, {}).setdefault(mat, []).append((V, N.astype(np.float32), U, C, T, s.etiket())); return s
+    def etiket(s):
+        """Parçanın hangi nesneye ait olduğu: (ad, numara). Düzenleyicideki nesne ağacı bundan çıkar.
+        Betikteki bir yardımcı işlevin içindeyse (rahle, yigin...) o çağrı; `with k.yerde(...)` içindeyse o blok; değilse tek başına parça"""
+        f, son = sys._getframe(2), None
+        while f:
+            a, y = f.f_code.co_name, f.f_code.co_filename
+            if a in ('kur', '<module>') and not y.endswith(('ortak.py', 'yapi.py', 'esyalar.py', 'sdf.py')): break
+            if not a.startswith('<') and not y.endswith(('ortak.py', 'sdf.py')): son = f
+            f = f.f_back
+        if son is not None and not son.f_code.co_filename.endswith(('yapi.py', 'esyalar.py')): k, ad = id(son), son.f_code.co_name; s._gor.setdefault(k, (son, ad, len(s._gor)))
+        elif s.cad: k, ad = s.cad; s._gor.setdefault(k, (None, ad or (s.nes or 'parca'), len(s._gor)))
+        else: k, ad = ('t', s._no, s.nes), s.nes or 'parca'; s._gor.setdefault(k, (None, ad, len(s._gor)))
+        q = s._gor[k]; return q[1], q[2]
+    cad = None # açık olan en dıştaki yerde bloğu: (anahtar, satırdaki açıklama)
     def dugum(s, ad, yer): s.yer[ad] = tuple(yer)       # hareketli parçanın menteşesi: köşeleri buna göre yereldir
     # ---- birleştirme, AO, yazma ----
     def topla(s, d):
@@ -86,7 +100,18 @@ class Model:
             for ad, (V, N, U, C, T) in m.items():
                 lo, hi = V.min(0), V.max(0); ol = np.maximum((hi - lo) / 65534, 1e-9); q = np.zeros((len(V), 4), np.int16); q[:, :3] = np.round((V - lo) / ol - 32767).astype(np.int16); n = np.zeros((len(V), 4), np.int8); n[:, :3] = np.round(np.clip(N, -1, 1) * 127); c = np.round(np.clip(C, 0, 1) * 255).astype(np.uint8); kis = len(V) < 65536
                 J['d'][d]['p'].append({'m': ad, 'v': len(V), 't': int(T.size), 'lo': [round(float(v), 5) for v in lo], 'ol': [float(f'{v:.8g}') for v in ol], 'p': koy(q), 'n': koy(n), 'u': koy(U.astype(np.float16)), 'c': koy(c), 'i': koy(T.astype(np.uint16 if kis else np.uint32)), 'b': 2 if kis else 4})
-        h = json.dumps(J, separators=(',', ':')).encode(); h += b' ' * (-(4 + len(h)) % 4); y = KOK / 'model' / 'yer' / f'{s.ad}.bin.gz'; y.parent.mkdir(parents=True, exist_ok=True); y.write_bytes(gzip.compress(struct.pack('<I', len(h)) + h + bytes(B), 9, mtime=0)); print(f'  {y.name} {y.stat().st_size / 1024:.0f} KB')
+        # nesneler: [ad, [[düğüm, malzeme, ilk köşe, köşe, ilk indis, indis], ...], kutunun ortası, kutunun boyu]
+        L = {}
+        for d, m in s.p.items():
+            for mt, l in m.items():
+                a = b = 0
+                for q in l:
+                    e = (d, 'd') if d not in ('sabit', 'ic') else q[5] if len(q) > 5 else ('parca', -1); o = L.setdefault(e, [[], [], []]); y = np.asarray(s.yer.get(d, (0, 0, 0)), np.float32); nv, nt = len(q[0]), int(q[4].size); g = o[0][-1] if o[0] else None
+                    if g and g[0] == d and g[1] == mt and g[2] + g[3] == a: g[3] += nv; g[5] += nt
+                    else: o[0].append([d, mt, a, nv, b, nt])
+                    o[1].append(q[0].min(0) + y); o[2].append(q[0].max(0) + y); a += nv; b += nt
+        J['n'] = [[e[0], o[0], [round(float(v), 3) for v in (np.min(o[1], 0) + np.max(o[2], 0)) / 2], [round(float(v), 3) for v in np.max(o[2], 0) - np.min(o[1], 0)]] for e, o in L.items()] if s.p else []
+        h = json.dumps(J, separators=(',', ':'), ensure_ascii=False).encode(); h += b' ' * (-(4 + len(h)) % 4); y = KOK / 'model' / 'yer' / f'{s.ad}.bin.gz'; y.parent.mkdir(parents=True, exist_ok=True); y.write_bytes(gzip.compress(struct.pack('<I', len(h)) + h + bytes(B), 9, mtime=0)); print(f'  {y.name} {y.stat().st_size / 1024:.0f} KB')
     def blender(s, D):
         """Aynı modeli dokuları, güneşi ve kamerasıyla modeller/<ad>.blend olarak saklar (Blender'da z yukarı). Tek başına duran parçalar yan yana dizilir"""
         bpy.ops.wm.read_factory_settings(use_empty=True); bpy.context.preferences.filepaths.save_version = 0; sah = bpy.context.scene; yol = KOK / 'modeller'; yol.mkdir(exist_ok=True); M = {}; ana = bpy.data.collections.new(s.ad); sah.collection.children.link(ana); ryd = getattr(s, 'ryd', {})
@@ -144,9 +169,27 @@ def uzat(K, L, seg=1, sekil=None, u0=None, kapak=True):
     return (V, F, U), K2
 class _Cerceve:
     def __init__(s, M, q, t, d): s.M, s.q, s.t, s.d = M, np.asarray(q, np.float32), np.asarray(t, np.float32), d
-    def __enter__(s): s.e = (s.M.sim, s.M.cer); s.M.cer = s.M.cer + [(s.q, s.t)] if s.d is None else [(s.q, s.t)]; s.M.sim = s.d or s.M.sim; return s
-    def __exit__(s, *a): s.M.sim, s.M.cer = s.e
-class Kur:
+    def __enter__(s):
+        if s.M.cad is None and s.d is None: # adı, satırın sonundaki açıklamadan
+            import linecache
+            f = sys._getframe(1); x = linecache.getline(f.f_code.co_filename, f.f_lineno); ac = x.rsplit(' # ', 1)[1].strip() if ' # ' in x else ''; s.M._no += 1; s.M.cad = (('y', s.M._no), ac.split(':')[0].split(',')[0][:40] if ac else None); s.acan = True
+        s.e = (s.M.sim, s.M.cer); s.M.cer = s.M.cer + [(s.q, s.t)] if s.d is None else [(s.q, s.t)]; s.M.sim = s.d or s.M.sim; return s
+    acan = False
+    def __exit__(s, *a):
+        s.M.sim, s.M.cer = s.e
+        if s.acan: s.M.cad = None; s.acan = False
+def _adli(ad, f):
+    """Kur ve Esya'nın her yöntemi: en dıştaki çağrı, içinde koyduğu parçalara adını verir"""
+    def w(s, *a, **k):
+        M = s.M
+        if M.nes: return f(s, *a, **k)
+        M._no += 1; M.nes = ad
+        try: return f(s, *a, **k)
+        finally: M.nes = None
+    w.__name__, w.__doc__ = f.__name__, f.__doc__; return w
+class _Adla(type):
+    def __new__(c, ad, ust, ic): return super().__new__(c, ad, ust, {k: _adli(k, v) if callable(v) and not k.startswith('_') and k not in ('yerde', 'parca') and type(v).__name__ == 'function' else v for k, v in ic.items()})
+class Kur(metaclass=_Adla):
     """Modele parça koyan üst düzey işlevler"""
     def __init__(s, M): s.M = M
     def yerde(s, yer=(0, 0, 0), ry=0.0, don=None): """with: içindeki her parça bu yere ve yöne taşınır"""; return _Cerceve(s.M, roty(ry) if don is None else don, yer, None)

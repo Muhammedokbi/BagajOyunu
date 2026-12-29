@@ -102,7 +102,7 @@ def kur():
     kx = -8.6
     with k.yerde((kx, 0, 0)):
         for a in ((1.5, 1.5, 1.5, -1.5), (-1.5, 1.5, 1.5, 1.5), (1.5, -1.5, -1.5, -1.5), (-1.5, -1.5, -1.5, 1.5)): k.tugla_duvar(*a, 0, 2.6, .10, [(.92, 2.08, .57, 1.35)] if a[0] == a[2] == 1.5 else (), ek=.03)
-        k.kutu(.02, .92, 1.30, (1.36, .95, 0), None, 'karanlik', pah=.001)
+        k.kutu(.02, 1.42, 1.30, (1.36, .71, 0), None, 'karanlik', pah=.001)
         for i in range(3): [k.tas_blok(3.3 / 4 - .01, .15, 3.3 / 3 - .01, (-1.65 + 3.3 / 4 * (j + .5), 2.68, -1.1 + i * 1.1), None, 'beton', yosun=.1, kir=.008) for j in range(4)]
         for y, z, h, d_ in ((1.42, 0, .14, 1.5), (.48, 0, .14, 1.5), (.95, -.68, .82, .14), (.95, .68, .82, .14)): k.kutu(.13, h, d_, (1.545, y, z), None, 'demir', pah=.014)
         [k.civi((1.612, y, z), (1, 0, 0), .017) for y in (.48, 1.42) for z in (-.66, -.33, 0, .33, .66)]; [k.kutu(3.14, .11, .05, (0, y, s * 1.555), None, 'demir', pah=.006) for y in (.9, 1.85) for s in (-1, 1)]; [k.kutu(.05, .11, 3.14, (-1.555, y, 0), None, 'demir', pah=.006) for y in (.9, 1.85)]; [k.cubuk((x, y, s * 1.50), (x, y, s * 1.64), .022, 'demir', n=6) for x in (-1.2, 1.2) for y in (.9, 1.85) for s in (-1, 1)]
@@ -138,7 +138,7 @@ def kur():
             with k.yerde((0, -.66, 0)): k.balta(.72)
         for i in range(16):
             a, q = R(0, TAU), R(.5, 1.15)
-            with k.yerde((math.cos(a) * q, .07 + (.10 if i % 5 == 0 else 0), math.sin(a) * q), R(0, 6)): k.odun(R(.40, .50), .075)
+            with k.yerde((math.cos(a) * q, .07, math.sin(a) * q), R(0, 6)): k.odun(R(.40, .50), .075)
     for x, z, a in ((9.6, -4.9, 0), (10.35, -4.2, 1.2)): 
         with k.yerde((x, 0, z), a): k.varil(.29, .88, 'pas')
     with k.yerde((9.1, 0, -4.35), .6): k.kova(.15, .27)

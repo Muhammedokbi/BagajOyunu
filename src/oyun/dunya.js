@@ -20,6 +20,7 @@ import { mekanlariKur } from './mekanlar.js';
 import { dehlizKur } from './dehliz.js';
 import { modelleriYukle, modelMalzemeleri, modelTak, HAZIR } from './model.js';
 import { yuzleriOynat } from './kafa.js';
+import { duzeltmeleriOku, duzeltmeleriUygula } from './duzeltme.js';
 import { clamp, lerp, DEG, gurultu3, TAU } from '../yardimci/matematik.js';
 
 const nefes = () => new Promise((r) => setTimeout(r, 0));
@@ -77,7 +78,7 @@ export class Dunya {
     // araba lambaları havuza katılır
     this.dortluL = [this.lamba({ poz: new Vector3(1.55, 0.66, -3.3), renk: 0xff7a14, guc: 0, menzil: 12, hale: 0.5 }), this.lamba({ poz: new Vector3(1.55, 0.6, 3.3), renk: 0xff7a14, guc: 0, menzil: 12, hale: 0.5 })];
     this.icLamba = this.lamba({ poz: new Vector3(1.62, 0.95, 0.12), renk: 0xffb56a, guc: 0, menzil: 3.2, hale: 0.12 });
-    this.#ortamHaritasi(); ilerle(0.95); await nefes();
+    this.#ortamHaritasi(); this.duzeltilen = duzeltmeleriUygula(this, await duzeltmeleriOku()); ilerle(0.95); await nefes();
   }
   #ortamHaritasi() {
     const s = new Scene(), m = new Mesh(new SphereGeometry(10, 48, 24), new ShaderMaterial({ side: BackSide, vertexShader: 'varying vec3 v; void main(){ v=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',

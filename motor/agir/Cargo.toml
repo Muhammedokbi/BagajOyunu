@@ -1,0 +1,9 @@
+[package]
+name = "bagaj-agir"
+description = "Bagaj Motoru'nun ağır hesap katmanı: C++ ile BVH, ışın, havada duran nesne taraması"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[build-dependencies]
+cc = "1"

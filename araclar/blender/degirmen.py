@@ -90,7 +90,7 @@ def kur():
     with k.yerde((.46, .82, -2.5), .5): k.kova(.13, .24)
     with k.yerde((.78, .82, -2.18), 2): k.halat_kangal(.13, 4, .011)
     with k.yerde((-1.45, 1.22, -2.76)): k.kutu(.10, .62, .03, (0, .05, -.01), None, 'kereste2', pah=.006); [k.hortum([(0, y, .0), (0, y - .02, .05), (0, y + .02, .06)], .007, 'pas', n=6) for y in (.24,)]
-    for i, z in enumerate((-.4, .35)): k.hortum([(-3.24, 2.05, z), (-3.16, 2.0, z), (-3.14, 2.05, z)], .008, 'pas'); (k.hortum([(-3.15 + .01 * math.sin(t * 9), 2.0 - .34 * math.sin(t * PI) ** .5, z + (t - .5) * .22) for t in np.linspace(0, 1, 18)], .011, 'halat', n=6) if i else None)
+    for i, z in enumerate((-.4, .35)): k.hortum([(-3.24, 2.05, z), (-3.16, 2.0, z), (-3.14, 2.05, z)], .008, 'pas'); (k.hortum([(-3.15 + .006 * math.sin(t * 9), 2.022 - .20 * (1 - math.cos(t * TAU)), z + .085 * math.sin(t * TAU)) for t in np.linspace(0, 1, 26)], .011, 'halat', n=6) if i else None)
     with k.yerde((-3.1, 0, .12), PI / 2, rotx(-.16)): k.kurek(1.0)
     with k.parca('kol', (-1.45, 1.22, -2.72)): k.cubuk((0, -.31, .0), (0, .30, 0), .021, 'pas', n=9); k.cubuk((0, -.30, 0), (0, -.30, .21), .0195, 'pas', n=9); k.cubuk((0, -.30, .09), (0, -.30, .225), .026, 'kereste2', n=10); k.kutu(.085, .085, .055, (0, .30, 0), None, 'demir', pah=.006); k.kutu(.034, .034, .006, (0, .30, .029), None, 'karanlik', pah=.001)
     # un çuvallarının altındaki palet

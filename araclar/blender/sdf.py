@@ -33,7 +33,7 @@ def ag_ekle(M, V, N, T, mat, dugum='sabit', olcek=1.0, ton=.5, yosun=0.0):
     """Hazır normalli ağı modele koyar. ton ve yosun sayı ya da köşe başına dizi"""
     a, b, c = V[T[:, 0]], V[T[:, 1]], V[T[:, 2]]
     if float((np.cross(b - a, c - a) * N[T[:, 0]]).sum()) < 0: T = T[:, ::-1] # yüzler dışarı baksın
-    dz = lambda v: np.broadcast_to(np.asarray(v, np.float32), (len(V),)).copy(); W, Nn, U, X, (t, y) = kutu_ayir(V, N, T, olcek, (dz(ton), dz(yosun))); C = np.stack([np.ones(len(W), np.float32), np.zeros(len(W), np.float32), t, y], 1); M.p.setdefault(dugum, {}).setdefault(mat, []).append((W.astype(np.float32), Nn.astype(np.float32), U, C, X)); return M
+    dz = lambda v: np.broadcast_to(np.asarray(v, np.float32), (len(V),)).copy(); W, Nn, U, X, (t, y) = kutu_ayir(V, N, T, olcek, (dz(ton), dz(yosun))); C = np.stack([np.ones(len(W), np.float32), np.zeros(len(W), np.float32), t, y], 1); M.p.setdefault(dugum, {}).setdefault(mat, []).append((W.astype(np.float32), Nn.astype(np.float32), U, C, X, M.etiket())); return M
 def goster(M, yol, bak, hedef, boy=(640, 640), mm=50, isik=((2, 3, 2, 60),), ornek=24, dugumler=None, zemin=(.02, .02, .022)):
     """Modeli Blender'ın Cycles'ı ile hızlıca resme döker: gözle bakmak için"""
     bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene; Z = lambda v: (v[0], -v[2], v[1]); mt = {}

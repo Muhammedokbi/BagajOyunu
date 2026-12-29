@@ -13,7 +13,7 @@ export async function ac(ad) {
     const q = new Int16Array(b, O + g.p, g.v * 4), P = new Float32Array(g.v * 3); for (let i = 0; i < g.v; i++) for (let e = 0; e < 3; e++) P[i * 3 + e] = (q[i * 4 + e] + 32767) * g.ol[e] + g.lo[e];
     const s = new Int8Array(b, O + g.n, g.v * 4), N = new Int8Array(g.v * 3); for (let i = 0; i < g.v; i++) { N[i * 3] = s[i * 4]; N[i * 3 + 1] = s[i * 4 + 1]; N[i * 3 + 2] = s[i * 4 + 2]; } const h = new Uint16Array(b, O + g.u, g.v * 2), U = new Float32Array(g.v * 2); for (let i = 0; i < h.length; i++) U[i] = yarim(h[i]);
     const k = new BufferGeometry(); k.setAttribute('position', new BufferAttribute(P, 3)); k.setAttribute('normal', new BufferAttribute(N, 3, true)); k.setAttribute('uv', new BufferAttribute(U, 2)); k.setAttribute('aRenk', new BufferAttribute(new Uint8Array(b, O + g.c, g.v * 4), 4, true)); k.setIndex(new BufferAttribute(g.b === 2 ? new Uint16Array(b, O + g.i, g.t) : new Uint32Array(b, O + g.i, g.t), 1)); return [g.m, k];
-  }) }; if (J.ek) Object.defineProperty(c, 'ek', { value: J.ek }); return c;
+  }) }; if (J.ek) Object.defineProperty(c, 'ek', { value: J.ek }); if (J.n) Object.defineProperty(c, 'n', { value: J.n }); /* adlı nesneler: duzeltme.js kullanır */ return c;
 }
 const yarim = (h) => { const s = h >> 15 ? -1 : 1, e = (h >> 10) & 31, m = h & 1023; return e ? s * 2 ** (e - 15) * (1 + m / 1024) : s * 2 ** -14 * (m / 1024); };
 

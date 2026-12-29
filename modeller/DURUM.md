@@ -68,7 +68,7 @@ Yüzler oyunun çizim tarzında, fotoğrafa bakılarak elle modellendi. Fotoğra
 |---|---|
 | Kulübenin kapısı, demir kapı, trafodaki boşluk, köprüler, kule kapağı | bitti |
 | Bulmaca açıkken oyunun durması | bitti |
-| Üçüncü hatıra ve üç ayrı son | bitti, son sınaması yapılıyor |
+| Üçüncü hatıra ve üç ayrı son | bitti |
 | Mehdi'nin "Tüfeği al!" diye bağırması | bitti |
 | Hikâye modunun kolaylaşması, ışık ve duayla kaçırma, saklanınca kurtulma | bitti, ölçüldü |
 | Yağmur ve konuşma için ayrı ses ayarı, sakin değirmen, Berk'in tek sesi, hüzünlü şarkı | bitti |
