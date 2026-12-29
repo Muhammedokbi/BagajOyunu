@@ -69,6 +69,8 @@ pub struct Model {
     /// düğüm (sabit, kapi, cark...) -> malzeme başına ağ
     pub dugum: BTreeMap<String, Vec<Ag>>,
     pub nesne: Vec<ModelNesne>,
+    /// dosyanın kendi notları: kafalarda göz ve ağız ölçüleri
+    pub ek: serde_json::Value,
 }
 
 #[derive(Deserialize)]
@@ -81,6 +83,8 @@ struct Baslik {
     d: BTreeMap<String, HamDugum>,
     #[serde(default)]
     n: Vec<HamNesne>,
+    #[serde(default)]
+    ek: serde_json::Value,
 }
 
 /// gzip'li dosyayı açar; açılmış hâlde duruyorsa olduğu gibi okur
@@ -146,6 +150,7 @@ impl Model {
             let dilim = l.into_iter().map(|(dugum, malzeme, k, ks, i, is)| Dilim { dugum, malzeme, kose: k..k + ks, indis: i..i + is }).collect();
             m.nesne.push(ModelNesne { ad, dilim, orta, boy });
         }
+        m.ek = baslik.ek;
         // köşelere nesne sırasını yaz
         for (s, n) in m.nesne.iter().enumerate() {
             for d in &n.dilim {

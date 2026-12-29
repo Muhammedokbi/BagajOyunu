@@ -52,7 +52,7 @@ class Esya(Yapi):
         k = R(0, 99)
         def f(u, v): # battaniye: iki yandan sarkar, ortası dalgalı, başta katlı
             x = (u - .5) * (w + .36); y = h + .215; e = w / 2 - .02; z = -L / 2 + .52 + v * (L - .60) + .05 * mn.noise((u * 3, k, 2)); g = mn.noise((u * 4 + k, v * 5, 1)); q = mn.noise((u * 11, v * 9 + k, 4))
-            if abs(x) > e: t = abs(x) - e; x2 = math.copysign(e + .022 + .018 * math.sin(v * 31 + k) * t * 5, x); y = y - t - .02; x = x2
+            if abs(x) > e: t = abs(x) - e; x2 = math.copysign(e + .040 + .018 * math.sin(v * 31 + k) * t * 5, x); y = y - t - .02; x = x2
             else: y += .022 * g + .010 * q - .03 * (abs(x) / e) ** 6
             return x + .008 * q, y + (.018 if v < .07 else 0), z
         s.ortu(f, 34, 30, 'bez', .35, .010)

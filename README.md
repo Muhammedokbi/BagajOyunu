@@ -51,6 +51,7 @@ Altı bölüm, yaklaşık bir saat, üç ayrı son. Karakterlerin yerleri, şifr
 
 - **Herkesin kendi yüzü var.** On iki kişi tek tek modellendi: saçları, gözlükleri, kıyafetleri, elleri ayrı. Göz kırpıyor, bakıyor, konuşurken ağızları oynuyor.
 - **Harita baştan yapıldı.** Kulübe, kamp, değirmen, kule, mezarlık, trafo ve yer altı Blender'da yeniden modellendi.
+- **Ozan'ın kulesi.** Kepenkli kabin, telsiz masası, yatak ve elle çevrilen kocaman bir yangın sireni. Kol döndükçe volan hızlanıyor.
 - **Cami.** Kubbeli, minareli, içi işlemeli. Bertuğ buraya giremez. Altındaki atölyeye ise girebilir.
 - **Dikiz aynası.** Yiğit yolda aynayı düzeltir. Arka koltuk önce boştur.
 - **Defter.** Ölen herkes için bir sayfa: el yazısı bir not ve karakalem bir portre.
@@ -90,10 +91,11 @@ Modelleri üreten betikler [`araclar/blender/`](araclar/blender) klasöründe.
 
 Unity ya da Unreal kullanılmadı. BAGAJ'ın kendi motoru var: **Bagaj Motoru**. Rust ve C++ ile sıfırdan yazıldı, [`motor/`](motor/README.md) klasöründe duruyor. Logosu da hazır bir resim değil; ışığın kara delik çevresinde nasıl büküldüğü hesaplanarak çizildi ([`logo.py`](motor/ikon/logo.py)).
 
-<p align="center"><img src="gorsel/readme/motor.jpg" width="1000" alt="Bagaj Motoru düzenleyicisi: solda haritadaki nesneler, ortada orman ve kulübe, sağda seçili nesnenin ayarları, altta zaman çizelgesi"></p>
+<p align="center"><img src="gorsel/readme/motor.jpg" width="1000" alt="Bagaj Motoru düzenleyicisi: ortada yağmurda kameraya koşan Bertuğ, solda sahnedekiler ve harita, altta pozu ve kamera izleriyle zaman çizelgesi"></p>
 
 - Oyunun bütün haritası içinde. Hayalet gibi uçulup geziliyor.
 - 3400'den fazla nesne adıyla listede. Seçiliyor, taşınıyor, gizleniyor; havada duran varsa tek tuşla yere oturuyor. Düzeltme oyuna geçiyor.
+- Sahneye karakter koyup film çekiyor: yağmur, şimşek, gölgeli fener, hareket bulanıklığı; doğrudan mp4.
 - Oyunu paketliyor: itch.io zip'i, tek dosyalık `Bagaj.exe`, Linux programı.
 - Her işi yazıyla da yapılıyor. Yapay zekâ yardımcıları haritayı böyle gezip düzeltiyor.
 

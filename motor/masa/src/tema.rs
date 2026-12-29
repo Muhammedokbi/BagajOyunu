@@ -63,7 +63,7 @@ pub fn kur(c: &egui::Context) {
 
 /// Çizgiyle çizilen işaretler: hiçbir yazı tipine bağlı değil
 #[derive(Clone, Copy, PartialEq)]
-pub enum Isaret { Agac, Ayar, Zaman, Kaydet, Paket, Yardim, Hayalet, Kutu, Kamera, Hava, Goz, GozKapali, Oynat, Dur, Basa, Ay, Gunes, Uyari, Ara }
+pub enum Isaret { Agac, Ayar, Zaman, Kaydet, Paket, Yardim, Hayalet, Kutu, Kamera, Hava, Goz, GozKapali, Oynat, Dur, Basa, Ay, Gunes, Uyari, Ara, Kisi, Fener, Arti }
 
 pub fn isaret(p: &egui::Painter, r: Rect, i: Isaret, renk: Color32) {
     let (o, b) = (r.center(), r.width().min(r.height()) / 2.0);
@@ -89,6 +89,9 @@ pub fn isaret(p: &egui::Painter, r: Rect, i: Isaret, renk: Color32) {
         Isaret::Ay => { let y = |r: f32, ox: f32, a0: f32, a1: f32| (0..=12).map(move |i| { let a = a0 + (a1 - a0) * i as f32 / 12.0; (ox + a.cos() * r, a.sin() * r) }); let mut l: Vec<_> = y(0.78, 0.0, -1.0, -5.28).collect(); l.extend(y(0.68, 0.36, -4.56, -1.72)); kapali(&l); }
         Isaret::Gunes => { p.circle_stroke(o, b * 0.38, k); for a in 0..8 { let a = a as f32 * std::f32::consts::FRAC_PI_4; ciz(&[(a.cos() * 0.6, a.sin() * 0.6), (a.cos() * 0.88, a.sin() * 0.88)]); } }
         Isaret::Uyari => { kapali(&[(0.0, -0.75), (0.8, 0.65), (-0.8, 0.65)]); ciz(&[(0.0, -0.25), (0.0, 0.2)]); p.circle_filled(n(0.0, 0.43), b * 0.09, renk); }
+        Isaret::Kisi => { p.circle_stroke(n(0.0, -0.45), b * 0.34, k); ciz(&[(-0.62, 0.8), (-0.55, 0.3), (-0.3, 0.08), (0.3, 0.08), (0.55, 0.3), (0.62, 0.8)]); }
+        Isaret::Fener => { kapali(&[(-0.85, -0.2), (-0.1, -0.2), (0.15, -0.42), (0.15, 0.42), (-0.1, 0.2), (-0.85, 0.2)]); for (y, z) in [(-0.3, -0.62), (0.0, 0.0), (0.3, 0.62)] { ciz(&[(0.4, y), (0.88, z)]); } }
+        Isaret::Arti => { ciz(&[(-0.7, 0.0), (0.7, 0.0)]); ciz(&[(0.0, -0.7), (0.0, 0.7)]); }
         Isaret::Ara => { p.circle_stroke(n(-0.15, -0.15), b * 0.5, k); ciz(&[(0.22, 0.22), (0.75, 0.75)]); }
     }
 }

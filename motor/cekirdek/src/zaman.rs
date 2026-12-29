@@ -79,7 +79,32 @@ impl Iz {
 /// Kameranın ve nesnelerin zamana bağlanabilen ayarları: anahtar ve ekrandaki adı
 pub const KAMERA_IZ: [(&str, &str); 6] = [("x", "konum x"), ("y", "konum y"), ("z", "konum z"), ("yon", "yön"), ("egim", "eğim"), ("aci", "görüş açısı")];
 pub const NESNE_IZ: [(&str, &str); 7] = [("x", "konum x"), ("y", "konum y"), ("z", "konum z"), ("dx", "dönüş x"), ("dy", "dönüş y"), ("dz", "dönüş z"), ("olcek", "ölçek")];
+pub const KISI_IZ: [(&str, &str); 8] = [("x", "konum x"), ("y", "konum y"), ("z", "konum z"), ("yon", "yön"), ("goz", "göz ışığı"), ("agiz", "ağız"), ("kamas", "kamaşma"), ("bozul", "uzama")];
+pub const FENER_IZ: [(&str, &str); 6] = [("x", "konum x"), ("y", "konum y"), ("z", "konum z"), ("yon", "yön"), ("egim", "eğim"), ("guc", "güç")];
+pub const HAVA_IZ: [(&str, &str); 6] = [("aydinlik", "aydınlık"), ("yagmur", "yağmur"), ("sis", "sis"), ("huzme", "huzme"), ("simsek", "şimşek"), ("pozlama", "pozlama")];
 pub const KAMERA: &str = "kamera";
+pub const FENER: &str = "fener";
+pub const HAVA: &str = "hava";
+
+/// Sahneye konan kişi. Hareketi `kisi/<ad>` izlerinde, pozları burada durur
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
+pub struct KisiSahne {
+    /// kim olduğu; aynı kişiden ikinci varsa sonuna -2 gelir: `bertug-2`
+    pub ad: String,
+    /// boşsa duruşu hızından seçilir: durur, yürür, koşar
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub poz: Vec<PozKare>,
+}
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct PozKare {
+    pub t: f32,
+    pub ad: String,
+}
+impl KisiSahne {
+    pub fn hedef(&self) -> String { format!("kisi/{}", self.ad) }
+    /// Modelin adı: sondaki sıra numarası olmadan
+    pub fn kim(&self) -> &str { self.ad.rsplit_once('-').filter(|(_, n)| n.parse::<u32>().is_ok()).map_or(&self.ad, |(k, _)| k) }
+}
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Cizelge {
@@ -88,10 +113,18 @@ pub struct Cizelge {
     pub sure: f32,
     /// `kamera` ya da nesne kimliği -> ayar -> kareler
     pub iz: BTreeMap<String, BTreeMap<String, Iz>>,
+    /// zamana bağlanmamış değerler: `kisi/<ad>` ya da `fener` -> ayar -> değer
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub taban: BTreeMap<String, BTreeMap<String, f32>>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub kisi: Vec<KisiSahne>,
+    /// sahnenin görünüşü: gece, yağmur, sis...
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ayar: Option<crate::cizim::Ayar>,
 }
 impl Default for Cizelge {
     fn default() -> Self {
-        Self { ad: "gezinti".into(), sure: 20.0, iz: BTreeMap::new() }
+        Self { ad: "gezinti".into(), sure: 20.0, iz: BTreeMap::new(), taban: BTreeMap::new(), kisi: vec![], ayar: None }
     }
 }
 
@@ -99,8 +132,39 @@ impl Cizelge {
     pub fn koy(&mut self, hedef: &str, ayar: &str, t: f32, v: f32) {
         self.iz.entry(hedef.into()).or_default().entry(ayar.into()).or_default().koy(t, v);
     }
+    /// İzin o andaki değeri; izi yoksa sabit değeri
     pub fn deger(&self, hedef: &str, ayar: &str, t: f32) -> Option<f32> {
+        self.iz_degeri(hedef, ayar, t).or_else(|| self.taban.get(hedef)?.get(ayar).copied())
+    }
+    pub fn iz_degeri(&self, hedef: &str, ayar: &str, t: f32) -> Option<f32> {
         self.iz.get(hedef)?.get(ayar)?.deger(t)
+    }
+    pub fn izli(&self, hedef: &str, ayar: &str) -> bool { self.iz.get(hedef).and_then(|h| h.get(ayar)).is_some_and(|i| !i.0.is_empty()) }
+    /// Bir değeri elle değiştirir: zamana bağlıysa bu ana kare konur, değilse sabit değeri değişir
+    pub fn degistir(&mut self, hedef: &str, ayar: &str, t: f32, v: f32) {
+        if self.izli(hedef, ayar) { self.koy(hedef, ayar, t, v); } else { self.taban.entry(hedef.into()).or_default().insert(ayar.into(), v); }
+    }
+    /// Hedefin bütün izlerini ve sabit değerlerini atar
+    pub fn birak(&mut self, hedef: &str) { self.iz.remove(hedef); self.taban.remove(hedef); }
+    /// Sahneye birini ekler, sırasını döndürür. Aynı kişiden varsa adı `bertug-2` olur
+    pub fn kisi_ekle(&mut self, kim: &str) -> usize {
+        let ad = (1..).map(|n| if n == 1 { kim.to_string() } else { format!("{kim}-{n}") }).find(|a| !self.kisi.iter().any(|k| k.ad == *a)).unwrap();
+        self.kisi.push(KisiSahne { ad, poz: vec![] });
+        self.kisi.len() - 1
+    }
+    pub fn kisi_sil(&mut self, i: usize) {
+        if i < self.kisi.len() { let k = self.kisi.remove(i); self.birak(&k.hedef()); }
+    }
+    /// `t` anında geçerli pozu değiştirir; hiç yoksa baştan geçerli bir poz verir. `None`: duruşu hızından seçilsin
+    pub fn poz_ver(&mut self, i: usize, t: f32, ad: Option<&str>) {
+        let l = &mut self.kisi[i].poz;
+        let Some(ad) = ad else { l.clear(); return };
+        match l.iter().rposition(|p| p.t <= t + AYNI) { Some(j) => l[j].ad = ad.into(), None => l.insert(0, PozKare { t: 0.0, ad: ad.into() }) }
+    }
+    /// Bu andan sonra yeni poz
+    pub fn poz_koy(&mut self, i: usize, t: f32, ad: &str) {
+        let l = &mut self.kisi[i].poz;
+        match l.iter().position(|p| (p.t - t).abs() < AYNI) { Some(j) => l[j].ad = ad.into(), None => { let j = l.partition_point(|p| p.t < t); l.insert(j, PozKare { t, ad: ad.into() }); } }
     }
     /// Açılar kısa yoldan döner: önceki kareye göre en yakın tam tura getirilir
     pub fn koy_aci(&mut self, hedef: &str, ayar: &str, t: f32, v: f32) {
@@ -162,5 +226,54 @@ mod sinama {
         c.koy_aci(KAMERA, "yon", 0.0, 170.0);
         c.koy_aci(KAMERA, "yon", 1.0, -170.0);
         assert_eq!(c.deger(KAMERA, "yon", 1.0), Some(190.0));
+    }
+    /// İzi olmayan değer sabittir: ne zaman değiştirilse her anda o geçer. Kare konunca zamana bağlanır, başlangıç yerinde kalır
+    #[test]
+    fn sabit_deger_her_anda_ayni_kare_konunca_zamana_baglanir() {
+        let mut c = Cizelge::default();
+        c.degistir("kisi/kadir", "x", 3.0, 5.0);
+        c.degistir("kisi/kadir", "x", 7.0, 6.0);
+        assert_eq!((c.deger("kisi/kadir", "x", 0.0), c.deger("kisi/kadir", "x", 9.0), c.iz.is_empty()), (Some(6.0), Some(6.0), true));
+        c.koy("kisi/kadir", "x", 0.0, 6.0);
+        c.degistir("kisi/kadir", "x", 4.0, 10.0);
+        assert_eq!((c.deger("kisi/kadir", "x", 0.0), c.deger("kisi/kadir", "x", 4.0), c.iz["kisi/kadir"]["x"].0.len()), (Some(6.0), Some(10.0), 2));
+        let d: Cizelge = serde_json::from_str(&serde_json::to_string(&c).unwrap()).unwrap();
+        assert_eq!(d, c);
+    }
+    #[test]
+    fn kisi_eklenir_adi_cakismaz_silinince_izleri_de_gider() {
+        let mut c = Cizelge::default();
+        let l: Vec<usize> = ["bertug", "bertug", "ozan", "bertug"].iter().map(|k| c.kisi_ekle(k)).collect();
+        assert_eq!(l, [0, 1, 2, 3]);
+        assert_eq!(c.kisi.iter().map(|k| k.ad.as_str()).collect::<Vec<_>>(), ["bertug", "bertug-2", "ozan", "bertug-3"]);
+        c.koy("kisi/bertug-2", "x", 0.0, 1.0);
+        c.degistir("kisi/bertug-2", "z", 0.0, 1.0);
+        c.koy("kisi/ozan", "x", 0.0, 1.0);
+        c.kisi_sil(1);
+        assert_eq!(c.deger("kisi/bertug-2", "z", 0.0), None);
+        assert!(!c.iz.contains_key("kisi/bertug-2") && c.iz.contains_key("kisi/ozan") && c.kisi.len() == 3);
+        let i = c.kisi_ekle("bertug");
+        assert_eq!(c.kisi[i].ad, "bertug-2");
+    }
+    #[test]
+    fn poz_verilir_degisir_kalkar() {
+        let mut c = Cizelge::default();
+        let i = c.kisi_ekle("bertug");
+        c.poz_ver(i, 2.0, Some("kos"));
+        assert_eq!(c.kisi[i].poz, [PozKare { t: 0.0, ad: "kos".into() }]); // ilk poz baştan geçerli
+        c.poz_koy(i, 3.0, "cok");
+        c.poz_ver(i, 3.5, Some("yan")); // ikinci poz sürerken değiştirilen odur
+        assert_eq!(c.kisi[i].poz.iter().map(|p| (p.t, p.ad.as_str())).collect::<Vec<_>>(), [(0.0, "kos"), (3.0, "yan")]);
+        c.poz_ver(i, 1.0, None);
+        assert!(c.kisi[i].poz.is_empty());
+    }
+    #[test]
+    fn sahnenin_gorunusu_dosyada_saklanir() {
+        let c = Cizelge { ayar: Some(crate::cizim::Ayar { yagmur: 0.8, ..crate::cizim::Ayar::gece() }), ..Default::default() };
+        let d: Cizelge = serde_json::from_str(&serde_json::to_string(&c).unwrap()).unwrap();
+        assert_eq!(d, c);
+        // eksik yazılan ayarlar varsayılanıyla gelir
+        let d: Cizelge = serde_json::from_str(r#"{"ad":"a","sure":3,"iz":{},"ayar":{"aydinlik":0,"fener":true}}"#).unwrap();
+        assert_eq!(d.ayar, Some(crate::cizim::Ayar { aydinlik: 0.0, fener: true, ..Default::default() }));
     }
 }

@@ -20,7 +20,7 @@ Oyun bu dosyaların küçültülmüş hâlini okur (`model/yer/*.bin.gz`). `.ble
 | Kamp | `kamp.blend` | iki çadır, tente, ateş, masa, sandıklar, dedektör sehpası, kazılmış çukurlar | 46 bin |
 | Köprüler | `kopru.blend` | iki ahşap köprü, taş ayaklar, korkuluk | 20 bin |
 | Değirmen | `degirmen.blend` | taş bina, kiremit çatı, dönen çark, su oluğu, taş kule, değirmen taşı | 144 bin |
-| Yangın kulesi | `kule.blend` | altı katlı ahşap kule, merdivenler, kapak, siren, nişan masası | 105 bin |
+| Yangın kulesi | `kule.blend` | çelik gergili altı katlı kule, kepenkli kabin, saç çatı ve paratoner; içinde adam boyu siren, telsiz masası, yatak, yön masası, kilitli dolap, yangın aletleri | 192 bin |
 | Mezarlık | `mezarlik.blend` | taş duvar, kubbeli türbe, mezar taşları, demir kapı | 88 bin |
 | Atölye | `atolye.blend` | testere, tuğla ocak, körük, kütükler, sürgülü kapılar | 177 bin |
 | Cami | `cami.blend` | kubbe, minare, mihrap, minber, halı, avize, son cemaat yeri, merdiven | 214 bin |

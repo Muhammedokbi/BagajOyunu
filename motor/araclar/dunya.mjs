@@ -42,6 +42,8 @@ const J = await p.evaluate(async () => {
   // arazi
   { const g = d.arazi.kok, kop = new Set(d.arazi.kopruler); gez(g, 'arazi', 'arazi', { hepsi: true, atla: kop, tur: (q, m) => (q.geometry.attributes.patika ? 'zemin' : m.roughness === 0.07 ? 'su' : m.roughness === 0.5 && m.envMapIntensity === 0.35 ? 'yol' : m === am.yaprak.m ? 'yaprak' : m === am.ot.m ? 'ot' : m === am.govde ? 'govde' : null) }); d.arazi.kopruler.forEach((k, i) => gez(k, 'kopru', 'kopru', { hepsi: true })); }
   for (const [ad, y] of YERLER) { y.ins.kok.visible = true; for (const g of y.ins.ic || []) g.visible = true; gez(y.ins.kok, ad, ad === 'yol' ? 'arazi' : ad); } { const k = d.dehliz.ins; k.kok.visible = true; for (const g of k.ic || []) g.visible = true; gez(k.kok, 'dehliz', 'dehliz'); }
+  // sahneye ayrıca konan yapılar (kulenin çatısı, çadırlar...): adı modelinden, yoksa en yakın yerden gelir
+  { const bilinen = new Set([d.arazi.kok, d.dehliz.ins.kok, d.araba.kok, d.devriye.kok, ...YERLER.map(([, y]) => y.ins.kok)]), ek = []; for (const g of S.children) { if (bilinen.has(g) || !g.isGroup) continue; let ds = null; g.traverse((q) => { ds ??= (q.isMesh && modelden.get(q.geometry)?.[0]) || null; }); if (!ds || /^(kafa|beden)-|^(eller|aletler|kucuk)$/.test(ds)) continue; let yer = YERLER.find(([ad]) => ad === ds)?.[0]; if (!yer) { let en = 1e9; for (const [ad, y] of YERLER) { const u = Math.hypot(y.ins.x - g.position.x, y.ins.z - g.position.z); if (u < en) { en = u; yer = ad; } } } g.visible = true; gez(g, yer, yer === 'yol' ? 'arazi' : yer); ek.push(ds + '>' + yer); } R.ek = ek.join(' '); }
   gez(d.araba.kok, 'araba', 'arabalar', { hepsi: false }); d.devriye.kok.visible = true; gez(d.devriye.kok, 'srt', 'arabalar');
   // ışıklar ve alevler
   for (const l of d.lambalar) if (l.guc > 0.01) R.isik.push({ yer: [l.poz.x, l.poz.y, l.poz.z].map(y3), renk: renk(l.c), guc: +l.guc.toFixed(3), menzil: l.menzil }); for (const a of d.atesler) R.alev.push({ yer: [a.x, a.y, a.z].map(y3), boy: a.boy, guc: a.guc });
@@ -54,7 +56,7 @@ const J = await p.evaluate(async () => {
   R.baska = baska; R.boy = bo; return R;
 });
 const ikili = []; for (let k = 0; k < J.boy; k += 6e6) ikili.push(Buffer.from(await p.evaluate(([a, n]) => { const u = window.__ikili.subarray(a, a + n); let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s); }, [k, 6e6]), 'base64'));
-console.log('üst düzey:', J.baska.slice(0, 700)); delete J.baska;
+console.log('ayrı duran yapılar:', J.ek); delete J.baska; delete J.ek;
 fs.mkdirSync(CIKTI + '/doku', { recursive: true }); fs.writeFileSync(CIKTI + '/dunya.bin.gz', zlib.gzipSync(Buffer.concat(ikili), { level: 9 }));
 // dokular: renk (alfa varsa png) ve normal (r,g: eğim, b: yükseklik)
 const YAZ = `import sys, json, base64

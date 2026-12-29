@@ -1,5 +1,8 @@
 //! Düzenleyici: bütün pencereyi kaplayan dünya, üstünde solda nesneler, sağda ayarlar, altta zaman çizelgesi.
 
+mod gecmis;
+mod kisiler;
+
 use crate::{komut, paketle, tema::{self, *}};
 use bagaj_cekirdek::{
     Hata,
@@ -7,21 +10,22 @@ use bagaj_cekirdek::{
     duzeltme::Duzeltmeler,
     kamera::Kamera,
     sahne::{Asili, Donusum, Sahne},
-    zaman::{AYNI, Cizelge, Gecis, KAMERA, KAMERA_IZ, NESNE_IZ},
+    zaman::{AYNI, Cizelge, FENER, Gecis, HAVA, KAMERA, KAMERA_IZ, NESNE_IZ},
 };
 use eframe::egui::{self, Align2, Area, Color32, Id, Key, Modifiers, Order, PointerButton, Pos2, Rect, Sense, Stroke, StrokeKind, Ui, ViewportCommand, pos2, vec2};
+use gecmis::Is;
 use glam::{Vec2, Vec3};
 use std::{collections::{BTreeMap, HashMap, HashSet}, path::PathBuf};
 
 #[derive(Clone, Copy, PartialEq, Debug)]
-pub enum Secim { Yok, Nesne(u32), Yer(usize), Kamera, Hava }
+pub enum Secim { Yok, Nesne(u32), Yer(usize), Kamera, Hava, Fener, Kisi(usize) }
 
 /// Ağaçtaki bir satır
 struct Satir { derin: u8, ad: String, tur: SatirTur, acilir: Option<bool>, anahtar: String, not: Option<String> }
 #[derive(Clone, PartialEq)]
-enum SatirTur { Baslik, Yer(usize), Grup, Nesne(u32), Kamera, Hava, Havada(usize) }
+enum SatirTur { Baslik, Yer(usize), Grup, Nesne(u32), Kamera, Hava, Havada(usize), Fener, Kisi(usize), KisiEkle }
 
-struct Tasi { eksen: usize, bas_yer: Vec3, ilk: Donusum, basladi: bool }
+struct Tasi { eksen: usize, bas_yer: Vec3, ilk: Donusum, basladi: bool, kisi: Vec3 }
 
 #[derive(Default)]
 struct Zaman {
@@ -70,10 +74,17 @@ pub struct Duzenleyici {
     paket_acik: bool,
     paket_son: Option<(String, bool)>,
     logo: egui::TextureHandle,
+    /// farenin altındaki kişi, kişi ekleme penceresi (açıldığı kareyi tıklama saymasın diye sayaç)
+    ust_kisi: Option<usize>,
+    kisi_sec: bool,
+    kisi_yeni: u8,
+    film: Option<std::sync::mpsc::Receiver<kisiler::FilmHaber>>,
+    film_yazi: String,
+    gecmis: gecmis::Gecmis,
 }
 enum Paket { Haber(String), Bitti(Result<paketle::Sonuc, Hata>) }
 
-const SAHNE: &str = "motor/dunya/sahneler/gezinti.json";
+const SAHNELER: &str = "motor/dunya/sahneler";
 
 /// Hangi panellerin açık olduğu: program kapanıp açılınca aynı kalır
 #[derive(serde::Serialize, serde::Deserialize)]
@@ -93,11 +104,11 @@ impl Duzenleyici {
         k.konum = g;
         k.bak(h);
         let sahipsiz = duz.sahipsiz.len();
-        let c = Cizelge::oku(&kok.join(SAHNE)).unwrap_or_default();
-        let en = c.sure * 1.06;
+        let c = Cizelge::oku(&kok.join(SAHNELER).join("gezinti.json")).unwrap_or_default();
+        let (en, ayar) = (c.sure * 1.06, c.ayar.unwrap_or_default());
         let mut d = Self {
-            dev: rs.device.clone(), q: rs.queue.clone(), cizer, s, duz, doku: None, k, ayar: Ayar::default(), sec: Secim::Yok, ust: None, acik: ["harita", "gezinti"].map(String::from).into(), ara: String::new(), kaydir_satira: false, havada: None, tara: 0, havada_sira: 0, hiz: 6.0, hayalet: false, panel: Pencere::oku(kok).panel, yardim: false,
-            z: Zaman { c, en, ..Default::default() }, tasi: None, bildirim: None, son_boy: (0, 0), kirli: true, cikis: false, paket: None, paket_acik: false, paket_son: None, logo,
+            dev: rs.device.clone(), q: rs.queue.clone(), cizer, s, duz, doku: None, k, ayar, sec: Secim::Yok, ust: None, acik: ["harita", "gezinti", "kisiler"].map(String::from).into(), ara: String::new(), kaydir_satira: false, havada: None, tara: 0, havada_sira: 0, hiz: 6.0, hayalet: false, panel: Pencere::oku(kok).panel, yardim: false,
+            gecmis: gecmis::Gecmis::yeni(&c), z: Zaman { c, en, ..Default::default() }, tasi: None, bildirim: None, son_boy: (0, 0), kirli: true, cikis: false, paket: None, paket_acik: false, paket_son: None, logo, ust_kisi: None, kisi_sec: false, kisi_yeni: 0, film: None, film_yazi: String::new(),
         };
         if sahipsiz > 0 { d.bildirim = Some((format!("{sahipsiz} düzeltmenin nesnesi artık yok; kayıtları duruyor"), false, 0.0)); }
         Ok(d)
@@ -144,20 +155,28 @@ impl Duzenleyici {
     }
     fn geri(&mut self, c: &egui::Context, yinele: bool) {
         self.birak_zaman();
-        match if yinele { self.duz.yinele(&mut self.s) } else { self.duz.geri(&mut self.s) } {
-            Some(i) => { self.cizer.nesne_tazele(&self.q, &mut self.s, i); self.nesne_sec(i); }
+        self.gecmis.bak(&self.z.c, self.duz.sira);
+        match if yinele { self.gecmis.yinele() } else { self.gecmis.geri() } {
+            Some(Is::Nesne) => if let Some(i) = if yinele { self.duz.yinele(&mut self.s) } else { self.duz.geri(&mut self.s) } { self.cizer.nesne_tazele(&self.q, &mut self.s, i); self.nesne_sec(i); },
+            Some(Is::Sahne(y)) => {
+                self.z.c = Cizelge { ayar: self.z.c.ayar, ..y };
+                self.z.sec = None;
+                if matches!(self.sec, Secim::Kisi(i) if i >= self.z.c.kisi.len()) { self.sec = Secim::Yok; }
+                (self.z.degisti, self.kirli) = (true, true);
+            }
             None => self.soyle(c, if yinele { "Yinelenecek bir şey yok" } else { "Geri alınacak bir şey yok" }, true),
         }
     }
     fn kaydet(&mut self, c: &egui::Context) {
         self.birak_zaman();
-        let r = self.duz.yaz(&self.s).and_then(|_| if self.z.degisti || !self.z.c.iz.is_empty() { self.z.c.yaz(&self.s.kok.join(SAHNE)) } else { Ok(()) });
+        let r = self.duz.yaz(&self.s).and_then(|_| if self.z.degisti || !self.z.c.iz.is_empty() || !self.z.c.kisi.is_empty() { self.z.c.ayar = Some(self.ayar); self.z.c.yaz(&self.sahne_yolu()) } else { Ok(()) });
         match r {
             Ok(()) => { self.z.degisti = false; let n = self.duz.kayitlar(&self.s).len(); self.soyle(c, format!("Kaydedildi: {n} düzeltme. Oyun açılınca aynısı görünür"), true); }
             Err(e) => self.soyle(c, e.to_string(), false),
         }
     }
     fn odakla(&mut self) {
+        if let Secim::Kisi(i) = self.sec { self.kisi_bak(i); return; }
         let (g, h) = match self.sec { Secim::Nesne(i) => self.s.bakis(i), Secim::Yer(y) => self.s.yer_bakisi(y), _ => return };
         self.k.konum = g;
         self.k.bak(h);
@@ -196,12 +215,13 @@ impl Duzenleyici {
         for (i, d) in std::mem::take(&mut self.z.asil) { if self.s.nesne[i as usize].don != d { self.s.donustur(i, d); self.cizer.nesne_tazele(&self.q, &mut self.s, i); self.kirli = true; } }
     }
     fn hedef(&self) -> Option<(String, &'static [(&'static str, &'static str)])> {
-        match self.sec { Secim::Nesne(i) => Some((self.s.nesne[i as usize].kimlik.clone(), &NESNE_IZ)), Secim::Kamera | Secim::Yok | Secim::Hava | Secim::Yer(_) => Some((KAMERA.into(), &KAMERA_IZ)) }
+        match self.sec { Secim::Nesne(i) => Some((self.s.nesne[i as usize].kimlik.clone(), &NESNE_IZ)), Secim::Kisi(i) => { let h = self.z.c.kisi.get(i)?.hedef(); let l = Self::sahne_izleri(&h)?; Some((h, l)) } Secim::Fener => Some((FENER.into(), Self::sahne_izleri(FENER)?)), Secim::Kamera | Secim::Yok | Secim::Hava | Secim::Yer(_) => Some((KAMERA.into(), &KAMERA_IZ)) }
     }
     fn simdiki(&self, hedef: &str, ayar: &str) -> Option<f32> {
         if hedef == KAMERA {
             return Some(match ayar { "x" => self.k.konum.x, "y" => self.k.konum.y, "z" => self.k.konum.z, "yon" => self.k.yon, "egim" => self.k.egim, _ => self.k.aci });
         }
+        if Self::sahne_izleri(hedef).is_some() { return self.sahne_degeri(hedef, ayar); }
         let n = &self.s.nesne[self.s.bul(hedef)? as usize];
         let k = n.konum();
         Some(match ayar { "x" => k.x, "y" => k.y, "z" => k.z, "dx" => n.don.don.x, "dy" => n.don.don.y, "dz" => n.don.don.z, _ => n.don.olcek })
@@ -214,9 +234,11 @@ impl Duzenleyici {
     /// Seçili nesnenin (yoksa kameranın) bütün ayarlarına bu anda kare koyar
     fn kareleri_koy(&mut self, c: &egui::Context) {
         let Some((h, l)) = self.hedef() else { return };
-        for (a, _) in l { self.kare_koy(&h, a); }
+        // kişinin yürüyüşü konumundan çıkar: yönü ve yüksekliği ancak elle verilmişse kareye girer
+        let kisi = matches!(self.sec, Secim::Kisi(_));
+        for (a, _) in l { if !kisi || matches!(*a, "x" | "z") || self.z.c.iz.get(&h).is_some_and(|i| i.contains_key(*a)) { self.kare_koy(&h, a); } }
         if !self.panel[2] { self.panel_degis(2); }
-        let ad = if h == KAMERA { "Kamera".to_string() } else { self.s.bul(&h).map_or(h.clone(), |i| self.s.nesne[i as usize].ad.clone()) };
+        let ad = if h == KAMERA { "Kamera".to_string() } else { self.sahne_adi(&h).unwrap_or_else(|| self.s.bul(&h).map_or(h.clone(), |i| self.s.nesne[i as usize].ad.clone())) };
         let t = sure_yaz(self.z.t);
         self.soyle(c, format!("{ad}: {t} anına kare kondu"), true);
     }
@@ -230,6 +252,8 @@ impl Duzenleyici {
         if yaziyor { return; }
         if c.input_mut(|i| i.consume_key(Modifiers::COMMAND | Modifiers::SHIFT, Key::Z)) || kom(Key::Y) { self.geri(c, true); }
         if kom(Key::Z) { self.geri(c, false); }
+        // bırakıldığı karede daha bakılmaz: çekişin son parçası bu karenin içinde uygulanacak
+        if !c.input(|i| i.pointer.any_down() || i.pointer.any_released()) && !self.z.oynuyor { self.gecmis.bak(&self.z.c, self.duz.sira); }
         if bas(Key::F2) { self.hayalet_degis(c); }
         if bas(Key::F1) { self.yardim = !self.yardim; }
         if bas(Key::Escape) { if self.hayalet { self.hayalet_degis(c); } else if self.paket_acik { self.paket_acik = false; } else if self.yardim { self.yardim = false; } else if self.z.oynuyor || !self.z.asil.is_empty() { self.birak_zaman(); } else { self.sec = Secim::Yok; self.kirli = true; } }
@@ -243,11 +267,12 @@ impl Duzenleyici {
         if bas(Key::Delete) || bas(Key::Backspace) {
             if let Some((h, a, i)) = self.z.sec.take() { self.kare_sil(&h, &a, i); }
             else if let Secim::Nesne(i) = self.sec { let mut d = self.s.nesne[i as usize].don; d.gizli = !d.gizli; self.donustur(i, d, false); }
+            else if let Secim::Kisi(i) = self.sec { self.kisi_sil(i); }
         }
         if !self.ucuyor(c) && bas(Key::Space) { self.oynat(); }
     }
     fn oynat(&mut self) {
-        self.z.oynuyor = !self.z.oynuyor && !self.z.c.iz.is_empty();
+        self.z.oynuyor = !self.z.oynuyor && !(self.z.c.iz.is_empty() && self.z.c.kisi.is_empty());
         if self.z.oynuyor && self.z.t >= self.z.c.sure - 0.01 { self.z.t = 0.0; }
     }
     /// 0 nesneler, 1 ayarlar, 2 zaman çizelgesi
@@ -315,23 +340,38 @@ impl Duzenleyici {
         let fare = y.hover_pos().or(y.interact_pointer_pos());
         let isin = fare.map(|p| self.k.isin(ekran(p), en_boy));
         let mut ok_ustu = None;
-        let tutan = if let (Some(i), false) = (self.oynar(), self.hayalet) { let (a, b) = self.s.nesne[i as usize].kutu(); Some((i, (a + b) / 2.0)) } else { None };
+        let kisi = match self.sec { Secim::Kisi(i) if !self.hayalet && i < self.z.c.kisi.len() => Some(i), _ => None };
+        let tutan = if let Some(i) = kisi { Some((u32::MAX, self.kisi_ortasi(i))) } else if let (Some(i), false) = (self.oynar(), self.hayalet) { let (a, b) = self.s.nesne[i as usize].kutu(); Some((i, (a + b) / 2.0)) } else { None };
         let ok_boy = tutan.map(|(_, o)| o.distance(self.k.konum) * (self.k.aci.to_radians() / 2.0).tan() * 0.24);
         let ekrana = |p: Vec3| self.k.ekranda(p, en_boy).map(|v| pos2(r.min.x + (v.x + 1.0) / 2.0 * r.width(), r.min.y + (1.0 - v.y) / 2.0 * r.height()));
-        if let (Some((_, o)), Some(b), Some(f), None) = (tutan, ok_boy, fare, &self.tasi) {
-            if let Some(m) = ekrana(o) {
-                if m.distance(f) < 8.0 { ok_ustu = Some(3); }
-                else { for e in 0..3 { if let Some(u) = ekrana(o + Vec3::AXES[e] * b) { if parcaya(f, m, u) < 7.0 { ok_ustu = Some(e); } } } }
-            }
-        }
-        if let (true, Some((i, o)), Some(e), Some(v)) = (y.drag_started_by(PointerButton::Primary), tutan, ok_ustu, isin) {
+        // 0-2 oklar, 3 ortadaki kare
+        let ok_bul = |f: Pos2| -> Option<usize> {
+            let (o, b) = (tutan?.1, ok_boy?);
+            let m = ekrana(o)?;
+            if m.distance(f) < 8.0 { return Some(3); }
+            (0..3).rev().find(|e| ekrana(o + Vec3::AXES[*e] * b).is_some_and(|u| parcaya(f, m, u) < 7.0))
+        };
+        if self.tasi.is_none() { ok_ustu = fare.and_then(ok_bul); }
+        // basılan yere bakılır: ağır kareler arasında fare uzaklaşmış olsa da ok elden kaçmaz
+        let basilan = if y.drag_started_by(PointerButton::Primary) { c.input(|i| i.pointer.press_origin()).or(fare) } else { None };
+        let tutulan = basilan.and_then(|p| Some((ok_bul(p)?, self.k.isin(ekran(p), en_boy), tutan?)));
+        if let Some((e, v, (i, o))) = tutulan {
             self.birak_zaman();
             let bas = eksende(self.k.konum, v, o, e);
-            self.tasi = Some(Tasi { eksen: e, bas_yer: bas, ilk: self.s.nesne[i as usize].don, basladi: false });
+            self.tasi = Some(Tasi { eksen: e, bas_yer: bas, ilk: self.s.nesne.get(i as usize).map(|n| n.don).unwrap_or_default(), basladi: false, kisi: o });
         }
         let mut bitti = None;
-        if let Some(mut t) = self.tasi.take() {
-            if let (Secim::Nesne(i), true, Some(v)) = (self.sec, c.input(|i| i.pointer.primary_down()), isin) {
+        // bırakıldığı karede de uygulanır: kareler ağırsa çekişin son parçası kaybolmasın
+        let (basili, birakti) = c.input(|i| (i.pointer.primary_down(), i.pointer.primary_released()));
+        if let (Some(i), Some(mut t)) = (kisi, self.tasi.take_if(|_| kisi.is_some())) {
+            if let (true, Some(v)) = (basili || birakti, isin) {
+                let d = eksende(self.k.konum, v, t.kisi, t.eksen) - t.bas_yer;
+                if d.is_finite() && (t.basladi || d.length() > 0.002) && d.length() < 200.0 { self.z.oynuyor = false; self.kisi_cek(i, t.kisi, d, t.eksen); t.basladi = true; }
+                ok_ustu = Some(t.eksen);
+                if basili { self.tasi = Some(t); }
+            }
+        } else if let Some(mut t) = self.tasi.take() {
+            if let (Secim::Nesne(i), true, Some(v)) = (self.sec, basili || birakti, isin) {
                 let n = &self.s.nesne[i as usize];
                 let (a, b) = n.kutu();
                 let o = (a + b) / 2.0 - n.don.kaydir + t.ilk.kaydir;
@@ -344,14 +384,17 @@ impl Duzenleyici {
                     t.basladi = true;
                 }
                 ok_ustu = Some(t.eksen);
-                self.tasi = Some(t);
+                if basili { self.tasi = Some(t); } else if t.basladi { bitti = Some(i); }
             } else if t.basladi { if let Secim::Nesne(i) = self.sec { bitti = Some(i); } }
         }
         if let Some(i) = bitti { self.yeri_tara(i); }
         let eski = self.ust;
         self.ust = if self.tasi.is_some() || ok_ustu.is_some() || !y.hovered() { None } else { isin.and_then(|v| self.vur(v)) };
+        let bos = self.tasi.is_none() && ok_ustu.is_none() && y.hovered();
+        self.ust_kisi = isin.filter(|_| bos).and_then(|v| self.kisi_vur(v));
+        if self.ust_kisi.is_some() { self.ust = None; c.set_cursor_icon(egui::CursorIcon::PointingHand); }
         if self.ust != eski { self.kirli = true; }
-        if y.clicked() && ok_ustu.is_none() { match self.ust { Some(i) => self.nesne_sec(i), None => { self.sec = Secim::Yok; self.kirli = true; } } }
+        if let (true, Some(i)) = (y.clicked(), self.ust_kisi) { self.sec = Secim::Kisi(i); self.kirli = true; } else if y.clicked() && ok_ustu.is_none() { match self.ust { Some(i) => self.nesne_sec(i), None => { self.sec = Secim::Yok; self.kirli = true; } } }
         if y.double_clicked() { self.odakla(); }
 
         // çizim
@@ -361,7 +404,9 @@ impl Duzenleyici {
         if self.kirli || self.doku.is_none() {
             let yeni = self.cizer.boyutla(&self.dev, &self.q, boy.0, boy.1);
             let secili = match self.sec { Secim::Nesne(i) => Some(i), _ => None };
-            self.cizer.ciz(&self.dev, &self.q, &self.s, &Gorunum { kamera: self.k, ayar: self.ayar, zaman: c.input(|i| i.time) as f32, secili, uzerinde: self.ust.filter(|u| Some(*u) != secili) });
+            let an = self.an();
+            if let Err(e) = self.cizer.kisiler(&self.dev, &self.q, &self.s, &an.kisi, self.k.konum) { self.soyle(&c, e.to_string(), false); }
+            self.cizer.ciz(&self.dev, &self.q, &self.s, &Gorunum { secili, uzerinde: self.ust.filter(|u| Some(*u) != secili), fener: an.fener, ..Gorunum::yeni(self.k, an.ayar, c.input(|i| i.time) as f32) });
             self.kirli = false;
             if yeni { self.doku = None; }
         }
@@ -385,16 +430,18 @@ impl Duzenleyici {
     }
     /// Seçili nesnenin kutusu ve taşıma okları
     fn isaretler(&self, ui: &Ui, r: Rect) {
-        let Secim::Nesne(i) = self.sec else { return };
         if self.hayalet { return; }
         let (ustte, b): (Option<usize>, f32) = ui.data(|d| d.get_temp(Id::unique("ok"))).unwrap_or((None, 0.0));
         let en_boy = r.width() / r.height().max(1.0);
         let e = |p: Vec3| self.k.ekranda(p, en_boy).map(|v| pos2(r.min.x + (v.x + 1.0) / 2.0 * r.width(), r.min.y + (1.0 - v.y) / 2.0 * r.height()));
-        let k = self.s.nesne[i as usize].koseler();
+        let (k, tut) = match self.sec {
+            Secim::Nesne(i) => { let (a, u) = self.s.nesne[i as usize].kutu(); (self.s.nesne[i as usize].koseler(), self.oynar().map(|_| (a + u) / 2.0)) }
+            Secim::Kisi(i) => { let Some((a, u)) = self.cizer.kisi_kutulari().nth(i) else { return }; (std::array::from_fn(|n| Vec3::new([a, u][n & 1].x, [a, u][n >> 1 & 1].y, [a, u][n >> 2].z)), Some(self.kisi_ortasi(i))) }
+            _ => return,
+        };
         for (a, b) in [(0, 1), (2, 3), (4, 5), (6, 7), (0, 2), (1, 3), (4, 6), (5, 7), (0, 4), (1, 5), (2, 6), (3, 7)] { if let (Some(a), Some(b)) = (e(k[a]), e(k[b])) { ui.painter().line_segment([a, b], Stroke::new(1.0, VURGU.gamma_multiply(0.75))); } }
-        let (a, u) = self.s.nesne[i as usize].kutu();
-        let o = (a + u) / 2.0;
-        let (Some(m), Some(_)) = (e(o), self.oynar()) else { return };
+        let Some(o) = tut else { return };
+        let Some(m) = e(o) else { return };
         let mut l: Vec<usize> = (0..3).collect();
         l.sort_by(|x, y| self.k.ileri().dot(Vec3::AXES[*y]).total_cmp(&self.k.ileri().dot(Vec3::AXES[*x]))); // arkaya giden önce
         for x in l {
@@ -416,10 +463,16 @@ impl Duzenleyici {
         let acik = |a: &str| self.acik.contains(a);
         let ekle = |l: &mut Vec<Satir>, derin, ad: &str, tur, anahtar: String, acilir: Option<bool>, not: Option<String>| l.push(Satir { derin, ad: ad.into(), tur, acilir, anahtar, not });
         ekle(&mut l, 0, "Bagaj", SatirTur::Baslik, "bagaj".into(), None, None);
-        ekle(&mut l, 1, "Gezinti", SatirTur::Baslik, "gezinti".into(), Some(acik("gezinti")), None);
+        ekle(&mut l, 1, "Sahne", SatirTur::Baslik, "gezinti".into(), Some(acik("gezinti")), Some(self.z.c.ad.clone()));
         if acik("gezinti") {
             ekle(&mut l, 2, "Kamera", SatirTur::Kamera, "kamera".into(), None, None);
             ekle(&mut l, 2, "Hava ve ışık", SatirTur::Hava, "hava".into(), None, None);
+            ekle(&mut l, 2, "Fener", SatirTur::Fener, "fener".into(), None, None);
+            ekle(&mut l, 2, "Kişiler", SatirTur::Baslik, "kisiler".into(), Some(acik("kisiler")), Some(self.z.c.kisi.len().to_string()).filter(|_| !self.z.c.kisi.is_empty()));
+            if acik("kisiler") {
+                for (i, k) in self.z.c.kisi.iter().enumerate() { ekle(&mut l, 3, &kisiler::kisi_adi(k), SatirTur::Kisi(i), k.hedef(), None, None); }
+                ekle(&mut l, 3, "Kişi ekle", SatirTur::KisiEkle, "kisi-ekle".into(), None, None);
+            }
         }
         let h = self.havada.as_ref().map(|h| h.len());
         ekle(&mut l, 1, "Havada duranlar", SatirTur::Baslik, "havada".into(), Some(acik("havada")), h.map(|n| n.to_string()));
@@ -457,7 +510,7 @@ impl Duzenleyici {
     }
     fn agac(&mut self, c: &egui::Context, r: Rect) {
         let satirlar = self.satirlar();
-        let secili = |t: &SatirTur| match (t, self.sec) { (SatirTur::Nesne(a), Secim::Nesne(b)) => *a == b, (SatirTur::Yer(a), Secim::Yer(b)) => *a == b, (SatirTur::Kamera, Secim::Kamera) | (SatirTur::Hava, Secim::Hava) => true, _ => false };
+        let secili = |t: &SatirTur| match (t, self.sec) { (SatirTur::Nesne(a), Secim::Nesne(b)) => *a == b, (SatirTur::Yer(a), Secim::Yer(b)) => *a == b, (SatirTur::Kisi(a), Secim::Kisi(b)) => *a == b, (SatirTur::Kamera, Secim::Kamera) | (SatirTur::Hava, Secim::Hava) | (SatirTur::Fener, Secim::Fener) => true, _ => false };
         // seçilenin üstündeki başlıklar da hafif boyanır
         let mut yol = HashSet::new();
         if let Some(i) = satirlar.iter().position(|s| secili(&s.tur)) { let mut d = satirlar[i].derin; for s in satirlar[..i].iter().rev() { if s.derin < d { d = s.derin; yol.insert(s.anahtar.clone()); } } }
@@ -495,7 +548,7 @@ impl Duzenleyici {
                     let ustte = y.hovered() && c.pointer_hover_pos().is_some_and(|p| k.expand2(vec2(24.0, 2.0)).contains(p));
                     ui.painter().rect_filled(k, KOSE, if sec { SECILI } else if ustte { SATIR_USTU } else if yol.contains(&s.anahtar) { SATIR_YOL } else { SATIR });
                     let ik = Rect::from_center_size(k.left_center() + vec2(13.0, 0.0), vec2(13.0, 13.0));
-                    match (&s.tur, s.acilir) { (_, Some(a)) => ok(ui.painter(), ik.center(), a, SOLUK), (SatirTur::Kamera, _) => isaret(ui.painter(), ik, Isaret::Kamera, renk), (SatirTur::Hava, _) => isaret(ui.painter(), ik, Isaret::Hava, renk), (SatirTur::Havada(_), _) => isaret(ui.painter(), ik, Isaret::Uyari, UYARI), (SatirTur::Baslik, _) => ok(ui.painter(), ik.center(), true, SOLUK), (SatirTur::Grup, _) => {} (_, _) => isaret(ui.painter(), ik, Isaret::Kutu, if oynadi && !sec { VURGU } else { renk.gamma_multiply(0.8) }) }
+                    match (&s.tur, s.acilir) { (_, Some(a)) => ok(ui.painter(), ik.center(), a, SOLUK), (SatirTur::Kamera, _) => isaret(ui.painter(), ik, Isaret::Kamera, renk), (SatirTur::Hava, _) => isaret(ui.painter(), ik, Isaret::Hava, renk), (SatirTur::Fener, _) => isaret(ui.painter(), ik, Isaret::Fener, renk), (SatirTur::Kisi(_), _) => isaret(ui.painter(), ik, Isaret::Kisi, renk), (SatirTur::KisiEkle, _) => isaret(ui.painter(), ik, Isaret::Arti, OYNAT), (SatirTur::Havada(_), _) => isaret(ui.painter(), ik, Isaret::Uyari, UYARI), (SatirTur::Baslik, _) => ok(ui.painter(), ik.center(), true, SOLUK), (SatirTur::Grup, _) => {} (_, _) => isaret(ui.painter(), ik, Isaret::Kutu, if oynadi && !sec { VURGU } else { renk.gamma_multiply(0.8) }) }
                     kisa_yazi(ui.painter(), k.left_center() + vec2(24.0, 0.0), Align2::LEFT_CENTER, &s.ad, 14.0, renk, en - 30.0 - not_en);
                     if let Some(n) = &s.not { ui.painter().text(k.right_center() - vec2(8.0, 0.0), Align2::RIGHT_CENTER, n, yazi(12.5), if matches!(s.tur, SatirTur::Havada(_)) { UYARI } else { KISIK }); }
                     if y.has_focus() { ui.painter().rect_stroke(k, KOSE, Stroke::new(1.0, OYNAT), StrokeKind::Inside); }
@@ -522,6 +575,9 @@ impl Duzenleyici {
                 SatirTur::Yer(y) => { self.sec = Secim::Yer(y); self.acik.insert(format!("yer/{}", self.s.yerler[y].ad)); if cift { self.odakla(); } }
                 SatirTur::Kamera => self.sec = Secim::Kamera,
                 SatirTur::Hava => self.sec = Secim::Hava,
+                SatirTur::Fener => self.sec = Secim::Fener,
+                SatirTur::Kisi(i) => { self.sec = Secim::Kisi(i); if cift { self.odakla(); } }
+                SatirTur::KisiEkle => (self.kisi_sec, self.kisi_yeni) = (!self.kisi_sec, 2),
                 SatirTur::Havada(i) => self.havadakine_git(i),
                 _ => {}
             }
@@ -535,13 +591,13 @@ impl Duzenleyici {
                 ui.set_width(r.width());
                 ui.set_max_height(r.height());
                 ui.spacing_mut().item_spacing.y = 0.0;
-                let yol = match self.sec { Secim::Yok => "Gezinti".into(), Secim::Kamera => "Gezinti  ›  Kamera".into(), Secim::Hava => "Gezinti  ›  Hava ve ışık".into(), Secim::Yer(y) => format!("Harita  ›  {}", self.s.yerler[y].baslik), Secim::Nesne(i) => format!("{}  ›  {}", self.s.yerler[self.s.nesne[i as usize].yer].baslik, self.s.nesne[i as usize].ad) };
+                let yol = match self.sec { Secim::Yok => "Tuşlar".into(), Secim::Kamera => "Sahne  ›  Kamera".into(), Secim::Hava => "Sahne  ›  Hava ve ışık".into(), Secim::Fener => "Sahne  ›  Fener".into(), Secim::Kisi(i) => format!("Kişiler  ›  {}", self.z.c.kisi.get(i).map(kisiler::kisi_adi).unwrap_or_default()), Secim::Yer(y) => format!("Harita  ›  {}", self.s.yerler[y].baslik), Secim::Nesne(i) => format!("{}  ›  {}", self.s.yerler[self.s.nesne[i as usize].yer].baslik, self.s.nesne[i as usize].ad) };
                 let (b, _) = ui.allocate_exact_size(vec2(r.width(), 32.0), Sense::hover());
                 ui.painter().rect_filled(b, egui::CornerRadius { nw: 3, ne: 3, sw: 0, se: 0 }, PANEL_BAS);
                 kisa_yazi(ui.painter(), b.left_center() + vec2(KENAR, 0.0), Align2::LEFT_CENTER, &yol, 14.0, YAZI, r.width() - 2.0 * KENAR);
                 egui::ScrollArea::vertical().max_height(r.height() - 34.0).auto_shrink([false, true]).show(ui, |ui| {
                     ui.add_space(6.0);
-                    match self.sec { Secim::Nesne(i) => self.nesne_ayar(ui, i), Secim::Yer(y) => self.yer_ayar(ui, y), Secim::Hava => self.hava_ayar(ui), Secim::Kamera => self.kamera_ayar(ui), Secim::Yok => self.bos_ayar(ui) }
+                    match self.sec { Secim::Nesne(i) => self.nesne_ayar(ui, i), Secim::Yer(y) => self.yer_ayar(ui, y), Secim::Hava => self.hava_ayar(ui), Secim::Fener => self.fener_ayar(ui), Secim::Kisi(i) => self.kisi_ayar(ui, i), Secim::Kamera => self.kamera_ayar(ui), Secim::Yok => self.bos_ayar(ui) }
                     ui.add_space(10.0);
                 });
             });
@@ -639,8 +695,10 @@ impl Duzenleyici {
         ui.horizontal(|ui| { ui.add_space(KENAR); if ui.button("Bu ana kare koy").on_hover_text("K").clicked() { let c = ui.ctx().clone(); self.sec = Secim::Kamera; self.kareleri_koy(&c); } });
     }
     fn hava_ayar(&mut self, ui: &mut Ui) {
+        self.hava_izleri(ui);
+        ayrac(ui);
         let mut a = self.ayar;
-        for (ad, v, u) in [("aydınlık", &mut a.aydinlik, 1.0), ("sis", &mut a.sis, 3.0), ("ıslaklık", &mut a.islak, 1.0), ("pozlama", &mut a.pozlama, 3.0), ("parlama", &mut a.parlama, 0.6), ("gren", &mut a.gren, 0.12)] { satir(ui, ad, |ui, r| { sayi_alani(ui, r, v, u * 0.004, "", Some((0.0, u)), ad); }); }
+        for (ad, v, u) in [("ıslaklık", &mut a.islak, 1.0), ("parlama", &mut a.parlama, 0.6), ("gren", &mut a.gren, 0.12)] { satir(ui, ad, |ui, r| { sayi_alani(ui, r, v, u * 0.004, "", Some((0.0, u)), ad); }); }
         satir(ui, "görüş", |ui, r| { sayi_alani(ui, r, &mut a.menzil, 1.0, " m", Some((30.0, 400.0)), "görüş"); });
         for (ad, v) in [("el feneri", &mut a.fener), ("lambalar", &mut a.lambalar), ("gölge", &mut a.golge)] { satir(ui, ad, |ui, r| { ui.put(Rect::from_min_size(r.min, vec2(24.0, r.height())), egui::Checkbox::without_text(v)); }); }
         if a != self.ayar { a.aydinlik = a.aydinlik.clamp(0.0, 1.0); a.menzil = a.menzil.clamp(20.0, 600.0); self.ayar = a; self.kirli = true; }
@@ -679,12 +737,15 @@ impl Duzenleyici {
                 if y.clicked() { if i == Isaret::Basa { self.z.t = 0.0; self.z.ilk = 0.0; self.zamani_uygula(); } else { self.oynat(); } }
             }
             u.add_space(4.0);
+            self.sahne_secici(&mut u);
+            u.add_space(4.0);
             u.label(egui::RichText::new(sure_yaz(self.z.t)).color(OYNAT));
             u.label(egui::RichText::new("/").color(KISIK));
             let mut sure = self.z.c.sure;
             if u.add(egui::DragValue::new(&mut sure).speed(0.1).range(1.0..=3600.0).suffix(" sn").max_decimals(1)).on_hover_text("Toplam süre").changed() { self.z.c.sure = sure; self.z.degisti = true; }
             u.add_space(6.0);
             if u.button("Kare koy").on_hover_text("Seçili nesnenin, seçim yoksa kameranın yeri bu ana yazılır (K)").clicked() { let c = c.clone(); self.kareleri_koy(&c); }
+            self.video_dugmesi(&mut u);
             if !self.z.asil.is_empty() && u.button("Önizlemeyi bırak").on_hover_text("Nesneler asıl yerlerine döner (Esc)").clicked() { self.birak_zaman(); }
             u.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 let (k, y) = ui.allocate_exact_size(vec2(26.0, 24.0), Sense::click());
@@ -692,7 +753,7 @@ impl Duzenleyici {
                 ok(ui.painter(), k.center(), true, if y.hovered() { Color32::WHITE } else { YAZI });
                 y.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, "Çizelgeyi gizle"));
                 if y.on_hover_text("Gizle (Z)").clicked() { self.panel_degis(2); }
-                if ui.available_width() > 170.0 { ui.label(egui::RichText::new("Gezinti  ›  Zaman çizelgesi").color(SOLUK)); }
+                if ui.available_width() > 130.0 { ui.label(egui::RichText::new("Zaman çizelgesi").color(SOLUK)); }
             });
 
             // cetvel: fareyle tutup sürüklenir, tekerlekle yakınlaşır
@@ -717,10 +778,11 @@ impl Duzenleyici {
 
             // izler
             let hedefler: Vec<(String, String, Vec<(String, String)>)> = {
-                let ad = |h: &str| if h == KAMERA { "Kamera".to_string() } else { self.s.bul(h).map_or_else(|| format!("{h} (yok)"), |i| numarali(&self.s, i)) };
-                let mut l: Vec<&String> = self.z.c.iz.keys().collect();
-                l.sort_by_key(|h| (*h != KAMERA, (*h).clone()));
-                l.into_iter().map(|h| { let t: &[(&str, &str)] = if h == KAMERA { &KAMERA_IZ } else { &NESNE_IZ }; (h.clone(), ad(h), t.iter().filter(|(a, _)| self.z.c.iz[h].contains_key(*a)).map(|(a, b)| (a.to_string(), b.to_string())).collect()) }).collect()
+                let ad = |h: &str| if h == KAMERA { "Kamera".to_string() } else if let Some(a) = self.sahne_adi(h) { a } else { self.s.bul(h).map_or_else(|| format!("{h} (yok)"), |i| numarali(&self.s, i)) };
+                let mut l: Vec<String> = self.z.c.iz.keys().cloned().collect();
+                for k in &self.z.c.kisi { if !k.poz.is_empty() && !l.contains(&k.hedef()) { l.push(k.hedef()); } }
+                l.sort_by_key(|h| (h != KAMERA, !h.starts_with("kisi/"), h != FENER && h != HAVA, h.clone()));
+                l.iter().map(|h| { let t: &[(&str, &str)] = if h == KAMERA { &KAMERA_IZ } else { Self::sahne_izleri(h).unwrap_or(&NESNE_IZ) }; (h.clone(), ad(h), t.iter().filter(|(a, _)| self.z.c.iz.get(h).is_some_and(|z| z.contains_key(*a))).map(|(a, b)| (a.to_string(), b.to_string())).collect()) }).collect()
             };
             let govde = Rect::from_min_max(pos2(tam.min.x, alan.min.y + CETVEL), tam.max);
             if hedefler.is_empty() { p.text(pos2(alan.center().x, govde.center().y), Align2::CENTER_CENTER, "Kamerayı bir yere uçur, K'ye bas.\nZamanı ilerlet, başka yere uç, yine K.\nBoşluk'a basınca kamera o yolu gezer.", yazi(14.0), SOLUK); }
@@ -739,6 +801,25 @@ impl Duzenleyici {
                     let ap = sp.with_clip_rect(alan.intersect(ui.clip_rect()));
                     for a in izler { for k in &self.z.c.iz[h][&a.0].0 { elmas(&ap, pos2(xe(k.t), s.center().y), 4.0, VURGU_KOYU, false); } }
                     if kapali { continue; }
+                    // kişinin pozları: her biri sonrakine kadar sürer
+                    if let Some(i) = self.z.c.kisi.iter().position(|k| k.hedef() == *h && !k.poz.is_empty()) {
+                        let (s, _) = ui.allocate_exact_size(vec2(tam.width(), IZ), Sense::hover());
+                        ui.painter().text(pos2(tam.min.x + ETIKET - 14.0, s.center().y), Align2::RIGHT_CENTER, "poz", yazi(13.5), SOLUK);
+                        let l = self.z.c.kisi[i].poz.clone();
+                        for (j, k) in l.iter().enumerate() {
+                            let (x, son) = (xe(k.t), l.get(j + 1).map_or(xe(self.z.c.sure), |n| xe(n.t)));
+                            let r = Rect::from_x_y_ranges(x..=(son - 2.0).max(x + 6.0), s.shrink2(vec2(0.0, 3.5)).y_range());
+                            let y = ui.interact(r.intersect(alan.expand(6.0)), Id::unique(("poz", h, j)), Sense::click_and_drag());
+                            ap.rect_filled(r, 2, if y.hovered() { VURGU_KOYU } else { SECILI.gamma_multiply(0.75) });
+                            kisa_yazi(&ap, r.left_center() + vec2(6.0, 0.0), Align2::LEFT_CENTER, kisiler::poz_adi(&k.ad), 12.5, YAZI, r.width() - 10.0);
+                            if y.clicked() { self.z.t = k.t; self.zamani_uygula(); }
+                            if let (true, Some(f)) = (y.dragged_by(PointerButton::Primary), y.interact_pointer_pos()) { if j > 0 {
+                                let (a, b) = (l[j - 1].t + 0.05, l.get(j + 1).map_or(self.z.c.sure, |n| n.t - 0.05));
+                                if a <= b { self.z.c.kisi[i].poz[j].t = ((te(f.x) * 100.0).round() / 100.0).clamp(a, b); (self.z.degisti, self.kirli) = (true, true); }
+                            } }
+                            y.context_menu(|ui| if ui.button("Pozu sil").clicked() { if j < self.z.c.kisi[i].poz.len() { self.z.c.kisi[i].poz.remove(j); } (self.z.degisti, self.kirli) = (true, true); ui.close(); });
+                        }
+                    }
                     for (a, aad) in izler {
                         let (s, _) = ui.allocate_exact_size(vec2(tam.width(), IZ), Sense::hover());
                         ui.painter().text(pos2(tam.min.x + ETIKET - 14.0, s.center().y), Align2::RIGHT_CENTER, aad, yazi(13.5), SOLUK);
@@ -914,8 +995,8 @@ impl Duzenleyici {
     }
 }
 
-const KISAYOL: &[(&str, &str)] = &[("Sol tık", "nesne seç"), ("Çift tık, F", "yakından bak"), ("Sağ tık basılı", "çevreye bak; WASD ile uç"), ("Orta tuş", "yana kaydır"), ("Tekerlek", "yaklaş, uzaklaş"), ("F2", "hayalet gibi gez"), ("N", "sıradaki havada duran"), ("G", "yere oturt"), ("L", "gece, aydınlık"), ("Ctrl+S", "kaydet")];
-const KISAYOL_EK: &[(&str, &str)] = &[("Oku tutup çek", "nesneyi o yönde taşı; Ctrl ile 10 cm adım"), ("Turkuaz kare", "yerde serbestçe taşı"), ("Delete", "gizle, göster"), ("Ctrl+Z, Ctrl+Y", "geri al, yinele"), ("Z", "zaman çizelgesini aç, gizle"), ("K", "bu ana kare koy"), ("Boşluk", "oynat, durdur"), ("T", "el feneri"), ("Esc", "seçimi bırak")];
+const KISAYOL: &[(&str, &str)] = &[("Sol tık", "nesne ya da kişi seç"), ("Çift tık, F", "yakından bak"), ("Sağ tık basılı", "çevreye bak; WASD ile uç"), ("Orta tuş", "yana kaydır"), ("Tekerlek", "yaklaş, uzaklaş"), ("F2", "hayalet gibi gez"), ("N", "sıradaki havada duran"), ("G", "yere oturt"), ("L", "gece, aydınlık"), ("Ctrl+S", "kaydet")];
+const KISAYOL_EK: &[(&str, &str)] = &[("Oku tutup çek", "o yönde taşı; Ctrl ile 10 cm adım"), ("Turkuaz kare", "yerde serbestçe taşı"), ("Delete", "nesneyi gizle, kişiyi sil"), ("Ctrl+Z, Ctrl+Y", "geri al, yinele"), ("Z", "zaman çizelgesini aç, gizle"), ("K", "bu ana kare koy"), ("Boşluk", "oynat, durdur"), ("T", "el feneri"), ("Esc", "seçimi bırak")];
 
 /// Bir yazı kutusuna yazılıyor mu: o sırada harf tuşları kısayol sayılmaz
 fn yaziyor(c: &egui::Context) -> bool {
@@ -1017,6 +1098,7 @@ impl eframe::App for Duzenleyici {
             if !self.panel[2] { self.cizelge_sekmesi(&c, r); }
             self.yardim_penceresi(&c);
             self.paket_penceresi(&c);
+            self.kisi_penceresi(&c);
         }
         self.haber(&c, r);
         if self.kirli { c.request_repaint(); } // panelde yapılan değişiklik hemen çizilsin

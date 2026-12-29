@@ -2,7 +2,7 @@
 
 BAGAJ için sıfırdan yazılan oyun motoru ve düzenleyicisi. Rust ve C++. Unity, Unreal ya da Three.js kullanmaz.
 
-![Düzenleyici: solda haritadaki nesneler, sağda seçili nesnenin ayarları, altta zaman çizelgesi](../gorsel/readme/motor.jpg)
+![Düzenleyici: ortada yağmurda kameraya koşan Bertuğ, solda sahnedekiler ve harita, altta pozu ve kamera izleriyle zaman çizelgesi](../gorsel/readme/motor.jpg)
 
 Şu an ne yapıyor:
 
@@ -10,7 +10,9 @@ BAGAJ için sıfırdan yazılan oyun motoru ve düzenleyicisi. Rust ve C++. Unit
 - İçinde hayalet gibi uçuluyor; duvarlardan geçiliyor, dehlize iniliyor.
 - Havada duran parçaları buluyor. Parça elle taşınıyor ya da tek tuşla yere oturuyor.
 - Yapılan düzeltme oyuna geçiyor. Oyunun koduna dokunmak gerekmiyor.
-- Kameraya yol çizilip oynatılıyor, kare kare resme dökülüyor.
+- Sahneye kişi koyuyor: Bertuğ ve on bir arkadaşı, oyundaki iskeletleri, yüzleri ve pozlarıyla. Yürüyen kişi adımını yoluna göre kendi atıyor.
+- Geceyi oyundaki gibi kuruyor: yağmur, sis, şimşek, gölge düşüren el feneri, karanlıkta parlayan gözler.
+- Sahneyi videoya çekiyor: hareket bulanıklığıyla, yatay ya da dikey, doğrudan mp4.
 - Oyunu paketliyor: itch.io zip'i, tek dosyalık `Bagaj.exe`, Linux programı.
 - Aynı işlerin hepsi yazıyla da yapılıyor; yapay zekâ yardımcıları bu yolu kullanıyor.
 
@@ -41,11 +43,23 @@ Ekran kartı Vulkan ya da DirectX 12 bilmeli. Son on yılın bilgisayarları yet
 | Ok uçları | Seçili nesneyi o yönde taşır; Ctrl basılıyken 10 cm adımlarla |
 | G | Nesneyi altındaki ilk şeye oturtur |
 | N | Sıradaki havada duran parçaya gider |
-| Delete | Gizler, geri getirir |
+| Delete | Nesneyi gizler, geri getirir; kişiyi sahneden alır |
 | L, T | Gece ve aydınlık, el feneri |
 | Z | Zaman çizelgesini açar, gizler |
 | K, Boşluk | Bu ana kare koyar, oynatır |
 | Ctrl+Z, Ctrl+Y, Ctrl+S | Geri alır, yineler, kaydeder |
+
+## Film çekmek
+
+1. Altta **Zaman çizelgesi** açılır (Z). Sahnenin adına basınca kayıtlı sahneler çıkar; **Yeni sahne** boş başlar. Hazır gelenler: `gezinti` (haritanın üstünde uçuş), `kosu` (Bertuğ yağmurda kameraya koşuyor), `kule` (kulenin dibinden sirene).
+2. Solda **Kişi ekle**: seçilen kişi kameranın baktığı yere gelir. Okundan çekilip taşınır, pozu sağdan seçilir.
+3. K'ye basılır, zaman ilerletilir, kişi gideceği yere çekilir. Yürüyeceği mi koşacağı mı hızından anlaşılır. Kamera için de aynısı: başka yere uçulur, K'ye basılır.
+4. Yağmur, sis, şimşek ve fener de zamana bağlanabilir: ayarın solundaki baklava işareti o ana kare koyar.
+5. **Videoya çek**: yatay ya da dikey. Video `motor/cikti/` klasörüne yazılır.
+
+Video için [ffmpeg](https://ffmpeg.org) gerekir: Windows'ta `ffmpeg.exe`, `Bagaj Motoru.exe`'nin yanına konur; Ubuntu'da `sudo apt install ffmpeg` yeter. Yoksa film PNG kareler olarak çıkar.
+
+Sahneler `motor/dunya/sahneler/` içinde okunur bir JSON dosyasıdır.
 
 ## Düzeltme oyuna nasıl geçiyor
 
@@ -84,7 +98,25 @@ motor/program/bagaj-motor kare kulube/yatak-1 -o yatak.png --gece
 motor/program/bagaj-motor oturt kulube/yatak-1
 ```
 
-`bagaj-motor yardim` hepsini yazar. Her komuta `--json` eklenir; çıktı programların okuyacağı biçimde gelir.
+Haritanın istenen yerine kişi koyup resim çekmek (kişi:poz@x,z,yön):
+
+```bash
+motor/program/bagaj-motor kare kule --gece --kisi bertug:dort@-201.6,89.2,245 -o kule.png
+```
+
+Kayıtlı sahneyi dikey videoya çekmek:
+
+```bash
+motor/program/bagaj-motor film kosu --boy 1080x1920 --fps 24 --bulanik 8 -o kosu.mp4
+```
+
+Filmin yalnız bir parçasını yeniden çekmek (saniye olarak):
+
+```bash
+motor/program/bagaj-motor film kosu --aralik 1,1.5 -o kosu-kareler
+```
+
+`bagaj-motor yardim` hepsini yazar. Yanlış yazılan ek sessizce geçilmez, doğrusu söylenir. Her komuta `--json` eklenir; çıktı programların okuyacağı biçimde gelir.
 
 ## Kaynak koddan derlemek
 
@@ -105,10 +137,10 @@ cd motor && cargo test --release
 | Yer | Dil | İçerik |
 | --- | --- | --- |
 | `agir/` | C++ | Ağır hesap: ışınla seçme, boşluk ölçme, havada duranları bulma |
-| `cekirdek/` | Rust, WGSL | Harita, nesneler, düzeltmeler, zaman çizelgesi, ekran kartıyla çizim |
+| `cekirdek/` | Rust, WGSL | Harita, nesneler, kişiler, düzeltmeler, zaman çizelgesi, ekran kartıyla çizim. Kişilerin duruşu oyundan ölçülen örneklerle sınanır (`sinama/durus.json`, `node motor/araclar/durus.mjs` yeniler) |
 | `masa/` | Rust | Düzenleyici penceresi, komut satırı, paketleme |
 | `oynatici/` | Rust | `Bagaj.exe`'nin kendisi: içindeki oyunu açan küçük program |
-| `dunya/` | veri | Oyundan dökülen harita: zemin, ağaçların yerleri, ışıklar, dokular. Harita değişince `node motor/araclar/dunya.mjs` yeniler |
+| `dunya/` | veri | Oyundan dökülen harita: zemin, ağaçların yerleri, ışıklar, dokular. Harita değişince `node motor/araclar/dunya.mjs` yeniler. `sahneler/` içinde filmler |
 | `program/` | | Hazır programlar |
 
 Dışarıdan alınan parçalar: [wgpu](https://wgpu.rs) ekran kartıyla konuşur, [egui](https://github.com/emilk/egui) düğme ve yazıları çizer, [glam](https://github.com/bitshifter/glam-rs) matris hesabıdır. Hepsi açık kaynak (MIT ya da Apache 2.0). Motorun kendi kodu MIT.

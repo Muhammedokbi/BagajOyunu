@@ -25,7 +25,7 @@ pub struct HamDoku {
     pub tur: String,
     pub dosya: String,
 }
-#[derive(Deserialize, Clone, Debug)]
+#[derive(Deserialize, Clone, Debug, Default)]
 pub struct Malzeme {
     pub ad: String,
     pub tur: String,

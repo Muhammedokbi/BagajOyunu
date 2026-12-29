@@ -61,8 +61,11 @@ BAGAJ'ın yapımında işe yarayan yöntem. Önce mantık, sonra görüntü; her
 
 ## Kendi motoru
 
-- Oyunun kendi motoru `motor/` klasöründe: gövdesi Rust, ağır hesabı C++. Unity ya da Three.js kullanmaz. Oyuna dokunmaz; `model/yer/*.bin.gz` modellerini okur, tek yazdığı `model/duzeltmeler.json`.
+- **İş önce kendi motorumuzla denenir.** Video çekimi, sayfa görseli, harita denetimi, paketleme motorla yapılır. Motorda eksik bir şey çıkarsa etrafından dolaşılmaz, motora eklenir ve `MOTOR-PLANI.md` içindeki tabloya yazılır.
+- Oyunun kendi motoru `motor/` klasöründe: gövdesi Rust, ağır hesabı C++. Unity ya da Three.js kullanmaz. Oyuna dokunmaz; `model/yer/*.bin.gz` modellerini okur; yazdıkları `model/duzeltmeler.json` ile `motor/dunya/sahneler/*.json`.
 - Haritayı görmek, ölçmek, düzeltmek için düzenleyici açmak gerekmez. `motor/program/bagaj-motor` komutları yeter: `yerler`, `nesneler kulube`, `havada`, `kare kulube/yatak-1 -o a.png`, `tasi`, `oturt`, `gizle`, `paketle`. Hepsine `--json` eklenir. Ekran kartı olmayan makinede de resim çeker.
+- Film: sahne `motor/dunya/sahneler/<ad>.json` dosyasıdır (kamera, kişiler, pozlar, fener, hava). Uzun çekimden önce birkaç ana bakılır: `kare kosu --zaman 1.5 -o a.png`. Sonra `film kosu --boy 1080x1920 --fps 24 --bulanik 8 -o a.mp4`. Tek resme kişi koymak: `--kisi bertug:dort@x,z,yön`.
+- Pozlar oyunun kendi pozlarıdır. Oyunda bir poz değişirse `motor/cekirdek/src/kisi.rs` de değişir; `node motor/araclar/durus.mjs` ölçümü yeniler, sınama ikisini karşılaştırır.
 - Nesne adları Blender betiklerinden gelir: `with k.yerde(...): # açıklama` satırındaki açıklama nesnenin adı olur. Açıklamasız parça, onu koyan işlevin adını alır.
 - Harita değişince (yapı yeri, orman, ışık) `node motor/araclar/dunya.mjs` dökümü yeniler; yalnız model değiştiyse gerekmez.
 - Biçimler iki dilde yaşar, birlikte değişir: model dosyası (`ortak.py`, `model.js`, `model.rs`), düzeltme dosyası (`duzeltme.rs`, `duzeltme.js`).

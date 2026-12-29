@@ -5,7 +5,9 @@ pub mod cizim;
 pub mod duzeltme;
 pub mod dunya;
 pub mod kamera;
+pub mod kisi;
 pub mod model;
+pub mod oyna;
 pub mod sahne;
 pub mod zaman;
 
