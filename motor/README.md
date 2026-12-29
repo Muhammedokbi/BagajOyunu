@@ -51,10 +51,10 @@ Ekran kartı Vulkan ya da DirectX 12 bilmeli. Son on yılın bilgisayarları yet
 
 ## Film çekmek
 
-1. Altta **Zaman çizelgesi** açılır (Z). Sahnenin adına basınca kayıtlı sahneler çıkar; **Yeni sahne** boş başlar. Hazır gelenler: `gezinti` (haritanın üstünde uçuş), `kosu` (Bertuğ yağmurda kameraya koşuyor), `kule` (kulenin dibinden sirene).
+1. Altta **Zaman çizelgesi** açılır (Z). Sahnenin adına basınca kayıtlı sahneler çıkar; **Yeni sahne** boş başlar. Hazır gelenler: `gezinti` (haritanın üstünde uçuş), `acilis` (fragmanın açılışı: yanıp sönen dörtlüler), `kosu` (Bertuğ yağmurda kameraya koşuyor), `kule` (kulenin dibinden sirene).
 2. Solda **Kişi ekle**: seçilen kişi kameranın baktığı yere gelir. Okundan çekilip taşınır, pozu sağdan seçilir.
 3. K'ye basılır, zaman ilerletilir, kişi gideceği yere çekilir. Yürüyeceği mi koşacağı mı hızından anlaşılır. Kamera için de aynısı: başka yere uçulur, K'ye basılır.
-4. Yağmur, sis, şimşek ve fener de zamana bağlanabilir: ayarın solundaki baklava işareti o ana kare koyar.
+4. Yağmur, sis, şimşek, lambalar ve fener de zamana bağlanabilir: ayarın solundaki baklava işareti o ana kare koyar.
 5. **Videoya çek**: yatay ya da dikey. Video `motor/cikti/` klasörüne yazılır.
 
 Video için [ffmpeg](https://ffmpeg.org) gerekir: Windows'ta `ffmpeg.exe`, `Bagaj Motoru.exe`'nin yanına konur; Ubuntu'da `sudo apt install ffmpeg` yeter. Yoksa film PNG kareler olarak çıkar.

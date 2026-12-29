@@ -18,7 +18,7 @@ pub struct An {
 
 /// `kamera`: o anki kamera; yeri verilmeyen fener onun elindedir
 pub fn an(c: &Cizelge, t: f32, mut ayar: Ayar, kamera: &Kamera, zemin: &dyn Fn(f32, f32) -> f32) -> An {
-    for (ad, y) in [("aydinlik", &mut ayar.aydinlik), ("yagmur", &mut ayar.yagmur), ("sis", &mut ayar.sis), ("huzme", &mut ayar.huzme), ("simsek", &mut ayar.simsek), ("pozlama", &mut ayar.pozlama)] {
+    for (ad, y) in [("aydinlik", &mut ayar.aydinlik), ("yagmur", &mut ayar.yagmur), ("sis", &mut ayar.sis), ("huzme", &mut ayar.huzme), ("simsek", &mut ayar.simsek), ("pozlama", &mut ayar.pozlama), ("lamba", &mut ayar.lamba)] {
         if let Some(v) = c.deger(HAVA, ad, t) { *y = v.max(0.0); }
     }
     let fener = (c.iz.contains_key(FENER) || c.taban.contains_key(FENER)).then(|| {
@@ -139,6 +139,14 @@ mod sinama {
         let (o, w) = b.once.expect("geçiş sürerken önceki poz da bilinir");
         assert!(o.poz == Poz::Dur && w > 0.0 && w < 1.0 && d.once.is_none());
         assert!(bak(&c, 3.1).durus.emek < 0.7 && bak(&c, 4.5).durus.emek > 0.98 && a.durus.emek == 0.0);
+    }
+    /// Dörtlüler yanıp söner, sahnenin ortasında elektrik kesilir
+    #[test]
+    fn lambalarin_gucu_zamana_baglanir() {
+        let c = sahne(&[("hava", "lamba", &[(0.0, 1.0), (1.0, 0.0)])], &[]);
+        let al = |t| an(&c, t, Ayar::gece(), &Kamera::default(), &DUZ).ayar.lamba;
+        assert_eq!((al(0.0), al(1.0)), (1.0, 0.0));
+        assert_eq!(an(&sahne(&[], &[]), 1.0, Ayar::gece(), &Kamera::default(), &DUZ).ayar.lamba, 1.0, "izi yoksa yanar");
     }
     #[test]
     fn hava_ve_fener_izleri_ayarlarin_yerine_gecer() {

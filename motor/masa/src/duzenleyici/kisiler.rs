@@ -40,7 +40,7 @@ impl Duzenleyici {
         }
         let a = self.an();
         match hedef {
-            HAVA => Some(match ayar { "aydinlik" => a.ayar.aydinlik, "yagmur" => a.ayar.yagmur, "sis" => a.ayar.sis, "huzme" => a.ayar.huzme, "simsek" => a.ayar.simsek, _ => a.ayar.pozlama }),
+            HAVA => Some(match ayar { "aydinlik" => a.ayar.aydinlik, "yagmur" => a.ayar.yagmur, "sis" => a.ayar.sis, "huzme" => a.ayar.huzme, "simsek" => a.ayar.simsek, "lamba" => a.ayar.lamba, _ => a.ayar.pozlama }),
             FENER => { let f = a.fener.unwrap_or(Fener::elde(&self.k)); let (yon, egim) = fener_acisi(&f); Some(match ayar { "x" => f.yer.x, "y" => f.yer.y, "z" => f.yer.z, "yon" => yon, "egim" => egim, _ => f.guc }) }
             _ => None,
         }
@@ -226,13 +226,13 @@ impl Duzenleyici {
     }
     /// Zamana bağlanabilen hava ayarları. İzi yoksa genel ayar değişir
     pub(super) fn hava_izleri(&mut self, ui: &mut Ui) {
-        for (a, ad, u) in [("aydinlik", "aydınlık", 1.0), ("yagmur", "yağmur", 1.5), ("sis", "sis", 3.0), ("huzme", "huzme", 3.0), ("simsek", "şimşek", 1.5), ("pozlama", "pozlama", 3.0)] {
+        for (a, ad, u) in [("aydinlik", "aydınlık", 1.0), ("yagmur", "yağmur", 1.5), ("sis", "sis", 3.0), ("huzme", "huzme", 3.0), ("simsek", "şimşek", 1.5), ("pozlama", "pozlama", 3.0), ("lamba", "lamba gücü", 1.5)] {
             let mut v = self.sahne_degeri(HAVA, a).unwrap_or(0.0);
             if !self.iz_satiri(ui, HAVA, a, ad, &mut v, u * 0.004, "", Some((0.0, u))) { continue; }
             let v = v.max(0.0);
             if self.z.c.izli(HAVA, a) { self.degis(HAVA, a, v); continue; }
             let q = &mut self.ayar;
-            *match a { "aydinlik" => &mut q.aydinlik, "yagmur" => &mut q.yagmur, "sis" => &mut q.sis, "huzme" => &mut q.huzme, "simsek" => &mut q.simsek, _ => &mut q.pozlama } = if a == "aydinlik" { v.min(1.0) } else { v };
+            *match a { "aydinlik" => &mut q.aydinlik, "yagmur" => &mut q.yagmur, "sis" => &mut q.sis, "huzme" => &mut q.huzme, "simsek" => &mut q.simsek, "lamba" => &mut q.lamba, _ => &mut q.pozlama } = if a == "aydinlik" { v.min(1.0) } else { v };
             self.kirli = true;
         }
     }

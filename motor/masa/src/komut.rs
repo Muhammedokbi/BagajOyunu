@@ -51,7 +51,7 @@ Ekler
   kare için:          --goz x,y,z  --hedef x,y,z  --aci 58  --isaretsiz
                       --kisi bertug:kos@x,z,yön,y   sahneye kişi koyar, birden çok yazılabilir (yön ve y yazılmayabilir)
                       --fener x,y,z,x,y,z           fenerin yeri ve baktığı nokta; yazılmazsa kameranın elinde
-  kare ve film için:  --boy 1600x900  --gece  --yagmur 0.6  --simsek 1
+  kare ve film için:  --boy 1600x900  --gece  --yagmur 0.6  --simsek 1  --lamba 0 (elektrik kesik)
   film için:          --fps 30  --bulanik 4 (hareket bulanıklığı)  --ses muzik.mp3
                       --aralik 6.5,7  yalnız o saniyeler; kare sıraları filmin tamamındakiyle aynı
 ";
@@ -63,7 +63,7 @@ pub struct Girdi {
     ek: Vec<(String, String)>,
 }
 /// Yanına değer alan ekler ve tek başına yazılanlar
-const DEGERLI: [&str; 16] = ["aralik", "kok", "o", "boy", "goz", "hedef", "aci", "fps", "resim", "kisi", "fener", "yagmur", "simsek", "ses", "bulanik", "zaman"];
+const DEGERLI: [&str; 17] = ["lamba", "aralik", "kok", "o", "boy", "goz", "hedef", "aci", "fps", "resim", "kisi", "fener", "yagmur", "simsek", "ses", "bulanik", "zaman"];
 const YALNIZ: [&str; 7] = ["json", "gece", "isaretsiz", "surum", "yardim", "h", "help"];
 
 impl Girdi {
@@ -103,7 +103,7 @@ impl Girdi {
     fn ayar(&self, taban: Ayar) -> Result<Ayar, Hata> {
         let mut a = if self.var("gece") { Ayar::gece() } else { taban };
         if self.var("fener") { a.fener = true; }
-        for (ad, y) in [("yagmur", &mut a.yagmur), ("simsek", &mut a.simsek)] { if let Some(v) = self.ek(ad) { *y = sayi(v)?.clamp(0.0, 1.5); } }
+        for (ad, y) in [("yagmur", &mut a.yagmur), ("simsek", &mut a.simsek), ("lamba", &mut a.lamba)] { if let Some(v) = self.ek(ad) { *y = sayi(v)?.clamp(0.0, 1.5); } }
         Ok(a)
     }
     fn nokta(&self, ad: &str) -> Result<Option<Vec3>, Hata> {

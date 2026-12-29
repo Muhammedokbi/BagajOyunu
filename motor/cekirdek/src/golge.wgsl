@@ -10,7 +10,7 @@ struct Kare {
   gok_ust: vec4f, gok_ufuk: vec4f, // gök renkleri; gok_ust.w: gündüz payı
   sis: vec4f,        // renk, w: yoğunluk
   sis2: vec4f,       // x: sis tavanı (metre), y: zemin y, z: ıslaklık, w: yer altı
-  fener_yer: vec4f, fener_yon: vec4f, fener_renk: vec4f,
+  fener_yer: vec4f, fener_yon: vec4f, fener_renk: vec4f, // fener_yon.w: lambaların gücü
   boy: vec4f,        // hedef en, boy, 1/en, 1/boy
   secim: vec4u,      // seçili nesne, üstünde durulan nesne, lamba sayısı, kişi sayısı
   hava: vec4f,       // yağmur, huzme, şimşek, fener gölgesi var mı
@@ -100,7 +100,7 @@ fn kisi_ort(p: vec3f) -> f32 { // kişinin ayağının dibi karanlık kalır: ha
 struct Yuzey { renk: vec3f, puruz: f32, metal: f32, n: vec3f, isima: vec3f, ort: f32, ortam: f32 }
 fn isikla(s: Yuzey, p: vec3f, nx: vec3f, ny: vec3f) -> vec3f {
   let v = normalize(K.goz.xyz - p); let sap = min(.5 * (dot(nx, nx) + dot(ny, ny)), .30); let a = sqrt(clamp(s.puruz * s.puruz * s.puruz * s.puruz + sap, .000004, 1.)); let f0 = mix(vec3f(.04), s.renk, s.metal); let dif = s.renk * (1. - s.metal);
-  var r = s.isima;
+  var r = s.isima * K.fener_yon.w;
   let ay = ggx(s.n, v, K.ay_yon.xyz, a, f0, dif) * K.ay_renk.rgb; if (max(ay.x, ay.y) > 1e-4) { r += ay * golge(p, s.n); }
   // ortam: gökten ve yerden gelen ışık, yansımada göğün kendisi
   let y = s.n.y * .5 + .5; r += dif * mix(K.alt.rgb, K.ust.rgb, y) * s.ort;
@@ -188,7 +188,7 @@ struct Cikis { @location(0) renk: vec4f, @location(1) uzak: f32 }
     s.puruz = .95; s.metal = 0.; s.ortam = .15; s.isima = vec3f(0.); s.n = n;
     let kes = M.a.z; let w = max(fwidth(alfa), 1e-4); alfa = clamp((alfa - kes) / w + .5, 0., 1.); if (alfa < .02) { discard; }
   } else if (M.a.z > 0.) { if (alfa < M.a.z) { discard; } alfa = 1.; } else if (M.renk.a >= 1.) { alfa = 1.; }
-  if (tur == T_DUZ) { return Cikis(vec4f(sisle(secili(s.renk + s.isima, a.nesne, n, a.p), a.p), alfa), uzak); }
+  if (tur == T_DUZ) { return Cikis(vec4f(sisle(secili(s.renk + s.isima * K.fener_yon.w, a.nesne, n, a.p), a.p), alfa), uzak); }
   s.ort *= kisi_ort(a.p); let r = isikla(s, a.p, nx, ny); return Cikis(vec4f(sisle(secili(r, a.nesne, s.n, a.p), a.p), alfa), uzak);
 }
 

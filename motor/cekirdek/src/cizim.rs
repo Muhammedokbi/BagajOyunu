@@ -54,10 +54,12 @@ pub struct Ayar {
     pub huzme: f32,
     /// 0 yok, 1 çaktığı an
     pub simsek: f32,
+    /// lambaların ve ışıyan yüzeylerin gücü: 0 elektrik kesik, 1 yanıyor. Ateş buna bakmaz
+    pub lamba: f32,
 }
 impl Default for Ayar {
     fn default() -> Self {
-        Self { aydinlik: 1.0, fener: false, lambalar: true, sis: 1.0, islak: 0.6, pozlama: 1.0, parlama: 0.10, gren: 0.012, menzil: 170.0, golge: true, yagmur: 0.0, huzme: 1.0, simsek: 0.0 }
+        Self { aydinlik: 1.0, fener: false, lambalar: true, sis: 1.0, islak: 0.6, pozlama: 1.0, parlama: 0.10, gren: 0.012, menzil: 170.0, golge: true, yagmur: 0.0, huzme: 1.0, simsek: 0.0, lamba: 1.0 }
     }
 }
 impl Ayar {
@@ -545,12 +547,12 @@ impl Cizer {
             goz: y4(k.konum, g.zaman), ay_yon: y4(ay_yonu(l), 0.0), ay_renk: y4(ay, 0.0), ust: y4(ust, 0.0), alt: y4(alt, 0.0),
             gok_ust: y4(gok_ust, l), gok_ufuk: y4(gok_ufuk, 0.0),
             sis: y4(sis_r, sis * a.sis), sis2: [tavan, if yer_alti { k.konum.y - 1.6 } else { s.zemin.y(k.konum.x, k.konum.z) }, a.islak, yer_alti as u32 as f32],
-            fener_yer: y4(f.yer, 0.0), fener_yon: y4(f.yon, 0.0), fener_renk: y4(fener_renk, (f.guc > 0.003) as u32 as f32),
+            fener_yer: y4(f.yer, 0.0), fener_yon: y4(f.yon, a.lamba), fener_renk: y4(fener_renk, (f.guc > 0.003) as u32 as f32),
             boy: [boy.0 as f32, boy.1 as f32, 1.0 / boy.0 as f32, 1.0 / boy.1 as f32], secim: [g.secili.unwrap_or(0), g.uzerinde.unwrap_or(0), 0, yakin.len() as u32],
             hava: [if yer_alti { 0.0 } else { a.yagmur }, a.huzme, a.simsek, (a.golge && f.guc > 0.003) as u32 as f32], kam_hiz: y4(g.hiz, 1.0 / (k.aci.to_radians() / 2.0).tan()), kisi, lamba: [[0.0; 8]; LAMBA],
         };
         if a.lambalar {
-            let mut l: Vec<(f32, [f32; 8])> = s.isik.iter().map(|i| (i.yer, i.renk, i.guc * 6.0, i.menzil)).chain(s.alev.iter().map(|a| (a.yer, [1.0, 0.42, 0.12], a.guc * (0.5 + a.boy * 3.0), 4.0 + a.boy * 12.0))).map(|(y, r, guc, m)| (Vec3::from(y).distance_squared(k.konum), [y[0], y[1], y[2], m, r[0] * guc, r[1] * guc, r[2] * guc, 0.0])).filter(|x| x.0 < 140.0f32.powi(2)).collect();
+            let mut l: Vec<(f32, [f32; 8])> = s.isik.iter().filter(|_| a.lamba > 0.003).map(|i| (i.yer, i.renk, i.guc * 6.0 * a.lamba, i.menzil)).chain(s.alev.iter().map(|a| (a.yer, [1.0, 0.42, 0.12], a.guc * (0.5 + a.boy * 3.0), 4.0 + a.boy * 12.0))).map(|(y, r, guc, m)| (Vec3::from(y).distance_squared(k.konum), [y[0], y[1], y[2], m, r[0] * guc, r[1] * guc, r[2] * guc, 0.0])).filter(|x| x.0 < 140.0f32.powi(2)).collect();
             l.sort_by(|a, b| a.0.total_cmp(&b.0));
             l.truncate(24);
             u.secim[2] = l.len() as u32;

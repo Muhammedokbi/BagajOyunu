@@ -47,6 +47,7 @@ Karar: motor baştan sona **Rust ve C++**. Kod [`motor/`](motor/README.md) klas�
 | Filmin yalnız son saniyesi yanlıştı, düzeltmek için on dakika baştan çekmek gerekiyordu | `film --aralik 6.5,7`: yalnız o parça çekilir, kareler eskilerinin yerine oturur |
 | Bertuğ kameranın dibine gelince fener yüzünü bembeyaz yakıyordu | Fener çok yakındakini kısarak aydınlatır |
 | Ağır çizimde ok fareyi kaçırıyor, çekişin son parçası kayboluyordu | Tutma farenin ilk basıldığı yere bakar; bırakıldığı karede son parça da uygulanır |
+| Arabanın dörtlüleri videoda sonradan boyanarak söndürülüyordu, kara leke kalıyordu | Lambaların gücü zamana bağlanır: dörtlü yanıp söner, sahnenin ortasında elektrik kesilir |
 | Geri alma yalnız nesneleri biliyordu | Kişi, poz, kare ve fener değişiklikleri de aynı sırada geri alınır |
 
 ## Dürüst hesap
