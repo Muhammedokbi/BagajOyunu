@@ -1,7 +1,8 @@
 // Yangın gözetleme kulesi: altı kol merdiven, tepede camsız kabin, yön masası, kilitli dolap, kapak ve siren.
-import { Mesh, MeshStandardMaterial, BoxGeometry, TorusGeometry, CylinderGeometry, RingGeometry } from 'three';
+import { Mesh, MeshStandardMaterial, BoxGeometry, TorusGeometry, CylinderGeometry, RingGeometry, Vector3 } from 'three';
 import { Insaat, yaziDokusu, yonTabelasi, DAR } from '../insaat.js';
 import { YER } from '../harita.js';
+import { giydir } from '../model.js';
 import { TAU } from '../../yardimci/matematik.js';
 
 export const KULE = { kat: 6, cik: 2.6, basamak: 13, ust: 15.6 };
@@ -27,11 +28,11 @@ export function kuleKur(D, C) {
   const doseme = (x0, x1, z0, z1) => { k.kutu('ahsap', x1 - x0, 0.09, z1 - z0, (x0 + x1) / 2, ust - 0.045, (z0 + z1) / 2, { carp: false }); k.taban((x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2, (z1 - z0) / 2, ust); };
   doseme(-2.7, 2.7, -3.9, 0.1); doseme(0.85, 2.7, 0.1, 1.7); doseme(-2.7, -1.6, 0.1, 1.7); doseme(-1.6, 0.85, 1.48, 1.7);
   for (const [x, z, w, d] of [[0, 1.7, 5.5, 0.08], [0, -3.9, 5.5, 0.08], [-2.7, -1.1, 0.08, 5.6], [2.7, -1.1, 0.08, 5.6]]) { k.kutu('ahsap', w, 0.95, d, x, ust + 0.475, z, { gor: false }); k.kutu('ahsap', w + 0.08, 0.05, d + 0.1, x, ust + 0.97, z, { carp: false }); } for (const x of [-2.7, 0, 2.7]) for (const z of [-3.9, -1.1, 1.7]) if (x || z !== -1.1) k.kutu('ahsap', 0.1, 2.3, 0.1, x, ust + 1.15, z, { gor: false, carp: false });
-  const cat = new Insaat(D.sahne, C, M, k.x, k.y, k.z - 1.1, 0); cat.cati('sac', 5.4, 5.6, ust + 2.3, 0.42, 0.55); for (const x of [-2.7, 2.7]) cat.ucgen('ahsap', 5.6, 1.2, 0.08, x, ust + 2.3, 0, { ry: Math.PI / 2 }); cat.bitir();
+  const cat = new Insaat(D.sahne, C, M, k.x, k.y, k.z - 1.1, 0); cat.cati('sac', 5.4, 5.6, ust + 2.3, 0.42, 0.55); for (const x of [-2.7, 2.7]) cat.ucgen('ahsap', 5.6, 1.2, 0.08, x, ust + 2.3, 0, { ry: Math.PI / 2 }); giydir(D, 'kule', cat, {}, [], 'cati'); cat.bitir();
   // merdiven deliğinin kenar korkuluğu ve kapak
   k.kutu('ahsap', 2.45, 0.06, 0.06, -0.38, ust + 0.9, 0.1, { carp: false }); C.kutu(ax - 0.38, az + 0.1, 1.2, 0.04, 0, k.y + ust - 0.05, k.y + ust + 0.95, { gor: false }); k.kutu('ahsap', 0.06, 0.95, 0.06, -1.6, ust + 0.47, 0.1, { carp: false }); k.kutu('ahsap', 0.06, 0.95, 0.06, 0.85, ust + 0.47, 0.1, { carp: false });
   C.kutu(ax + 0.85, az + 0.8, 0.04, 0.68, 0, k.y + ust + 0.4, k.y + ust + 0.95, { gor: false });
-  const kapak = k.grup(-0.38, ust + 0.03, 1.46); { const m = new Mesh(new BoxGeometry(2.4, 0.06, 1.34), M.acik); m.position.set(0, 0, -0.67); m.castShadow = m.receiveShadow = true; const s = new Mesh(new BoxGeometry(0.5, 0.05, 0.06), M.demir); s.position.set(-0.7, 0.05, -1.2); kapak.add(m, s); } kapak.rotation.x = -1.5; // açık: duvara yaslı
+  const kapak = k.grup(-0.38, ust + 0.03, 1.46); { const m = new Mesh(new BoxGeometry(2.4, 0.06, 1.34), M.acik); m.position.set(0, 0, -0.67); m.castShadow = m.receiveShadow = true; const s = new Mesh(new BoxGeometry(0.5, 0.05, 0.06), M.demir); s.position.set(-0.7, 0.05, -1.2); kapak.add(m, s); } kapak.rotation.x = 1.5; // açık: dışta dik durur, ipi makaradan geçip oyuncunun yanındaki direğe bağlıdır
   const kapakCarp = C.kutu(ax - 1.62, az + 0.8, 0.06, 0.68, 0, k.y + ust - 0.3, k.y + ust + 1.2, { gor: false, tur: 'kapi' }); kapakCarp.pasif = true;
   // yön masası (alidat): 36 bölmeli pirinç halka
   const mx = 0.7, mz = -1.7; k.boru('ahsap', 0.09, 0.14, 0.92, mx, ust + 0.46, mz, { carp: true }); k.boru('ahsap', 0.47, 0.47, 0.06, mx, ust + 0.94, mz, { yan: 36, carp: true });
@@ -42,9 +43,12 @@ export function kuleKur(D, C) {
   k.kutu('ahsap', 0.7, 0.7, 0.5, -2.2, ust + 0.35, -3.5); k.boru('kirmizi', 0.17, 0.12, 0.36, -2.2, ust + 0.9, -3.45, { rx: Math.PI / 2 }); const sirenKol = k.grup(-2.0, ust + 0.9, -3.3); { const a = new Mesh(new BoxGeometry(0.02, 0.24, 0.02), M.demir), b = new Mesh(new CylinderGeometry(0.014, 0.014, 0.1, 8), M.koyu); a.position.y = 0.1; b.rotation.z = Math.PI / 2; b.position.set(0.05, 0.21, 0); sirenKol.add(a, b); }
   k.kutu('ahsap', 0.4, 0.05, 0.4, 1.6, ust + 0.45, -2.6, { carp: false }); for (const [x, z] of [[1.43, -2.77], [1.77, -2.77], [1.43, -2.43], [1.77, -2.43]]) k.kutu('ahsap', 0.04, 0.45, 0.04, x, ust + 0.22, z, { carp: false });
   yonTabelasi(k, -4.6, -2.8, [['Kulübe', -15], ['Mezarlık', 167]]); void RingGeometry;
-  const lamba = D.lamba({ poz: k.v(0.7, ust + 2.0, -1.0), renk: 0xffb868, guc: 0.4, menzil: 9, hale: 0.4, titrek: 0.15 }), dip = D.lamba({ poz: k.v(-2.2, 2.12, -0.8), renk: 0xffa040, guc: 0.6, menzil: 11, hale: 0.55, titrek: 0.25 }), dip2 = D.lamba({ poz: k.v(2.2, 2.12, 0.8), renk: 0xffa040, guc: 0.6, menzil: 11, hale: 0.55, titrek: 0.25 }); k.boru('pas', 0.06, 0.07, 0.16, 2.2, 2.24, 0.8); k.boru('ampul', 0.05, 0.05, 0.1, 0.7, ust + 2.1, -1.0, { golge: false }); k.boru('pas', 0.06, 0.07, 0.16, -2.2, 2.24, -0.8);
+  const lamba = D.lamba({ poz: k.v(0.7, ust + 2.0, -1.0), renk: 0xffb868, guc: 0.4, menzil: 9, hale: 0.4, titrek: 0.15 }), dipM = [0, 1].map(() => new MeshStandardMaterial({ color: 0x2a1a0a, emissive: 0xffa24a, emissiveIntensity: 0, roughness: 0.3 })), dip = D.lamba({ poz: k.v(-2.2, 2.12, -0.8), renk: 0xffa040, guc: 0.6, menzil: 11, hale: 0.55, titrek: 0.25, malzeme: dipM[0], kor: 2.4 }), dip2 = D.lamba({ poz: k.v(2.2, 2.12, 0.8), renk: 0xffa040, guc: 0.6, menzil: 11, hale: 0.55, titrek: 0.25, malzeme: dipM[1], kor: 2.4 }); k.boru('pas', 0.06, 0.07, 0.16, 2.2, 2.24, 0.8); k.boru('ampul', 0.05, 0.05, 0.1, 0.7, ust + 2.1, -1.0, { golge: false }); k.boru('pas', 0.06, 0.07, 0.16, -2.2, 2.24, -0.8);
+  /* kapağın ipi: halkadan makaraya. Kapak döndükçe boyu ve yönü değişir */
+  let ipG = null; if (giydir(D, 'kule', k, { kapak, dolap: dk, nisan, siren: sirenKol })) { [-1, 1].forEach((s, i) => k.boru(dipM[i], 0.044, 0.05, 0.115, s * 2.2, 2.118, s * 0.8, { golge: false })); ipG = k.grup(0, 0, 0); const m = new Mesh(new CylinderGeometry(0.0105, 0.0105, 1, 7), D.MM.halat); m.castShadow = true; m.frustumCulled = false; ipG.add(m); }
+  const ipA = new Vector3(), ipB = new Vector3(-0.38, ust + 2.04, 0.13), ipY = new Vector3(0, 1, 0), guncelle = () => { if (!ipG) return; const a = kapak.rotation.x, m = ipG.children[0]; if (m.userData.a === a) return; m.userData.a = a; ipA.set(-0.38, ust + 0.03 + 0.07 * Math.cos(a) + 1.26 * Math.sin(a), 1.46 + 0.07 * Math.sin(a) - 1.26 * Math.cos(a)); m.position.addVectors(ipA, ipB).multiplyScalar(0.5); ipA.sub(ipB).negate(); m.scale.y = ipA.length(); m.quaternion.setFromUnitVectors(ipY, ipA.normalize()); }; guncelle();
   D.kuru(k.v(0, ust + 1.2, -1.1), 2.75, 1.4, 2.85, 0); k.bitir();
-  return { ins: k, lamba, dip, dip2, kapak, kapakCarp, dolapKapi: dk, nisan, sirenKol, merdiven: merdiven.map(([x, y, z]) => k.v(x, y, z)), ust: k.y + ust,
-    nok: { dip: k.v(-3.6, 0, -0.8), kabin: k.v(-0.6, ust, -1.2), masa: k.v(mx, ust + 1.0, mz), masaOn: k.v(mx - 0.8, ust, mz + 0.1), dolap: k.v(2.3, ust + 0.75, -3.3), dolapOn: k.v(1.75, ust, -3.2), kapak: k.v(-0.4, ust + 0.2, 0.55), kapakOn: k.v(-0.4, ust, -0.4), siren: k.v(-2.15, ust + 0.9, -3.35), sirenOn: k.v(-1.7, ust, -2.8) },
+  return { ins: k, guncelle, lamba, dip, dip2, kapak, kapakCarp, dolapKapi: dk, nisan, sirenKol, merdiven: merdiven.map(([x, y, z]) => k.v(x, y, z)), ust: k.y + ust,
+    nok: { dip: k.v(-3.6, 0, -0.8), kabin: k.v(-0.6, ust, -1.2), masa: k.v(mx, ust + 1.0, mz), masaOn: k.v(mx - 0.8, ust, mz + 0.1), dolap: k.v(2.3, ust + 0.75, -3.3), dolapOn: k.v(1.75, ust, -3.2), foto: k.v(2.3, ust + 0.86, -3.44), kapak: k.v(-0.4, ust + 0.2, 0.55), kapakOn: k.v(1.0, ust, -0.72), ip: k.v(0.86, ust + 1.12, 0.02), siren: k.v(-2.15, ust + 0.9, -3.35), sirenOn: k.v(-1.7, ust, -2.8) },
     saklan: [] };
 }

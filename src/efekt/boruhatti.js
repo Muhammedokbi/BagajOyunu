@@ -256,7 +256,7 @@ export class BoruHatti {
   }
 
   #yansima() {
-    const c = this.kam, a = this.aynaKam, y = 0; if (c.matrixWorld.elements[13] <= 0.02) return false;
+    const c = this.kam, a = this.aynaKam, y = this.aynaY || 0; if (c.matrixWorld.elements[13] <= y + 0.02) return false; a.layers.set(this.aynaKat ?? KATMAN.YANSIMA);
     const p = new Vector3().setFromMatrixPosition(c.matrixWorld), ileri = new Vector3(0, 0, -1).transformDirection(c.matrixWorld), ust = new Vector3(0, 1, 0).transformDirection(c.matrixWorld);
     a.position.set(p.x, 2 * y - p.y, p.z); a.up.set(ust.x, -ust.y, ust.z); a.lookAt(p.x + ileri.x, 2 * y - p.y - ileri.y, p.z + ileri.z);
     a.near = c.near; a.far = c.far; a.updateMatrixWorld(); a.projectionMatrix.copy(c.projectionMatrix);
@@ -265,7 +265,7 @@ export class BoruHatti {
     const d = new Plane(new Vector3(0, 1, 0), -y - 0.0).applyMatrix4(a.matrixWorldInverse), k = new Vector4(d.normal.x, d.normal.y, d.normal.z, d.constant), P = a.projectionMatrix.elements;
     const q = new Vector4((Math.sign(k.x) + P[8]) / P[0], (Math.sign(k.y) + P[9]) / P[5], -1, (1 + P[10]) / P[14]); k.multiplyScalar(2 / k.dot(q));
     P[2] = k.x; P[6] = k.y; P[10] = k.z + 1 - 0.002; P[14] = k.w; a.projectionMatrixInverse.copy(a.projectionMatrix).invert();
-    this.r.setRenderTarget(this.yans); this.r.clear(); this.r.render(this.sahne, a); return true;
+    const gz = this.aynaGizle; if (gz) gz.visible = false; this.r.setRenderTarget(this.yans); this.r.clear(); this.r.render(this.sahne, a); if (gz) gz.visible = true; return true;
   }
 
   /** dt: hareket bulanıklığı için geçen süre; son: hedef (null = ekran) */

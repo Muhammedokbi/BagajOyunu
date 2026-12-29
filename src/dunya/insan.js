@@ -1,11 +1,13 @@
 // İnsan figürleri: SDF ile yontulup iskelete bağlanan iki beden (adam ve Bertuğ), eller, kürek ve el feneri.
 import {
   Bone, Skeleton, SkinnedMesh, BufferAttribute, BufferGeometry, MeshStandardMaterial, Mesh, Group, Vector3, Quaternion, Matrix4, Euler,
-  CylinderGeometry, LatheGeometry, Vector2, TorusGeometry, DoubleSide, SphereGeometry, CanvasTexture, SRGBColorSpace,
+  CylinderGeometry, LatheGeometry, Vector2, TorusGeometry, DoubleSide, SphereGeometry, CanvasTexture, SRGBColorSpace, TextureLoader,
 } from 'three';
 import { agUret, birlestir, smin, smax, kapsul, elips } from '../yardimci/sdf.js';
 import { rastgele, gurultu3, clamp, lerp, smoothstep, TAU } from '../yardimci/matematik.js';
 import { KATMAN } from '../efekt/ortak.js';
+import { aletYap, HAZIR } from '../oyun/model.js';
+import { Kafa, kafaVar } from '../oyun/kafa.js';
 
 const kademe = (anahtar, y) => { // [y,deger,...] arasında yumuşak ara değer
   for (let i = 2; i < anahtar.length; i += 2) if (y < anahtar[i]) return lerp(anahtar[i - 1], anahtar[i + 1], smoothstep(anahtar[i - 2], anahtar[i], y));
@@ -96,11 +98,13 @@ function cinSdf() {
   ] };
 }
 
-/** Kadir ve hızar işçileri: adamın bedeni, başka kıyafet ve yüz. palto işlevi ekose deseni verir */
+/** Kişiler: adamın bedeni, başka kıyafet ve yüz. palto işlevi ekose deseni verir */
 const KILIK = {
   surucu: { palto: [0.030, 0.027, 0.022], pantolon: [0.020, 0.022, 0.028], eldiven: [0.008, 0.008, 0.009], bot: [0.011, 0.009, 0.008], sac: [0.012, 0.010, 0.009], ten: [0.33, 0.20, 0.135], goz: 0.7, sakal: 0.45, kil: [16, 11, 8] }, // Ömer, filmin başında
   omer: { palto: [0.030, 0.027, 0.022], pantolon: [0.020, 0.022, 0.028], eldiven: [0.008, 0.008, 0.009], bot: [0.011, 0.009, 0.008], sac: [0.012, 0.010, 0.009], ten: [0.33, 0.20, 0.135], goz: 1, sakal: 1, kil: [14, 9, 7], yara: true }, // Ömer, bagajda üç gün sonra
   kadir: { palto: [0.018, 0.031, 0.020], pantolon: [0.019, 0.022, 0.019], eldiven: [0.026, 0.020, 0.014], bot: [0.010, 0.009, 0.008], sac: [0.012, 0.010, 0.009], ten: [0.145, 0.098, 0.072], goz: 0.95, sakal: 0.4, kil: [18, 13, 10] },
+  erdem: { palto: [0.016, 0.020, 0.032], pantolon: [0.018, 0.020, 0.024], eldiven: [0.150, 0.100, 0.076], bot: [0.011, 0.009, 0.008], sac: [0.012, 0.010, 0.009], ten: [0.18, 0.12, 0.09], goz: 0.8, sakal: 0.1, kil: [18, 13, 10] },
+  yigit: { palto: [0.030, 0.036, 0.022], pantolon: [0.021, 0.024, 0.020], eldiven: [0.040, 0.030, 0.020], bot: [0.011, 0.009, 0.008], sac: [0.012, 0.010, 0.009], ten: [0.17, 0.11, 0.08], goz: 0.9, sakal: 0.4, kil: [18, 13, 10] },
   okbi: { palto: (x, y, z) => { if (y < 0.9 || (z > 0.075 && Math.abs(x) < 0.115 && y < 1.27)) return [0.034, 0.021, 0.012]; const a = Math.atan2(z, x) * 0.19, u = Math.abs(((a / 0.075) % 2 + 2) % 2 - 1) > 0.5, v = Math.abs(((y / 0.085) % 2 + 2) % 2 - 1) > 0.5; return u && v ? [0.012, 0.011, 0.011] : u || v ? [0.062, 0.012, 0.009] : [0.135, 0.020, 0.013]; }, pantolon: [0.030, 0.027, 0.022], eldiven: [0.085, 0.050, 0.022], bot: [0.012, 0.010, 0.008], sac: [0.10, 0.096, 0.09], ten: [0.155, 0.092, 0.060], goz: 0.62, sakal: 1.15, kil: [118, 112, 104] },
   devrim: { palto: (x, y) => (Math.abs(y - 1.05) < 0.02 ? [0.020, 0.015, 0.010] : [0.030, 0.042, 0.026]), pantolon: [0.021, 0.025, 0.020], eldiven: [0.040, 0.030, 0.020], bot: [0.011, 0.009, 0.008], sac: [0.030, 0.026, 0.022], ten: [0.175, 0.118, 0.090], goz: 1.1, sakal: 0.75, kil: [52, 44, 36] },
   alperen: { palto: (x, y, z) => { const n = gurultu3(x * 11 + 4, y * 11, z * 11) + 0.4 * gurultu3(x * 27, y * 27, z * 27); return n > 0.24 ? [0.074, 0.062, 0.034] : n < -0.22 ? [0.016, 0.019, 0.011] : [0.040, 0.042, 0.021]; }, pantolon: [0.040, 0.034, 0.024], eldiven: [0.020, 0.018, 0.015], bot: [0.024, 0.017, 0.011], sac: [0.014, 0.011, 0.009], ten: [0.165, 0.102, 0.068], goz: 0.8, sakal: 1.2, kil: [22, 16, 12] },
@@ -110,29 +114,37 @@ const KILIK = {
   mehdi: { palto: (x, y) => (Math.abs(y - 1.04) < 0.018 ? [0.030, 0.020, 0.012] : y < 0.9 ? [0.016, 0.030, 0.064] : [0.022, 0.044, 0.098]), pantolon: [0.018, 0.033, 0.070], eldiven: [0.055, 0.052, 0.048], bot: [0.016, 0.014, 0.012], sac: [0.020, 0.014, 0.010], ten: [0.185, 0.112, 0.074], goz: 0.55, sakal: 0.16, kil: [20, 13, 9] },
 };
 /** Köşe renklerinden parçayı tanıyıp yeni kıyafetin rengini verir; geometrinin geri kalanı ortak kalır */
-function kiyafet(g, K) {
+function kiyafet(g, K, dar = false) {
   const p = g.attributes.position, e = g.attributes.color, n = p.count, C = new Float32Array(n * 3), Q = new Float32Array(p.array), y = new BufferGeometry(); for (const ad in g.attributes) y.setAttribute(ad, g.attributes[ad]); y.setIndex(g.index);
-  for (let i = 0; i < n; i++) { const X = p.getX(i), Y = p.getY(i), Z = p.getZ(i), r = e.getX(i), o = e.getZ(i) / (r || 1e-6), tur = r > 0.1 ? 'ten' : o > 1.3 ? 'pantolon' : o > 1.05 ? 'eldiven' : Y > 1.6 ? 'sac' : Y < 0.24 ? 'bot' : 'palto', v = typeof K[tur] === 'function' ? K[tur](X, Y, Z) : K[tur], k = 0.8 + 0.34 * gurultu3(X * 31, Y * 31, Z * 31) + 0.16 * gurultu3(X * 9, Y * 9, Z * 9); C[i * 3] = v[0] * k; C[i * 3 + 1] = v[1] * k; C[i * 3 + 2] = v[2] * k; if (tur === 'palto' && Y < 1.0) { const s = lerp(1, 0.78, smoothstep(1.0, 0.62, Y)); Q[i * 3] = X * s; Q[i * 3 + 2] = Z * s; } }
+  for (let i = 0; i < n; i++) { const X = p.getX(i), Y = p.getY(i), Z = p.getZ(i), r = e.getX(i), o = e.getZ(i) / (r || 1e-6), tur = r > 0.1 ? 'ten' : o > 1.3 ? 'pantolon' : o > 1.05 ? 'eldiven' : Y > 1.6 ? 'sac' : Y < 0.24 ? 'bot' : 'palto', v = typeof K[tur] === 'function' ? K[tur](X, Y, Z) : K[tur], k = 0.8 + 0.34 * gurultu3(X * 31, Y * 31, Z * 31) + 0.16 * gurultu3(X * 9, Y * 9, Z * 9); C[i * 3] = v[0] * k; C[i * 3 + 1] = v[1] * k; C[i * 3 + 2] = v[2] * k; if (tur === 'palto' && Y < 1.0) { const s = lerp(1, 0.78, smoothstep(1.0, 0.62, Y)); Q[i * 3] = X * s; Q[i * 3 + 2] = Z * s; } if (tur === 'palto' && Y > 1.465 && Math.hypot(X, Z) < 0.14 && dar) { /* yaka boyna yaklaşır */ const s = lerp(1, 0.8, smoothstep(1.465, 1.53, Y)); Q[i * 3] = X * s; Q[i * 3 + 2] = Z * s; } }
   y.setAttribute('color', new BufferAttribute(C, 3)); y.setAttribute('position', new BufferAttribute(Q, 3)); return y;
+}
+
+/** Blender'da giydirilmiş gövde (araclar/blender/beden.py). Köşe renginde kemik bilgisi gelir: r A kemiği x15, g B kemiği x15, b B'nin payı */
+const BEDEN = {}, BEDEN_AD = { surucu: 'omer', yigit: 'kadir', erdem: 'kadir' };
+function bedenAl(tip) {
+  const ad = BEDEN_AD[tip] || tip, d = HAZIR.model?.['beden-' + ad]; if (!d) return null; if (BEDEN[ad]) return BEDEN[ad]; const g = d.beden.p[0][1], r = g.attributes.aRenk.array, n = r.length / 4, I = new Uint8Array(n * 4), W = new Uint8Array(n * 4);
+  for (let i = 0; i < n; i++) { const w = r[i * 4 + 2]; I[i * 4] = Math.round(r[i * 4] / 15); I[i * 4 + 1] = Math.round(r[i * 4 + 1] / 15); W[i * 4] = 255 - w; W[i * 4 + 1] = w; } g.setAttribute('skinIndex', new BufferAttribute(I, 4)); g.setAttribute('skinWeight', new BufferAttribute(W, 4, true)); g.deleteAttribute('aRenk');
+  const t = new TextureLoader().load(new URL(`../../gorsel/yuz/beden-${ad}.jpg`, import.meta.url).href); t.colorSpace = SRGBColorSpace; t.anisotropy = 8; return (BEDEN[ad] = { g, t });
 }
 
 const ONBELLEK = {};
 export class Figur {
   /** tur: adam | cin; tip: adamın kılığı (surucu | omer | kadir | okbi | mehdi) */
   constructor(tur, tip = 'omer') {
-    this.tur = tur; const t = tur === 'cin' ? cinSdf() : adamSdf(); this.o = t.o;
-    const g = ONBELLEK[tur] ?? birlestir(t.parcalar.map((p) => agUret(p.f, p.kutu[0], p.kutu[1], p.h, {
+    this.tur = tur; const bd = bedenAl(tur === 'cin' ? 'cin' : tip), t = bd ? { o: tur === 'cin' ? 0.176 : 0.182, parcalar: [] } : tur === 'cin' ? cinSdf() : adamSdf(), kim = tur === 'cin' ? 'cin' : tip === 'surucu' ? 'omer' : tip, yeni = kafaVar(kim), an = tur + (yeni ? '-govde' : ''); this.o = t.o; if (yeni) t.parcalar.splice(tur === 'cin' ? 2 : 1, 1); /* kafa Blender modelinden gelir */
+    const g = bd ? null : ONBELLEK[an] ?? birlestir(t.parcalar.map((p) => agUret(p.f, p.kutu[0], p.kutu[1], p.h, {
       renk: (x, y, z) => { let en = 1e9, r = null; for (const [f, c] of p.parca) { const d = f(x, y, z); if (d < en) { en = d; r = c; } } r = typeof r === 'function' ? r(x, y, z) : r; const k = 0.86 + 0.24 * gurultu3(x * 31, y * 31, z * 31); return [r[0] * k, r[1] * k, r[2] * k]; },
     })));
     this.kok = new Group(); this.kemik = {}; this.dinlenme = {};
     const liste = KEMIK(t.o), kem = [];
     for (const [ad, ust, x, y, z] of liste) { const b = new Bone(); this.dinlenme[ad] = new Vector3(x, y, z); b.position.set(x, y, z); if (ust) { b.position.sub(this.dinlenme[ust]); this.kemik[ust].add(b); } this.kemik[ad] = b; kem.push(b); }
     this.kalcaY = this.kemik.kalca.position.clone();
-    if (!ONBELLEK[tur]) { this.#deriBagla(g, liste); ONBELLEK[tur] = g; }
-    const mat = tur === 'adam' && !['omer', 'surucu'].includes(tip), m = new MeshStandardMaterial({ vertexColors: true, roughness: mat ? 0.88 : tur === 'adam' ? 0.52 : 0.56, envMapIntensity: mat ? 0.35 : 0.9 }); /* Ömer yağmurda ıslak, öbürlerinin kumaşı kuru */
-    if (tur === 'cin') m.side = DoubleSide; // yırtık paçaların içi görünebiliyor
-    const s = (this.ag = new SkinnedMesh(tur === 'adam' && KILIK[tip].palto ? kiyafet(ONBELLEK[tur], KILIK[tip]) : g, m)); s.add(this.kemik.kalca); this.kok.updateMatrixWorld(true); this.kemik.kalca.updateMatrixWorld(true); this.iskelet = new Skeleton(kem); s.bind(this.iskelet, new Matrix4()); s.castShadow = true; s.receiveShadow = true; s.frustumCulled = false; this.kok.add(s);
-    if (tur === 'cin') this.#sac(); else { this.#yuz(t, KILIK[tip]); if (!['omer', 'surucu'].includes(tip)) this.#baslik(tip); }
+    if (!bd && !ONBELLEK[an]) { if (yeni && tur === 'cin') { /* gövdenin boynu yeni kafanın boynuna huni gibi girer */ const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i), k = smoothstep(1.472, 1.524, y); if (k > 0 && Math.abs(p.getX(i)) < 0.13) p.setXYZ(i, p.getX(i) * (1 - 0.42 * k), y - 0.008 * k, (p.getZ(i) + 0.014) * (1 - 0.42 * k) - 0.014); } g.computeVertexNormals(); } this.#deriBagla(g, liste); ONBELLEK[an] = g; }
+    const mat = tur === 'adam' && !['omer', 'surucu'].includes(tip), m = bd ? new MeshStandardMaterial({ map: bd.t, roughness: mat ? 0.9 : tur === 'cin' ? 0.6 : 0.74, envMapIntensity: mat ? 0.35 : 0.55 }) : new MeshStandardMaterial({ vertexColors: true, roughness: mat ? 0.88 : tur === 'adam' ? 0.52 : 0.56, envMapIntensity: mat ? 0.35 : 0.9 }); /* Ömer yağmurda ıslak, öbürlerinin kumaşı kuru */
+    if (tur === 'cin' && !bd) m.side = DoubleSide; // yırtık paçaların içi görünebiliyor
+    if (bd) m.color.setScalar(tur === 'cin' ? 0.6 : mat ? 0.4 : 0.5); m.userData.renk = m.color.clone(); const s = (this.ag = new SkinnedMesh(bd ? bd.g : tur === 'adam' && KILIK[tip].palto ? kiyafet(ONBELLEK[an], KILIK[tip], yeni) : g, m)); s.add(this.kemik.kalca); this.kok.updateMatrixWorld(true); this.kemik.kalca.updateMatrixWorld(true); this.iskelet = new Skeleton(kem); s.bind(this.iskelet, new Matrix4()); s.castShadow = true; s.receiveShadow = true; s.frustumCulled = false; this.kok.add(s);
+    if (yeni) this.kafa = new Kafa(this, kim, tur === 'cin' ? { islak: true, ton: 0.62 } : { islak: kim === 'omer', doku: tip === 'omer' ? 'omer-yara' : kim, ton: kim === 'omer' ? 0.5 : 0.34 }); else if (tur === 'cin') this.#sac(); else { this.#yuz(t, KILIK[tip]); if (!['omer', 'surucu'].includes(tip)) this.#baslik(tip); }
     this.kok.traverse((o) => { if (o.isMesh) o.layers.enable(KATMAN.YANSIMA); });
     this._q = new Quaternion(); this._a = new Vector3(); this._b = new Vector3(); this._c = new Vector3(); this._d = new Vector3(); this._e = new Euler();
   }
@@ -233,6 +245,7 @@ export class Figur {
 
 /** Bahçe küreği: sap yerel +Y boyunca, kaşık aşağıda */
 export function kurekYap() {
+  const h = aletYap('kurek'); if (h) { h.children.forEach((m) => m.layers.enable(KATMAN.YANSIMA)); return h; }
   const g = new Group(), ahsap = new MeshStandardMaterial({ color: 0x4a3420, roughness: 0.62 }), celik = new MeshStandardMaterial({ color: 0x33302c, roughness: 0.42, metalness: 0.75, side: DoubleSide });
   const sap = new Mesh(new CylinderGeometry(0.0165, 0.019, 0.98, 10), ahsap); sap.position.y = 0.32;
   const agiz = agUret((x, y, z) => { const en = 0.108 - smoothstep(-0.36, -0.5, y) * 0.075, e = z + x * x * 2.6 - (y + 0.35) * (y + 0.35) * 0.35; return smax(Math.max(Math.abs(x) - en, Math.abs(y + 0.35) - 0.16), Math.abs(e) - 0.0052, 0.004); }, [-0.13, -0.53, -0.06], [0.13, -0.17, 0.05], 0.0068);

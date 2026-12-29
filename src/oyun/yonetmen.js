@@ -20,17 +20,17 @@ export class Yonetmen {
     const h = c.durum === 'kovala' ? 1 : c.var && !c.sahnede ? clamp(1 - (d - 4) / 24) * (0.45 + c.fark * 0.5) : c.sahnede && c.gorunur ? clamp(1 - (d - 3) / 18) * 0.8 : 0; this.gerilim = lerp(this.gerilim, Math.max(h, this.zorla || 0), 1 - Math.exp(-dt * (h > this.gerilim ? 2.6 : 0.5))); O.fener.titre = clamp((this.gerilim - 0.52) * 1.5) * (c.var && d < 15 ? 1 : 0.25);
     if (c.durum === 'kovala') this.kovalamaT += dt; else this.kovalamaT = Math.max(0, this.kovalamaT - dt * 0.5);
     this.sicT -= dt * (1 + c.sinir * 0.6); if (this.sic) return this.#sicraAdim(dt); if (this.golge) return this.#golgeAdim(dt); if (this.sicT < 0 && this.uygunAn() && (this.sicB = (this.sicB || 0) - dt) < 0) { this.sicB = 1.5; if (this.sicra()) return; } if (!this.acik && !c.var && !c.sahnede && this.o.d.bolum <= 2 && this.o.gorev.b.bagaj) this.#urpert(dt); if (!this.acik || c.sahnede) return;
-    if (!c.var) { this.sakin -= dt * o.zor.tempo; if (this.sakin <= 0) this.cikar(); else this.#urpert(dt); return; }
+    if (o.camide) { if (c.var && c.durum !== 'kac') c.kacis(25); return; } /* camiye giremez, uzaklaşır */ if (!c.var) { this.sakin -= dt * o.zor.tempo; if (this.sakin <= 0) this.cikar(); else this.#urpert(dt); return; }
     this.cik -= dt; const G = this.ayar;
     if (c.durum === 'dolas') { if (this.cik <= 0 && d > 13 && !o.goruyorMu(c.p)) { c.sil(); this.sakin = ara(...G.sakin); } else if (d > G.yakin[1] + 22 && !o.goruyorMu(c.p)) { const n = o.nokta(O.p.x, O.p.z, ...G.yakin, { gizli: true }); if (n) c.koy(n[0], n[1]); } }
     // uzun kovalamacanın sonunda soluk payı
     if (c.durum === 'kovala' && this.kovalamaT > 24 * o.zor.ara * (1 - (o.merhamet || 0) * 0.15) && d > 6) { this.kovalamaT = 0; c.gec('ara', { merkez: c.p.clone(), sure: 7, fark: 0.2 }); this.cik = 8; }
   }
-  cikar(ek = {}) { const o = this.o, O = o.oyuncu.p; if (o.canavar.sahnede) return false; const n = o.nokta(O.x, O.z, ...(ek.yakin || this.ayar.yakin), { gizli: true }) || o.nokta(O.x, O.z, 18, 40, { gizli: true }); if (!n) { this.sakin = 6; return false; } o.canavar.koy(n[0], n[1], null, 'dolas'); const g = this.gezNoktasi(); if (g) o.canavar.hedef.set(g[0], 0, g[1]); this.cik = ara(...this.ayar.sure); o.sesler.o('ciglik_uzak', o.canavar.p, 0.8); if (ek.duy) o.canavar.duy(O.x, O.z, 90); return true; }
+  cikar(ek = {}) { const o = this.o, O = o.oyuncu.p; if (o.canavar.sahnede) return false; if (o.camide) { this.sakin = 8; return false; } const n = o.nokta(O.x, O.z, ...(ek.yakin || this.ayar.yakin), { gizli: true }) || o.nokta(O.x, O.z, 18, 40, { gizli: true }); if (!n) { this.sakin = 6; return false; } o.canavar.koy(n[0], n[1], null, 'dolas'); const g = this.gezNoktasi(); if (g) o.canavar.hedef.set(g[0], 0, g[1]); this.cik = ara(...this.ayar.sure) * (o.zor.kal || 1); o.sesler.o('ciglik_uzak', o.canavar.p, 0.8); if (ek.duy) o.canavar.duy(O.x, O.z, 90); return true; }
 
   // ---------- zıplatan anlar ----------
   /** Şimdi zıplatılabilir mi: oyuncu serbest, ortada başka olay yok */
-  uygunAn() { const o = this.o, c = o.canavar, O = o.oyuncu; return o.durum === 'oyun' && !c.var && !c.sahnede && !this.golge && !this.sic && !O.sak && !O.yuk && !o.kon && !o.olum.av && !o.gorev.kusat && !(this.zorla > 0) && o.d.bolum > 1 && o.d.bolum < 6 && !(o.gorev.bs) && o.tutma <= 0; }
+  uygunAn() { const o = this.o, c = o.canavar, O = o.oyuncu; return o.durum === 'oyun' && !o.camide && !c.var && !c.sahnede && !this.golge && !this.sic && !O.sak && !O.yuk && !o.kon && !o.olum.av && !o.gorev.kusat && !(this.zorla > 0) && o.d.bolum > 1 && o.d.bolum < 6 && !(o.gorev.bs) && o.tutma <= 0; }
   /** Kapı, harita, saklanma yeri gibi yerlerden çağrılır: olasılıkla ve yalnız vakti gelmişse */
   belki(tur, p, ek) { return this.sicT < 25 && Math.random() < p && this.uygunAn() ? this.sicra(tur, ek) : false; }
   sicra(tur, ek = {}) {

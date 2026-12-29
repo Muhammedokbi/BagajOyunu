@@ -2,6 +2,7 @@
 import { Mesh, MeshStandardMaterial, BoxGeometry, TorusGeometry, CylinderGeometry, Group, BufferGeometry, BufferAttribute, DoubleSide, Vector3, TubeGeometry, CatmullRomCurve3, SphereGeometry } from 'three';
 import { Insaat, yonTabelasi } from '../insaat.js';
 import { YER, zeminY } from '../harita.js';
+import { giydir, modelTak, aletYap } from '../model.js';
 import { rastgele, gurultu3, TAU } from '../../yardimci/matematik.js';
 
 /** Sarkan bez: iki kenarı sabit yüzey */
@@ -22,13 +23,14 @@ export function dedektorYap(M) {
   const lm = new MeshStandardMaterial({ color: 0x0a0503, emissive: 0xff8a20, emissiveIntensity: 1.5 }); ek(new SphereGeometry(0.0085, 12, 8), lm, 0.046, 0.008, -0.042, 0, 0, k);
   /* tutamak ve kol yatağı */
   ek(new CylinderGeometry(0.0165, 0.018, 0.13, 12), M.koyu, 0, 0.262, -0.062, -1.224); ek(new TorusGeometry(0.056, 0.007, 6, 22, Math.PI), plastik, 0, 0.5, -0.052, Math.PI / 2);
+  { const h = aletYap('dedektor'), hb = aletYap('bobin'); if (h && hb) { /* ışıklı çubuklar ve gösterge kalır, gövde model olur */ const kal = new Set([...seg, lm]); for (const u of [g, k, b]) for (const m of [...u.children]) if (m.isMesh && !kal.has(m.material)) u.remove(m); g.add(h); b.add(hb); } }
   Object.assign(g.userData, { ibre: lm, seg, bobin: b }); return g;
 }
 
 export function kampKur(D, C) {
   const M = D.M, Y = YER.kamp, k = new Insaat(D.sahne, C, M, Y.x, Y.y - 0.03, Y.z, 0), r = rastgele(33);
-  const cadir = (x, z, ry, ek = {}) => { const g = new Insaat(D.sahne, C, M, k.x + x, k.y, k.z + z, ry), h = ek.h ?? 1.5, w = 2.3, d = 2.8, a = Math.atan2(h, w / 2), L = Math.hypot(h, w / 2); for (const s of [1, -1]) g.kutu('bez', L, 0.025, d, (s * w) / 4, h / 2 + 0.03, 0, { rz: -s * a, carp: false }); g.ucgen('bez', w, h, 0.02, 0, 0.02, -d / 2); for (const zz of [-d / 2, d / 2]) g.boru('demir', 0.018, 0.018, h + 0.15, 0, (h + 0.15) / 2, zz); g.kutu('bez2', 0.75, 0.09, 1.9, -0.45, 0.06, -0.2, { carp: false }); g.kutu('kirmizi', 0.4, 0.14, 0.3, -0.45, 0.14, -0.95, { carp: false }); for (const s of [1, -1]) { const [px, pz] = g.d((s * w) / 2 - s * 0.12, 0); C.kutu(px, pz, 0.1, d / 2, ry, g.y - 0.2, g.y + 1.1); } const [ax, az] = g.d(0, -d / 2); C.kutu(ax, az, w / 2, 0.06, ry, g.y - 0.2, g.y + 1.2); g.bitir(); return g; };
-  const A = cadir(-4.8, 3.6, 2.2), B = cadir(-5.2, -3.6, 1.1, { h: 1.35 });
+  const cadir = (x, z, ry, ek = {}) => { const g = new Insaat(D.sahne, C, M, k.x + x, k.y, k.z + z, ry), h = ek.h ?? 1.5, w = 2.3, d = 2.8, a = Math.atan2(h, w / 2), L = Math.hypot(h, w / 2); for (const s of [1, -1]) g.kutu('bez', L, 0.025, d, (s * w) / 4, h / 2 + 0.03, 0, { rz: -s * a, carp: false }); g.ucgen('bez', w, h, 0.02, 0, 0.02, -d / 2); for (const zz of [-d / 2, d / 2]) g.boru('demir', 0.018, 0.018, h + 0.15, 0, (h + 0.15) / 2, zz); g.kutu('bez2', 0.75, 0.09, 1.9, -0.45, 0.06, -0.2, { carp: false }); g.kutu('kirmizi', 0.4, 0.14, 0.3, -0.45, 0.14, -0.95, { carp: false }); for (const s of [1, -1]) { const [px, pz] = g.d((s * w) / 2 - s * 0.12, 0); C.kutu(px, pz, 0.1, d / 2, ry, g.y - 0.2, g.y + 1.1); } const [ax, az] = g.d(0, -d / 2); C.kutu(ax, az, w / 2, 0.06, ry, g.y - 0.2, g.y + 1.2); giydir(D, 'kamp', g, {}, [], ek.ad || 'cadirA'); g.bitir(); return g; };
+  const A = cadir(-4.8, 3.6, 2.2), B = cadir(-5.2, -3.6, 1.1, { h: 1.35, ad: 'cadirB' });
   // yırtılmış üçüncü çadır
   { const y = bez(M.bez, 2.6, 2.4, -0.28, 4); y.position.set(1.8, 0.12, 6.0); y.rotation.set(0.05, 0.7, 0.08); k.kok.add(y); k.boru('demir', 0.018, 0.018, 1.7, 1.6, 0.3, 5.8, { rz: 1.35, ry: 0.4 }); }
   // tente ve masa
@@ -44,9 +46,9 @@ export function kampKur(D, C) {
   k.boru('ahsap', 0.017, 0.019, 1.0, -1.5, 0.75, -6.4, { rz: 0.25 }); k.kutu('demir', 0.2, 0.28, 0.02, -1.38, 0.24, -6.4, { rz: 0.25, carp: false });
   C.daire(k.x + 1.85, k.z + 5.75, 0.85, { y0: k.y - 0.2, y1: k.y + 0.7, gor: false, tur: 'nesne' }); C.daire(k.x + 3.6, k.z + 4.0, 0.32, { y0: k.y - 0.2, y1: k.y + 2.1, gor: false, tur: 'nesne' }); C.kutu(k.x + 6.0, k.z - 4.9, 0.3, 0.26, 2.0, k.y - 0.2, k.y + 0.7, { gor: false, tur: 'nesne' }); C.daire(k.x - 1.45, k.z - 6.4, 0.16, { y0: k.y - 0.2, y1: k.y + 1.2, gor: false, tur: 'nesne' });
   // çadırdan uzanan çizmeler
-  for (const [x, o] of [[-0.12, 0.12], [0.16, -0.3]]) { const [px, pz] = B.d(x + 0.3, 1.6); const g = k.grup(px - k.x, 0.09, pz - k.z, 1.1 + o); const t = new Mesh(new BoxGeometry(0.11, 0.13, 0.3), M.koyu), b = new Mesh(new CylinderGeometry(0.055, 0.06, 0.34, 10), M.koyu); b.rotation.x = Math.PI / 2; b.position.set(0, 0.0, -0.28); g.add(t, b); }
+  for (const [x, o] of [[-0.12, 0.12], [0.16, -0.3]]) { const [px, pz] = B.d(x + 0.3, 1.6); const g = k.grup(px - k.x, 0.09, pz - k.z, 1.1 + o); const t = new Mesh(new BoxGeometry(0.11, 0.13, 0.3), M.koyu), b = new Mesh(new CylinderGeometry(0.055, 0.06, 0.34, 10), M.koyu); b.rotation.x = Math.PI / 2; b.position.set(0, 0.0, -0.28); g.add(t, b); if (D.model?.kamp) modelTak(D.model.kamp, 'cizme', g, D.MM); }
   yonTabelasi(k, 5.2, 8.2, [['Kulübe', 92], ['Değirmen', 180]]);
-  const kor = D.lamba({ poz: k.v(0, 0.45, 0), renk: 0xff5a18, guc: 0.55, menzil: 9, hale: 0.35, titrek: 0.4 }), al = D.alev({ x: k.x, y: k.y + 0.16, z: k.z, boy: 0.2, guc: 0.45, kiv: 0.7, hiz: 0.8 }), fen = D.lamba({ poz: k.v(tx + 0.65, 1.15, tz - 0.7), renk: 0xffa040, guc: 0.5, menzil: 8, hale: 0.3, titrek: 0.2 });
+  const kor = D.lamba({ poz: k.v(0, 0.45, 0), renk: 0xff5a18, guc: 0.55, menzil: 9, hale: 0.35, titrek: 0.4 }), al = D.alev({ x: k.x, y: k.y + 0.16, z: k.z, boy: 0.2, guc: 0.45, kiv: 0.7, hiz: 0.8 }), fenM = new MeshStandardMaterial({ color: 0x2a1a0a, emissive: 0xffa24a, emissiveIntensity: 0, roughness: 0.3 }), fen = D.lamba({ poz: k.v(tx + 0.65, 1.15, tz - 0.7), renk: 0xffa040, guc: 0.5, menzil: 8, hale: 0.3, titrek: 0.2, malzeme: fenM, kor: 2.2 }); if (giydir(D, 'kamp', k)) k.boru(fenM, 0.044, 0.05, 0.115, tx + 0.65, 0.954, tz - 0.7, { golge: false });
   const ded = dedektorYap(M); ded.position.set(k.x + tx + 0.75, k.y + 0.62, k.z + tz + 0.35); ded.rotation.set(0.15, 0.4, 0.2); D.sahne.add(ded);
   D.kuru(k.v(tx, 1.1, tz), 1.7, 1.2, 1.4, 0); D.kuru(A.v(0, 0.7, 0), 0.9, 0.8, 1.35, A.yon); k.bitir();
   // gömülü kutu için dört aday yer: kampın çevresindeki açıklıklar

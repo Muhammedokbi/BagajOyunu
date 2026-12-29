@@ -1,9 +1,9 @@
 // Kayıt: önce tarayıcı belleği, varsa ayrıca hesaptaki özel alan. İkisi de yoksa oyun yine çalışır.
 const AD = 'bagaj-oyun.kayit', AYAR = 'bagaj-oyun.ayar', ESIT = 'bagaj-oyun.esit';
-export const AYAR0 = { ses: 0.9, muzik: 0.7, hassas: 1, parlaklik: 1, fov: 68, kalite: 'oto', altyazi: true, sarsinti: true, flas: false, ters: false, odak: true };
+export const AYAR0 = { ses: 0.9, muzik: 0.7, konusma: 1, yagmur: 0.5, hassas: 1, parlaklik: 1, fov: 68, kalite: 'oto', altyazi: true, sarsinti: true, flas: false, ters: false, odak: true };
 const oku = (k) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch { return null; } }, yaz = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
 /** Kaydın sürümü: alan eklenince artar, eskisini oyun.js'teki #tasi yenisine çevirir */
-export const SURUM = 5;
+export const SURUM = 6;
 const gecerli = (k) => !!k && k.surum >= 1 && k.surum <= SURUM && typeof k.adim === 'number' && k.bayrak && k.civi && k.yan;
 
 export class Kayit {

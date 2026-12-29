@@ -1,0 +1,72 @@
+// Blender modellerinin yüzey dokuları: her biri tek bir parçanın yüzüdür (tahta aralığı, harç çizgisi içermez), dikişsiz döşenir. a: yükseklik.
+export const DAMAR_GLSL = /* glsl */ `
+vec4 doku(vec2 uv){ // x boyunca uzanan ahşap damarı: yıllanmış, gri kahve, çatlak ve budaklı
+  float w = (kat(uv*vec2(2.,5.), vec2(2.,5.))-.5)*.9 + (kat(uv*vec2(5.,12.)+3., vec2(5.,12.))-.5)*.22; vec2 b = vec2(0.); float bd = 9.; for(int i=0;i<3;i++){ vec2 m = vec2(.18+.31*float(i), fract(.23+.37*float(i))); vec2 q = fract(uv-m+.5)-.5; float r = length(q*vec2(5.,15.)); w += .20*exp(-r*r*1.3)*sign(q.y+.001); bd = min(bd, length(q*vec2(9.,22.))); }
+  float yil = .5+.5*sin((uv.y*13.+w*4.4)*6.28318); yil = pow(yil, 1.6); float lif = kat(vec2(uv.x*7., uv.y*150.+w*8.), vec2(7.,150.)); float ince = kat(vec2(uv.x*22., uv.y*330.), vec2(22.,330.));
+  float ck = kat(vec2(uv.x*3., uv.y*46.+w*3.), vec2(3.,46.)); float cat = smoothstep(.655,.70, ck)*smoothstep(.35,.6, kat(uv*vec2(3.,2.)+7., vec2(3.,2.))); float kir = kat(uv*vec2(4.,4.)+1., vec2(4.)); float gri = kat(uv*vec2(3.,9.)+11., vec2(3.,9.));
+  vec3 r = mix(vec3(.088,.060,.038), vec3(.185,.132,.086), lif*.55+yil*.45); r = mix(r, vec3(.150,.140,.126)*(.6+.8*lif), smoothstep(.42,.72,gri)*.62); r *= .74+.52*ince; r *= .62+.72*kir; r = mix(r, vec3(.022,.014,.010), cat*.92); float bu = smoothstep(1.15,.55,bd); r = mix(r, vec3(.036,.021,.013)*(.7+.6*lif), bu*.9); r = mix(r, vec3(.016,.010,.007), smoothstep(.12,.0,abs(bd-1.0))*.6);
+  float h = .55 + .22*lif + .10*yil + .08*ince - cat*.62 - bu*.05; return vec4(r, clamp(h,0.,1.)); }`;
+export const KESIT_GLSL = /* glsl */ `
+vec4 doku(vec2 uv){ // kütük ucu: halkalar, kuruma çatlakları
+  vec2 p = uv-.5; float a = atan(p.y,p.x), r0 = length(p)*2.; float w = (kat(uv*3., vec2(3.))-.5)*.12; float h = .5+.5*sin((r0+w)*78.); float cz = 0.; for(int i=0;i<7;i++){ float k = float(i)*.8976+sin(float(i)*4.1)*.3; float d = abs(sin(a-k))*r0; if(cos(a-k)>0.) cz = max(cz, smoothstep(.030*(r0+.15), .0, d)*smoothstep(.08,.30,r0)*step(.35,fract(float(i)*.618))); }
+  float ince = kat(uv*70., vec2(70.)); vec3 r = mix(vec3(.215,.155,.098), vec3(.335,.262,.176), h*.6+ince*.4)*(.65+.6*kat(uv*5., vec2(5.))); r = mix(r, vec3(.10,.085,.068), smoothstep(.6,1.05,r0)*.7); r = mix(r, vec3(.022,.015,.010), cz); return vec4(r, clamp(.5+.2*h+.15*ince-cz*.6,0.,1.)); }`;
+export const KAYA_GLSL = /* glsl */ `
+vec4 doku(vec2 uv){ // tek taşın yüzü: benek, oyuk, kılcal çatlak, liken
+  float a = kat(uv*5., vec2(5.)), b = kat(uv*19.+3., vec2(19.)), c = kat(uv*70.+7., vec2(70.)); vec3 k = hucre(uv*vec2(6.,5.)+(a-.5)*.9, vec2(6.,5.), 1.); float ct = smoothstep(.035,.0,k.y-k.x)*smoothstep(.46,.62,kat(uv*3.+5.,vec2(3.))); float oy = smoothstep(.70,.78, kat(uv*31.+11., vec2(31.)))*smoothstep(.45,.62,a);
+  vec3 r = mix(vec3(.098,.094,.086), vec3(.232,.218,.194), a*.55+b*.45); r *= .70+.62*c; r = mix(r, vec3(.165,.128,.088)*(.6+.8*c), smoothstep(.56,.74,kat(uv*4.+9.,vec2(4.)))*.5); float ln = smoothstep(.60,.70,kat(uv*9.+2.,vec2(9.)))*smoothstep(.40,.62,c+b*.35); r = mix(r, vec3(.255,.262,.205), ln*.42); r = mix(r, vec3(.026,.023,.020), max(ct, oy*.7));
+  return vec4(r, clamp(.28+.36*a+.26*b+.16*c-ct*.5-oy*.35+ln*.05,0.,1.)); }`;
+export const SIVA_GLSL = /* glsl */ `
+vec4 doku(vec2 uv){ // kaba harç ve beton: kum taneleri, gözenek, akıntı lekesi
+  float a = kat(uv*4., vec2(4.)), b = kat(uv*24., vec2(24.)), c = kat(uv*120., vec2(120.)); float gz = smoothstep(.22,.10,hucre(uv*34., vec2(34.),1.).x)*step(.6,h21(floor(uv*34.)+3.,vec2(34.))); float ak = kat(vec2(uv.x*22.,uv.y*2.)+5., vec2(22.,2.)); vec3 r = vec3(.150,.143,.131)*(.62+.45*a+.25*b)*(.80+.40*c); r *= mix(1.,.62,smoothstep(.52,.78,ak)*.8); r = mix(r, vec3(.03,.027,.024), gz*.85); return vec4(r, clamp(.45+.22*b+.22*c-gz*.55,0.,1.)); }`;
+export const TUGLA2_GLSL = /* glsl */ `
+vec4 doku(vec2 uv){ // pişmiş tuğla yüzü
+  float a = kat(uv*6., vec2(6.)), b = kat(uv*30., vec2(30.)), c = kat(uv*110., vec2(110.)); float gz = smoothstep(.26,.10,hucre(uv*26., vec2(26.),1.).x)*step(.5,h21(floor(uv*26.)+9.,vec2(26.))); vec3 r = mix(vec3(.150,.046,.026), vec3(.300,.112,.062), a*.6+b*.4)*(.72+.55*c); r = mix(r, vec3(.055,.030,.026), smoothstep(.56,.78,kat(uv*3.+4.,vec2(3.)))*.65); r = mix(r, vec3(.26,.235,.205), smoothstep(.64,.80,kat(uv*8.+8.,vec2(8.)))*.35); r *= 1.-gz*.6; return vec4(r, clamp(.42+.25*b+.25*c-gz*.5,0.,1.)); }`;
+export const GALVANIZ_GLSL = /* glsl */ `
+vec4 doku(vec2 uv){ // galvanizli sac: pul pul çinko, aşağı akan pas
+  vec3 p = hucre(uv*26., vec2(26.), 1.); float a = kat(uv*5.,vec2(5.)), ak = kat(vec2(uv.x*44.,uv.y*3.), vec2(44.,3.)), b = kat(uv*60.,vec2(60.)); float ps = smoothstep(.47,.66, a*.62+ak*.46); vec3 r = vec3(.150,.156,.160)*(.70+.42*p.z)*(.85+.3*b); r = mix(r, mix(vec3(.088,.036,.015), vec3(.205,.092,.034), b*.6+ak*.4), ps); r *= .70+.5*kat(uv*3.+4.,vec2(3.)); return vec4(r, clamp(.6-ps*.22*(.4+b)+.04*p.z,0.,1.)); }`;
+export const DOVME_GLSL = /* glsl */ `
+vec4 doku(vec2 uv){ // dövme demir: çekiç izi, tufal, pas beneği
+  vec3 p = hucre(uv*13., vec2(13.), 1.); float b = kat(uv*40.,vec2(40.)), a = kat(uv*6.,vec2(6.)); float ps = smoothstep(.55,.72,a*.7+b*.4); vec3 r = vec3(.040,.039,.038)*(.6+.9*b)*(.8+.4*p.z); r = mix(r, vec3(.120,.052,.022)*(.5+b), ps*.8); return vec4(r, clamp(.40+.40*p.x+.16*b-ps*.1,0.,1.)); }`;
+export const PASLI_GLSL = /* glsl */ `
+vec4 doku(vec2 uv){ // baştan başa pas: kabuk kabuk, koyu çukurlu
+  float a = kat(uv*7.,vec2(7.)), b = kat(uv*34.,vec2(34.)), c = kat(uv*120.,vec2(120.)); float kb = smoothstep(.48,.56,a*.55+b*.45); vec3 r = mix(vec3(.060,.028,.016), vec3(.215,.092,.034), b*.55+c*.45); r = mix(r, vec3(.115,.060,.034)*(.6+.8*c), kb*.7); r *= .70+.6*a; return vec4(r, clamp(.30+.30*kb+.22*b+.18*c,0.,1.)); }`;
+export const BOYA_GLSL = /* glsl */ `
+vec4 doku(vec2 uv){ // boyalı sac: çizik, kalkmış boya, altından pas (renk malzemeden gelir)
+  float a = kat(uv*5.,vec2(5.)), b = kat(uv*26.,vec2(26.)), c = kat(uv*90.,vec2(90.)); float kk = smoothstep(.60,.645,a*.55+b*.45), kn = smoothstep(.565,.60,a*.55+b*.45)-kk; vec3 r = vec3(.62)*(.82+.25*c)*(.70+.45*kat(uv*3.+2.,vec2(3.))); float cz = smoothstep(.70,.74,kat(vec2(uv.x*130.,uv.y*5.),vec2(130.,5.)))*step(.5,a); r = mix(r, vec3(.80), max(cz*.35,0.)); r = mix(r, vec3(.24,.13,.07)*(.5+b), kk); r = mix(r, vec3(.12,.06,.04), kn*.7); return vec4(r, clamp(.72-kk*.32+.05*c-cz*.05,0.,1.)); }`;
+export const KUMAS_GLSL = /* glsl */ `
+vec4 doku(vec2 uv){ // dokuma bez: atkı çözgü, leke, solma
+  vec2 q = uv*96.; float x = .5+.5*sin(q.x*6.28318), y = .5+.5*sin(q.y*6.28318), s = step(.5,fract((floor(q.x)+floor(q.y))*.5)); float d = mix(x*(.6+.4*y), y*(.6+.4*x), s); float a = kat(uv*4.,vec2(4.)), b = kat(uv*20.,vec2(20.)), l = kat(uv*150.,vec2(150.)); vec3 r = vec3(.38)*(.55+.5*d)*(.72+.45*b)*(.8+.35*l); r *= mix(1.,.45,smoothstep(.54,.76,a)*.85); return vec4(r, clamp(.25+.5*d+.2*l,0.,1.)); }`;
+export const DERI_GLSL = /* glsl */ `
+vec4 doku(vec2 uv){ // eldiven derisi: gözenek, kırışık, aşınmış yer
+  vec3 g = hucre(uv*34.+(kat(uv*9.,vec2(9.))-.5)*1.2, vec2(34.), 1.); float a = kat(uv*4.,vec2(4.)), b = kat(uv*60.,vec2(60.)), kr = smoothstep(.10,.0,abs(kat(uv*vec2(7.,11.)+4.,vec2(7.,11.))-.5)); float yr = smoothstep(.0,.16,g.y-g.x); vec3 r = mix(vec3(.052,.030,.017), vec3(.150,.088,.048), a*.65+b*.35)*(.62+.38*yr); r = mix(r, vec3(.215,.140,.082), smoothstep(.62,.80,kat(uv*7.+2.,vec2(7.)))*.5); r *= 1.-kr*.35; return vec4(r, clamp(.42+.34*yr+.16*b-kr*.28,0.,1.)); }`;
+export const KILIM_GLSL = /* glsl */ `
+vec4 doku(vec2 uv){ // dokuma kilim: bordür, eşkenar dörtgenler, atkı çizgileri (bütün kilim tek karoda)
+  vec2 q = floor(uv*vec2(190.,130.))/vec2(190.,130.); float k = min(min(q.x,1.-q.x)*1.46, min(q.y,1.-q.y)); vec3 kr = vec3(.215,.030,.022), la = vec3(.030,.036,.070), kd = vec3(.330,.270,.175), sr = vec3(.270,.150,.035); vec2 g = fract(q*vec2(4.,2.)*vec2(1.,1.))-.5; float e = abs(g.x)*1.15+abs(g.y); vec3 r = kr; r = mix(r, kd, step(e,.47)*step(.40,e)); r = mix(r, la, step(e,.40)); r = mix(r, sr, step(e,.25)*step(.17,e)); r = mix(r, kr, step(e,.17)); r = mix(r, kd, step(e,.07));
+  if(k<.13){ float z = abs(fract((q.x*1.46+q.y)*9.)-.5); r = mix(la, kd, step(.27,z)); if(k<.035) r = kr*.7; if(k>.115) r = sr; } float at = .5+.5*sin(uv.y*130.*6.28318), co = .5+.5*sin(uv.x*190.*6.28318), l = kat(uv*160.,vec2(160.)); r *= (.58+.42*at)*(.80+.2*co)*(.72+.5*l); float kir = kat(uv*4.,vec2(4.)); r *= .45+.75*kir; r = mix(r, vec3(.05,.04,.03), smoothstep(.58,.78,kat(uv*3.+4.,vec2(3.)))*.55); return vec4(r, clamp(.3+.45*at*co+.25*l,0.,1.)); }`;
+// Cami: çini, saf halısı, kubbe kalemişi, renkli cam. Döşeme ölçüsü model.js'tedir.
+export const CINI_GLSL = /* glsl */ `
+vec4 doku(vec2 uv){ // 2x2 karo: sekiz yapraklı gül, köşe çeyrekleri, dallar
+  vec2 t = uv*2., f = fract(t)-.5; float r = length(f), a = atan(f.y,f.x); vec3 ak = vec3(.58,.60,.57), ko = vec3(.012,.035,.17), tu = vec3(.02,.19,.23), kr = vec3(.30,.035,.02), c = ak; float p = .20+.055*cos(a*8.); c = mix(c, ko, smoothstep(.012,.0,r-p)); c = mix(c, ak, smoothstep(.010,.0,r-p*.80)); c = mix(c, tu, smoothstep(.010,.0,r-(.115+.030*cos(a*8.+3.1416)))); c = mix(c, kr, smoothstep(.008,.0,r-.052)); c = mix(c, ak, smoothstep(.006,.0,r-.022));
+  vec2 q = .5-abs(f); float rq = length(q), aq = atan(q.y,q.x), pq = .235+.040*cos(aq*8.); c = mix(c, tu, smoothstep(.012,.0,rq-pq)); c = mix(c, ak, smoothstep(.010,.0,rq-pq*.80)); c = mix(c, ko, smoothstep(.010,.0,rq-(.13+.028*cos(aq*8.+3.1416)))); c = mix(c, kr, smoothstep(.008,.0,rq-.055)); float dl = min(abs(f.x),abs(f.y)); c = mix(c, ko, smoothstep(.016,.006,dl)*step(.27,r)*step(r,.40)); c = mix(c, tu, smoothstep(.05,.03,length(vec2(dl*1.7,r-.42)))*.9);
+  float e = .5-max(abs(f.x),abs(f.y)), dz = smoothstep(.014,.005,e), b = kat(uv*5.,vec2(5.)); c *= .78+.36*b; c = mix(c, vec3(.10,.09,.075), dz*.85); return vec4(c, clamp(.74-dz*.45+.05*b,0.,1.)); }`;
+export const HALI_GLSL = /* glsl */ `
+vec4 doku(vec2 uv){ // saf halısı: her karo bir namazlık yer, kemerin tepesi kıbleye bakar
+  float x = abs(uv.x-.5); vec3 zm = vec3(.150,.012,.014), ko = vec3(.018,.020,.055), al = vec3(.33,.21,.07), ic = vec3(.26,.028,.022), c = zm; float b = min(.5-x, min(uv.y,1.-uv.y)*1.85); c = mix(ko, c, step(.055,b)); c = mix(c, al, step(.018,b)*step(b,.040)*(.30+.70*step(.5,fract((uv.x+uv.y*1.85)*14.))));
+  float ky = .82-pow(x/.36,1.7)*.27, n = step(x,.36)*step(.10,uv.y)*step(uv.y,ky); c = mix(c, ic, n); float kn = smoothstep(.013,.006,abs(uv.y-ky))*step(x,.365)*step(.52,uv.y)+smoothstep(.012,.005,abs(x-.36))*step(.10,uv.y)*step(uv.y,.56)+smoothstep(.009,.004,abs(uv.y-.10))*step(x,.365); c = mix(c, al, clamp(kn,0.,1.));
+  vec2 k = vec2(uv.x-.5,(uv.y-.61)*1.85); float kd = length(k*vec2(1.25,1.)); c = mix(c, al, smoothstep(.056,.050,kd)*n); c = mix(c, ko, smoothstep(.034,.028,kd)*n); c = mix(c, al, step(x,.0045)*step(.64,uv.y)*step(uv.y,ky)); vec2 y = vec2(uv.x-.5,(uv.y-.32)*1.85); float a = atan(y.y,y.x), r = length(y); c = mix(c, al, smoothstep(.007,.001,abs(r-.12-.028*cos(a*8.))-.003)*n); c = mix(c, ko, smoothstep(.006,.0,r-.055-.014*cos(a*8.+3.1416))*n); c = mix(c, al, smoothstep(.006,.0,r-.020)*n);
+  float h = kat(uv*vec2(100.,184.),vec2(100.,184.)), s = kat(uv*3.,vec2(3.)); return vec4(c*(.55+.75*h)*(.68+.55*s), clamp(.30+.55*h,0.,1.)); }`;
+export const KUBBE_GLSL = /* glsl */ `
+vec4 doku(vec2 uv){ // kalemişi: çevrede on altı dilim, etekte kuşak, tepede göbek
+  float x = abs(uv.x-.5), v = uv.y; vec3 ak = vec3(.46,.42,.34), ko = vec3(.025,.045,.15), kr = vec3(.25,.035,.025), al = vec3(.40,.26,.08), ye = vec3(.025,.13,.10), c = ak; float k = step(.04,v)*step(v,.16), m = length(vec2(x,(v-.10)*3.2)); c = mix(c, ko, k); c = mix(c, al, k*smoothstep(.02,.0,m-.17)); c = mix(c, kr, k*smoothstep(.02,.0,m-.10)); c = mix(c, al, k*smoothstep(.02,.0,m-.035)); c = mix(c, al, clamp(step(abs(v-.04),.006)+step(abs(v-.16),.006),0.,1.));
+  float w = .36*(1.-smoothstep(.16,.64,v)), o = step(.17,v)*step(v,.64); c = mix(c, kr, smoothstep(.024,.010,abs(x-w))*o); c = mix(c, ye, smoothstep(.0,.02,w*.64-x)*step(.20,v)*step(v,.56)*.9); c = mix(c, al, smoothstep(.016,.005,abs(x-w*.34))*step(.22,v)*step(v,.50)); c = mix(c, ko, smoothstep(.018,.006,abs(.5-x-.02*(1.+sin(v*70.))))*step(.17,v)*step(v,.74)); c = mix(c, kr, smoothstep(.03,.0,length(vec2(.5-x,(v-.70)*2.2))-.06));
+  float g = step(.80,v); c = mix(c, ko, g); c = mix(c, al, g*smoothstep(.10,.04,abs(x-.25)*(1.06-v)*4.)); c = mix(c, kr, step(.93,v)); c = mix(c, al, clamp(step(abs(v-.80),.008)+step(abs(v-.93),.006),0.,1.)); c *= .74+.42*kat(uv*6.,vec2(6.)); return vec4(c,.6); }`;
+export const VITRAY_GLSL = /* glsl */ `
+vec4 doku(vec2 uv){ // alçı kafes içinde renkli cam parçaları
+  vec3 h = hucre(uv*7., vec2(7.), .75); float k = smoothstep(.06,.12,h.y-h.x); vec3 r = pow(.5+.5*cos(6.28318*(h.z*1.7+vec3(.0,.33,.62))), vec3(2.)); r = mix(vec3(.010,.009,.008), r*.85, k); return vec4(r, k*.4+.2); }`;
+/** Zindan: sıra sıra yontma taş. R: karodaki sıra, n: sıradaki taş, y: derz yarıçapı (karo birimi; bir karo 2.4 m) */
+export const orguGLSL = (R, n, y) => /* glsl */ `
+float og(float i, float s){ return (h21(vec2(mod(i,${n}.)+11.,s),vec2(64.))-.5)*.52; }
+vec4 doku(vec2 uv){ vec2 p = uv+vec2(0.,(kat(uv*vec2(3.,2.),vec2(3.,2.))-.5)*.014); float s = mod(floor(p.y*${R}.),${R}.), fy = fract(p.y*${R}.), x = p.x*${n}.+h21(vec2(s,3.),vec2(64.)), i = floor(x), f = fract(x), a = og(i,s), b = 1.+og(i+1.,s), id = i; if(f<a){ id = i-1.; b = a; a = og(i-1.,s)-1.; } else if(f>b){ id = i+1.; a = b; b = 2.+og(i+2.,s); }
+  float e1 = kat(uv*26.,vec2(26.)), e2 = kat(uv*90.,vec2(90.)); vec2 d = vec2(min(f-a,b-f)/${n}.,min(fy,1.-fy)/${R}.)+(e1-.5)*.007; float ks = length(max(vec2(${y})-d,0.))/${y}, ts = 1.-smoothstep(.62,.98,ks), k = h21(vec2(mod(id,${n}.)+3.,s+20.),vec2(64.)), k2 = h21(vec2(mod(id,${n}.)+40.,s+5.),vec2(64.));
+  float ka = kat(uv*8.+k*7.,vec2(8.)); vec3 c = mix(vec3(.092,.087,.078),vec3(.205,.190,.165),k*.6+ka*.4)*mix(vec3(1.08,.98,.88),vec3(.92,1.,1.06),k2); c *= .62+.40*e1+.36*e2; float ct = smoothstep(.030,.0,abs(kat(uv*vec2(6.,7.)+k*3.,vec2(6.,7.))-.5))*step(.62,k2)*ts; c = mix(c,vec3(.020,.018,.016),ct*.8);
+  float is = smoothstep(.46,.72,kat(vec2(uv.x*14.,uv.y*2.)+3.,vec2(14.,2.))); c *= 1.-is*.42; c = mix(c,vec3(.17,.165,.15),smoothstep(.66,.80,kat(uv*7.+9.,vec2(7.)))*.35*ts); vec3 hr = vec3(.060,.054,.046)*(.6+.8*e2); c = mix(hr,c,ts); float h = mix(.16+.10*e2, .56+.16*k+.16*e1+.10*e2-ct*.35, ts); return vec4(c,clamp(h,0.,1.)); }`;

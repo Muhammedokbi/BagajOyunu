@@ -72,11 +72,17 @@ function yaz() { // sahne tanımları: {sure, hava, sabit, hareket, olay, son}
       olay: [[0.2, 'ses', 'alev_patla'], [4.8, 'soz', 'yig26'], [10, 'hava', 'safak'], [10, 'mekan', 'yol'], [12.0, 'soz', 'haber1'], [18.4, 'soz', 'haber2'], [21.2, 'ses', 'bagaj_ac'], [28.1, 'ses', 'vurus'], [31.6, 'soz', 'usudum'], [34.2, 'ses', 'bagaj_kapa'], [36.5, 'ses', 'tekme'], [39, 'jenerik', 0]] },
   };
 }
+/** İki hatıra bulunmuşsa: her şey iyi biter gibi olur, sonra boş bagajdan vurulur */
+function yarimSon(S) {
+  const a = S.son_iyi, h = { ...a.hareket }, kes = (l, t) => l.filter(([x]) => x < t); for (const [k, l] of Object.entries({ 'kamera.x': [[30, -4.4], [50, 1.1, 'io']], 'kamera.y': [[30, 1.2], [50, 1.12, 'io']], 'kamera.z': [[30, -9.5], [50, -4.1, 'io']], 'kamera.hx': [[30, 1.4], [50, 1.55, 'io']], 'kamera.hy': [[30, 0.8], [50, 0.72, 'io']], 'kamera.hz': [[30, -1.2], [50, -2.1, 'io']], 'kamera.odak': [[30, 9], [50, 2.4, 'io']] })) h[k] = [...kes(h[k], 30), ...l];
+  h['isik.karartma'] = [[0, 0], [28.6, 0, 'l'], [29.8, 1, 'io'], [30.4, 1, 'l'], [33.5, 0, 'io'], [47.2, 0, 'l'], [47.25, 1, 'l'], [56, 1]]; h['isik.yazi'] = [[0, 0], [49, 0, 'l'], [50.6, 1, 'io'], [54, 1, 'l'], [55.8, 0, 'io']]; h['araba.dortlu'] = [[0, 0], [45.6, 0, 'l'], [45.65, 1, 'l']]; h['araba.zipla'] = [[0, 0], [42.4, 0, 'l'], [42.45, 1, 'l'], [42.8, 0, 'o'], [45.2, 0, 'l'], [45.25, 1, 'l'], [45.7, 0, 'o']];
+  return { ...a, sure: 56, sabit: { ...a.sabit, araba: { dortlu: 0, kapak: 0 } }, hareket: h, olay: [...a.olay.filter(([t, , ad]) => t < 32 && ad !== 'isindim'), [23.6, 'soz', 'fis5'], [42.4, 'ses', 'tekme'], [45.2, 'ses', 'tekme'], [46.0, 'soz', 'usudum'], [47.2, 'ses', 'vurus2'], [49, 'jenerik', 2]] };
+}
 
 const { core } = window.Theatre;
 export class Sahneler {
   constructor(oyun) {
-    this.o = oyun; this.S = yaz(); const k = {}; for (const ad in this.S) { const s = this.S[ad]; k[ad] = new Kurgu(VARSAYILAN); k[ad].cekim({ bas: 0, sure: s.sure }, s.sabit, s.hareket); }
+    this.o = oyun; this.S = yaz(); this.S.son_yarim = yarimSon(this.S); const k = {}; for (const ad in this.S) { const s = this.S[ad]; k[ad] = new Kurgu(VARSAYILAN); k[ad].cekim({ bas: 0, sure: s.sure }, s.sabit, s.hareket); }
     this.proje = core.getProject('Bagaj oyunu', { state: projeDurumu(k) }); this.surucu = core.createRafDriver({ name: 'Bagaj oyunu kare sürücüsü' }); this.deger = {}; this.sayfa = {}; this.aktif = null; this.ms = 0; this.v = new Vector3(); this.h = new Vector3();
     for (const ad in this.S) { const sh = (this.sayfa[ad] = this.proje.sheet(ad)), d = (this.deger[ad] = {}); for (const n in VARSAYILAN) sh.object(n, Object.fromEntries(Object.entries(VARSAYILAN[n]).map(([p, v]) => [p, core.types.number(v)]))).onValuesChange((v) => { d[n] = v; }, this.surucu); }
   }

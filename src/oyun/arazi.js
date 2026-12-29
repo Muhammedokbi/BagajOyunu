@@ -50,11 +50,11 @@ export async function araziKur(renderer, carpisma, { yogunluk = 1, ilerle = () =
     const m = new Mesh(g, suMalzemesi()); m.receiveShadow = true; kok.add(m); }
 
   // --- köprüler ---
-  const ahsap = new MeshStandardMaterial({ color: 0x2e241a, roughness: 0.72 });
+  const ahsap = new MeshStandardMaterial({ color: 0x2e241a, roughness: 0.72 }), kopruler = [];
   for (const k of KOPRU) { const y = Math.max(zeminY(k.x - 5, k.z), zeminY(k.x + 5, k.z), suY(k.z) + 0.75) + 0.06, r = rastgele(k.z + 200); const g = new Group(); g.position.set(k.x, y, k.z);
-    for (let i = 0; i < 25; i++) { const t = new Mesh(new BoxGeometry(0.27, 0.06, 1.9 + r() * 0.2), ahsap); t.position.set((i - 12) * 0.31, 0, (r() - 0.5) * 0.08); t.rotation.y = (r() - 0.5) * 0.05; t.castShadow = t.receiveShadow = true; g.add(t); }
-    for (const s of [-1, 1]) { const d = new Mesh(new CylinderGeometry(0.11, 0.12, 8.2, 7), ahsap); d.rotation.z = Math.PI / 2; d.position.set(0, -0.15, s * 0.7); g.add(d); for (let i = -2; i <= 2; i++) { const p = new Mesh(new BoxGeometry(0.08, 1, 0.08), ahsap); p.position.set(i * 1.75, 0.45, s * 0.95); p.castShadow = true; g.add(p); } const u = new Mesh(new BoxGeometry(7.4, 0.07, 0.07), ahsap); u.position.set(0, 0.9, s * 0.95); u.castShadow = true; g.add(u); carpisma.kutu(k.x, k.z + s * 1.0, 3.7, 0.08, 0, y - 1, y + 1.1, { gor: false }); }
-    kok.add(g); carpisma.duzlem(k.x, k.z, 4.3, 1.0, 0, y + 0.03); parcalar.push({ tur: 'nesne', m: g, b: { center: g.position, radius: 5 } }); }
+    for (let i = 0; i < 36; i++) { const t = new Mesh(new BoxGeometry(0.27, 0.06, 1.9 + r() * 0.2), ahsap); t.position.set(-4.58 + i * 0.31, 0, (r() - 0.5) * 0.08); t.rotation.y = (r() - 0.5) * 0.05; t.castShadow = t.receiveShadow = true; g.add(t); }
+    for (const s of [-1, 1]) { const d = new Mesh(new CylinderGeometry(0.11, 0.12, 10.9, 7), ahsap); d.rotation.z = Math.PI / 2; d.position.set(0.8, -0.15, s * 0.7); g.add(d); for (let i = -2; i <= 3; i++) { const p = new Mesh(new BoxGeometry(0.08, 1, 0.08), ahsap); p.position.set(i * 1.75 + 0.2, 0.45, s * 0.95); p.castShadow = true; g.add(p); } const u = new Mesh(new BoxGeometry(10.4, 0.07, 0.07), ahsap); u.position.set(0.8, 0.9, s * 0.95); u.castShadow = true; g.add(u); carpisma.kutu(k.x + 0.8, k.z + s * 1.0, 5.2, 0.08, 0, y - 1, y + 1.1, { gor: false }); }
+    kok.add(g); kopruler.push(g); carpisma.duzlem(k.x + 0.8, k.z, 5.5, 1.0, 0, y + 0.03); parcalar.push({ tur: 'nesne', m: g, b: { center: g.position, radius: 7 } }); }
 
   // --- patika kazıkları: kırmızı beyaz işaret, fenerde parlar ---
   { const l = []; const r = rastgele(71); for (const p of PATIKA) { let art = 6; for (let i = 1; i < p.length; i++) { const [ax, az] = p[i - 1], [bx, bz] = p[i], L = Math.hypot(bx - ax, bz - az); for (; art < L; art += 15) { const t = art / L, s = r() < 0.5 ? 1 : -1, x = lerp(ax, bx, t) + ((bz - az) / L) * 1.25 * s, z = lerp(az, bz, t) - ((bx - ax) / L) * 1.25 * s; if (dereUzak(x, z) < 5 || Object.values(YER).some((m) => Math.hypot(x - m.x, z - m.z) < m.r - 2)) continue; l.push(new Matrix4().compose(new Vector3(x, zeminY(x, z), z), new Quaternion().setFromEuler(new Euler((r() - 0.5) * 0.16, Math.atan2(bx - ax, bz - az), (r() - 0.5) * 0.16)), new Vector3(1, 1, 1))); } art -= L; } }
@@ -88,6 +88,6 @@ export async function araziKur(renderer, carpisma, { yogunluk = 1, ilerle = () =
       if (p.tur === 'ot') { p.m.visible = u < Math.min(menzil, 34); continue; } const g = u < menzil, y = u < 14 || !p.uzak; p.yaprak.visible = g; p.yakin.visible = g && y; if (p.uzak) p.uzak.visible = g && !y; if (u < 22 && Math.abs(kam.x) < 26) p.yakin.layers.enable(KATMAN.YANSIMA); else p.yakin.layers.disable(KATMAN.YANSIMA);
     }
   };
-  return { kok, eleme, zeminDoku: zemin, asfaltDoku: asfalt, agacSayi: agaclar.length, agaclar, malzeme: mal };
+  return { kok, kopruler, eleme, zeminDoku: zemin, asfaltDoku: asfalt, agacSayi: agaclar.length, agaclar, malzeme: mal };
 }
 export { clamp };

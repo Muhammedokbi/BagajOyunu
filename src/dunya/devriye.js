@@ -110,9 +110,9 @@ export class Devriye {
       ekle(new CylinderGeometry(0.0105, 0.0112, 0.0016, 36).rotateX(Math.PI / 2), celik, d, 0, 0, 0.0148); ekle(new BoxGeometry(0.0013, 0.0075, 0.0008), siyah, d, 0, 0.0055, 0.0158); return d;
     });
     // iç dikiz aynası
-    const a = new Group(); a.position.set(0.01, 1.168, 0.275); a.rotation.y = 0.2; a.rotation.x = 0.05; K.add(a); ekle(yuvarlakKutu(0.232, 0.062, 0.022, 0.014), siyah, a);
+    const a = (this.ayna = new Group()); a.position.set(0.025, 1.172, 0.305); a.rotation.y = 0.2; a.rotation.x = 0.05; K.add(a); ekle(yuvarlakKutu(0.232, 0.062, 0.022, 0.014), siyah, a);
     this.aynaMat = new MeshStandardMaterial({ color: 0x050607, roughness: 0.12, metalness: 0.4, emissive: 0xffffff, emissiveMap: aynaDokusu(), emissiveIntensity: 0 }); this.aynaTemiz = this.aynaMat.emissiveMap; this.aynaYuz = aynaDokusu(true);
-    ekle(new PlaneGeometry(0.214, 0.048), this.aynaMat, a, 0, 0, -0.0125).rotation.y = Math.PI; ekle(boru([[0.01, 1.185, 0.285], [0.005, 1.232, 0.31]], 0.0075), siyah, K);
+    ekle(new PlaneGeometry(0.214, 0.048), this.aynaMat, a, 0, 0, -0.0125).rotation.y = Math.PI; ekle(boru([[0.025, 1.189, 0.315], [0.018, 1.236, 0.34]], 0.0075), siyah, K);
   }
 
   #isiklar() {

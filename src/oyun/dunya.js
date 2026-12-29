@@ -15,9 +15,11 @@ import { devriyeYukle } from '../dunya/devriyeModel.js';
 import { cukurKur, izleriKur, bagajEsyasi } from '../dunya/cukur.js';
 import { araziKur } from './arazi.js';
 import { NX, NZ, X0, Z0, IZ, izgaraY, zeminY } from './harita.js';
-import { yapiMalzemeleri } from './insaat.js';
+import { yapiMalzemeleri, Insaat } from './insaat.js';
 import { mekanlariKur } from './mekanlar.js';
 import { dehlizKur } from './dehliz.js';
+import { modelleriYukle, modelMalzemeleri, modelTak, HAZIR } from './model.js';
+import { yuzleriOynat } from './kafa.js';
 import { clamp, lerp, DEG, gurultu3, TAU } from '../yardimci/matematik.js';
 
 const nefes = () => new Promise((r) => setTimeout(r, 0));
@@ -55,7 +57,7 @@ export class Dunya {
   async kur(carp, ilerle = () => {}) {
     const { sahne, r } = this, k = KALITE[this.kaliteAd]; r.shadowMap.type = this.kaliteAd === 'dusuk' ? BasicShadowMap : PCFShadowMap; this.carp = carp;
     this.arazi = await araziKur(r, carp, { yogunluk: { dusuk: 0.7, orta: 0.85 }[this.kaliteAd] ?? 1, ilerle: (o) => ilerle(o * 0.45) }); sahne.add(this.arazi.kok);
-    this.M = yapiMalzemeleri(r); await nefes(); this.yer = mekanlariKur(this, carp); ilerle(0.6); await nefes();
+    this.M = yapiMalzemeleri(r); this.MM = modelMalzemeleri(r, this.kaliteAd === 'dusuk'); this.model = await modelleriYukle((o) => ilerle(0.45 + o * 0.08)); Insaat.model = HAZIR.model = this.model; Insaat.MM = HAZIR.MM = this.MM; this.arazi.kopruler.forEach((g, i) => modelTak(this.model.kopru, `k${i}`, g, this.MM)); /* köprüler kıyıya oturan modelleriyle değişir */ await nefes(); this.yer = mekanlariKur(this, carp); ilerle(0.6); await nefes();
     this.dehliz = dehlizKur(this, carp); ilerle(0.68); await nefes();
     const a = (this.araba = new Araba({ cozunurluk: { dusuk: 0.029, orta: 0.025 }[this.kaliteAd] ?? 0.021 })); a.kok.position.set(1.55, 0, 0); a.sasi.remove(a.farIsigi, a.farIsigi.target, a.stopIsigi, a.icIsik); sahne.add(a.kok); this.esya = bagajEsyasi(); a.sasi.add(this.esya); a.kok.updateMatrixWorld(true);
     carp.kutu(1.55, 0, 0.84, 2.1, 0, 0, 0.95, { gor: false, tur: 'araba' }); carp.kutu(1.55, -0.2, 0.7, 1.0, 0, 0.9, 1.4, { tur: 'araba' }); ilerle(0.76); await nefes();
@@ -130,9 +132,9 @@ export class Dunya {
     const Y = this.yagmur; Y.yogunluk(Math.min(1, this.yagmurKat), yer ? 0 : H.yagmur); Y.u.uHiz.value.set(0.9 * H.ruzgar + 0.3, -10.5, 0.5 * H.ruzgar); Y.u.uOrtamR.value.copy(hat.sis.ortam); Y.u.uSimsekR.value.copy(hat.sis.simsek); Y.u.uZeminY.value = hat.sis.zeminY - 3; Y.u.uMerkez.value.copy(c.position).addScaledVector(b.set(0, 0, -1).transformDirection(c.matrixWorld), 5);
     const ku = this.kurular.slice().sort((p, q) => p.poz.distanceTo(c.position) - p.r - q.poz.distanceTo(c.position) + q.r); for (let i = 0; i < 2; i++) if (ku[i]) { ortak.uKuruTers.value[i].copy(ku[i].ters); ortak.uKuruBoy.value[i].copy(ku[i].boy); }
 
-    this.arazi.kok.visible = !yer; if (!yer) this.arazi.eleme(c.position, clamp(2.1 / H.sis, 46, 92)); this.yer.eleme(c.position, yer); this.dehliz.kok.visible = yer; this.yansimaGerek = !yer && Math.abs(c.position.x) < 24 && c.position.y < 6;
+    this.arazi.kok.visible = !yer; if (!yer) this.arazi.eleme(c.position, clamp(2.1 / H.sis, 46, 92)); this.yer.eleme(c.position, yer); this.dehliz.kok.visible = yer; this.yansimaGerek = !yer && Math.abs(c.position.x) < 24 && c.position.y < 6; { const s = this.dehliz.su, h = this.hat; if (yer && s && Math.abs(c.position.x - s.p.x) < s.hx + 8 && Math.abs(c.position.z - s.p.z) < s.hz + 8) { /* sarnıç suyu */ this.yansimaGerek = true; h.aynaY = s.p.y; h.aynaKat = KATMAN.OPAK; h.aynaGizle = s.ag; } else { h.aynaY = 0; h.aynaKat = KATMAN.YANSIMA; h.aynaGizle = null; } }
     // film
-    const o = hat.film, g = this.gerilim; o.poz = H.poz * (1 - g * 0.06); o.bloom = 1; o.cizgi = 0.3; o.kroma = 0.0022 + g * 0.0075; o.vinyet = 0.72 + g * 0.26; o.gren = 0.04 + g * 0.075; o.doygun = H.doygun * (1 - g * 0.3); o.kontrast = 0.3 + g * 0.15; o.karar = this.karart; o.beyaz = this.beyaz * (this.flasAz ? 0.4 : 1); o.damla = this.damla; o.kan = this.kan; o.bukul = 0.02 + g * 0.05; o.titrek = 0.03 + g * 0.16; hat.odak.mesafe = this.odak; hat.odak.diyafram = this.diyafram; hat.hareketGucu = this.bulanik; hat.arabaMat.copy(araba.kok.matrixWorld);
+    const o = hat.film, g = this.gerilim; o.poz = H.poz * (1 - g * 0.06); o.bloom = 1; o.cizgi = 0.3; o.kroma = 0.0022 + g * 0.0075; o.vinyet = 0.72 + g * 0.26; o.gren = 0.04 + g * 0.075; o.doygun = H.doygun * (1 - g * 0.3); o.kontrast = 0.3 + g * 0.15; o.karar = this.karart; o.beyaz = this.beyaz * (this.flasAz ? 0.4 : 1); o.damla = this.damla; o.kan = this.kan; o.bukul = 0.02 + g * 0.05; o.titrek = 0.03 + g * 0.16; hat.odak.mesafe = this.odak; hat.odak.diyafram = this.diyafram; hat.hareketGucu = this.bulanik; hat.arabaMat.copy(araba.kok.matrixWorld); yuzleriOynat(t, dt, this.kam.position);
   }
   kesmeVar() { this.kesme = true; }
   ciz(dt = 0, hedef = null) { this.r.info.reset(); if (this.kesme) { dt = 0; this.kesme = false; } this.hat.ciz({ dt, yansima: this.yansimaGerek, far: null, fener: this.fenerIsik, fenerVar: this.fenerAcik, son: hedef }); }

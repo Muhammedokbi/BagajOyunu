@@ -1,12 +1,18 @@
 // Oyundaki bütün sözler ve yazılı kâğıtlar. Konuşmalar araclar/ses/konusma.py ile buradan seslendirilir.
 
-/** Kim kim: Yiğit oyuncu (orman muhafızı), direksiyonda ve en çok konuşan o. Kadir devriye arkadaşı: yolda yedi kısa söz söyler, sonra koltuğun boş olduğu anlaşılır; gerçek Kadir Merkez'dedir. Erdem telsizdeki Merkez. Devrim kulübeye kapanmış nöbetçi. Ahmet, haritanın ortasındaki trafoda kilitli kalmış elektrikçi. Alperen (kamp), Ömer (bagajdan sonra değirmen), Ozan (kule), Berk (mezarlık) çivileri kaçıran defineciler. Okbi ile Mehdi hızara kapanmış iki işçi. Bertuğ, oyuncuyu bulamayınca hepsini birer birer öldürür; sabaha yalnız Yiğit çıkar.
+/** Kim kim: Yiğit oyuncu (orman muhafızı), direksiyonda ve en çok konuşan o. Kadir devriye arkadaşı: yolda yedi kısa söz söyler, sonra koltuğun boş olduğu anlaşılır; gerçek Kadir Merkez'dedir. Erdem telsizdeki Merkez. Devrim kulübeye kapanmış nöbetçi. Ahmet, haritanın ortasındaki trafoda kilitli kalmış elektrikçi. Alperen (kamp), Ömer (bagajdan sonra değirmen), Ozan (kule), Berk (mezarlık) çivileri kaçıran defineciler. Okbi ile Mehdi kereste atölyesine (kodda: hizar) kapanmış iki işçi. Bertuğ, oyuncuyu bulamayınca hepsini birer birer öldürür; sabaha yalnız Yiğit çıkar.
  *  O: Bertuğ. 1961'de mahzene ilk inen köylüydü; yukarı çıkan o değildi, cindi. Dört çiviyle bağlandı. 2024'te çiviler sökülünce definecilerin arasına beşinci adam olarak karıştı. Filmde Ömer'in bagajındaki de o. */
 /** s: konuşan (merkez, surucu: Ömer, devrim, alperen, ozan, berk, ahmet, okbi, mehdi, kadir, cin, cinT: telsizden cin, taklit: Mehdi'nin sesiyle cin, kayit, haber, yigit, ic: Yiğit'in içinden geçen), m: metin, h: hız.
  *  Seslendirecekler için liste: node araclar/ses/seslendirme.mjs */
 export const SOZ = {
   merkez1: { s: 'merkez', m: "Merkez'den Karaçam'a. Eski orman yolunda dörtlüleri yanan bir araç görülmüş." },
   merkez2: { s: 'merkez', m: 'Araç, üç gündür aranan sürücünün. Ekip yolda kaldı. Önce sen bir bak.' },
+  dev13: { s: 'devrim', m: "Sakın E'ye basma! Öldürür seni!" },
+  dev14: { s: 'devrim', m: 'Yiğit! Buradayım! Kapıyı açtım, gir!' },
+  meh_tufek: { s: 'mehdi', m: 'Tüfeği al! Tezgâhın üstünde, tüfeği al!' },
+  yig_omer: { s: 'yigit', m: "Bu Ömer'in sesi!", sure: 1.8 },
+  ozur1: { s: 'yigit', m: 'Özür dilerim, Bertuğ. Bunu yapmak zorundayım.', sure: 3.6 },
+  ozur2: { s: 'yigit', m: 'Affet beni. Keşke başka bir yolu olsaydı.', sure: 3.4 },
   // gece yolu: Kadir yedi kez konuşur, hepsi kısa. Yanındaki Kadir değildir, bunu ancak Erdem söyleyince anlarız
   kad1: { s: 'kadir', m: 'Taktım.', sure: 1 },
   kad2: { s: 'kadir', m: 'Bu yolu sevmiyorum.', sure: 1.6 },
@@ -86,10 +92,10 @@ export const SOZ = {
   meh_ol: { s: 'mehdi', m: 'Okbi! Bırakma beni!' },
   okb_ol: { s: 'okbi', m: 'Durmayın! Yakın onu! Yakın!' },
   ic_devrim: { s: 'ic', m: 'Devrim! Dolaptan çekip aldı onu. Gözümün önünde öldürdü.', sure: 3.4 },
-  ic_olu1: { s: 'ic', m: 'Yine geç kaldım.', sure: 2 },
-  ic_olu2: { s: 'ic', m: 'Beni bulamayınca onu aldı.', sure: 2.4 },
-  ic_olu3: { s: 'ic', m: 'Kanı daha soğumamış.', sure: 2.2 },
-  // hızarın içindekiler: zincirli kapının arkasında
+  ic_olu1: { s: 'ic', m: 'Hayır, olamaz! Daha az önce konuşuyorduk!', sure: 3 },
+  ic_olu2: { s: 'ic', m: 'Biri daha öldü. Kimseyi kurtaramıyorum!', sure: 3 },
+  ic_olu3: { s: 'ic', m: 'Olamaz. Hepsinin ölümünü gördüm. Hepsinin.', sure: 3.6 },
+  // atölyedekiler: zincirli kapının arkasında
   mehdi1: { s: 'mehdi', m: 'Okbi! Dışarıda biri var.' },
   okbi1: { s: 'okbi', m: 'Sus, Mehdi! O da insan gibi konuşuyor.' },
   yig15: { s: 'yigit', m: 'Ben orman muhafızı Yiğit! Açın kapıyı!', sure: 3 },
@@ -97,14 +103,14 @@ export const SOZ = {
   mehdi2: { s: 'mehdi', m: 'Çabuk! Ağaçların arasında dolaşıyor!' },
   // yüz yüze
   mehdi3: { s: 'mehdi', m: 'İnsan bu! Okbi, gerçekten insan!' },
-  okbi3: { s: 'okbi', m: 'Ben Okbi, hızarın ustasıyım. Bu da Mehdi. Üç gecedir içerideyiz.' },
+  okbi3: { s: 'okbi', m: 'Ben Okbi, atölyenin ustasıyım. Bu da Mehdi. Üç gecedir içerideyiz.' },
   okbi4: { s: 'okbi', m: 'Şu zinciri levyeyle kırın, kapı açılsın!' },
   mehdi4: { s: 'mehdi', m: 'Durun! Dışarıda bir şey sürükleniyor.' },
   ic_yok: { s: 'ic', m: 'Yok. Beden buradaydı.', sure: 2.8 },
   ic_suruk: { s: 'ic', m: 'Bedeni sürüklemiş. Mezara geri götürüyor.', sure: 3 },
   okbi5: { s: 'okbi', m: 'Işıktan korkuyor! Feneri yüzüne tutun, bedeni bırakır. Biz kazanı hazırlarız.' },
   okbi20: { s: 'okbi', m: 'Tezgâhtaki tüfeği de alın! Üç fişeği var. Öldürmez onu, ama ürkütür.' },
-  ic_birakti: { s: 'ic', m: 'Bıraktı. Bedeni sırtlayıp hiç durmadan hızara dönmeliyim.', sure: 3.6 },
+  ic_birakti: { s: 'ic', m: 'Bıraktı. Bedeni sırtlayıp hiç durmadan atölyeye dönmeliyim.', sure: 3.6 },
   ic_radyo: { s: 'ic', m: 'Arabanın radyosu çalıyor. Oysa anahtar bende.', sure: 3 },
   ic_geliyor: { s: 'ic', m: 'Jeneratör sustu. Basamakta biri var.', sure: 3 },
   ic_gitti: { s: 'ic', m: 'Gitti. Duvardaki işaret tabancası lazım olacak.', sure: 3.2 },
@@ -112,9 +118,6 @@ export const SOZ = {
   ic_civi1: { s: 'ic', m: 'Buz gibi. Avucumda titriyor.', sure: 2.8 },
   ic_su: { s: 'ic', m: 'Suyun uğultusundan hiçbir şey duymuyorum. O da beni duymuyordur.', sure: 3.6 },
   ic_sustu: { s: 'ic', m: 'Su kesildi. Artık her ses duyulur.', sure: 3 },
-  kayit1: { s: 'kayit', m: 'Ben Ozan. Bu gece dört kişiydik. Alperen, Ömer, Berk ve ben. Hepimiz birer çivi alıp ayrı yerlere kaçtık.' },
-  kayit2: { s: 'kayit', m: 'Dolabın şifresi, üç kırmızı lambanın yönü. Önce değirmen, sonra hızar, en son kulübe.' },
-  kayit3: { s: 'kayit', m: 'Merdivende biri var. Ayak sesleri ıslak. Bertuğ bu. Bana adımla sesleniyor.' },
   ic_merdiven: { s: 'ic', m: 'Basamaklar gıcırdıyor. Kapağı kapatmalıyım.', sure: 3 },
   ic_yanlis: { s: 'ic', m: 'Yanlış mezar. Toprağın altında bir şey kıpırdadı.', sure: 3 },
   ic_dort: { s: 'ic', m: 'Dört çivi tamam. Şimdi mezarın altına inmeliyim.', sure: 3 },
@@ -150,7 +153,7 @@ export const SOZ = {
   oz1: { s: 'ozan', m: 'Durun! Üşüyen var mı orada? Üşümeyen gelsin!' },
   yig23: { s: 'yigit', m: 'Üşümüyorum. Çivi nerede?', sure: 2.4 },
   oz2: { s: 'ozan', m: 'Ben Ozan. Çivim şu kilitli dolapta. Üç gündür buradan inemiyorum.' },
-  oz3: { s: 'ozan', m: 'Şifre, üç kırmızı lambanın yönü. Önce değirmen, sonra hızar, en son kulübe. Yön masasına bakın.' },
+  oz3: { s: 'ozan', m: 'Şifre, üç kırmızı lambanın yönü. Önce değirmen, sonra atölye, en son kulübe. Yön masasına bakın.' },
   oz4: { s: 'ozan', m: 'Basamaklar! Geliyor! Kapatın kapağı!' },
   oz5: { s: 'ozan', m: 'Kapağı ben tutarım! Sireni çevirin! Çabuk!' },
   oz6: { s: 'ozan', m: 'Dayanamıyorum! Çabuk! Çabuk!' },
@@ -168,7 +171,7 @@ export const SOZ = {
   ic_kapandi: { s: 'ic', m: 'Kapağı üstüme kapattı. Başka bir çıkış bulmalıyım.', sure: 3 },
   ic_isik: { s: 'ic', m: 'Işıktan uzak duruyor. Karanlıkta kalan her yerden yaklaşıyor.', sure: 3.6 },
   ic_baglandi: { s: 'ic', m: 'Beden bağlandı. Geriye yalnız onu yakmak kaldı.', sure: 3 },
-  ic_agir: { s: 'ic', m: 'Beden gittikçe ağırlaşıyor. Hızar, şu ışıkların orada.', sure: 3 },
+  ic_agir: { s: 'ic', m: 'Beden gittikçe ağırlaşıyor. Atölye, şu ışıkların orada.', sure: 3 },
   yig16: { s: 'yigit', m: 'Bu bedeni yakacağım. Kazan çalışıyor mu?', sure: 2.8 },
   okbi6: { s: 'okbi', m: 'Çalışıyor! Önce üç kapıyı sürgüleyin, sonra ocağa üç kucak odun atın!' },
   mehdi5: { s: 'mehdi', m: 'Ben kapıları dinlerim. Nereye vurursa bağırırım.' },
@@ -207,31 +210,31 @@ export const SOZ = {
 export const NOTLAR = {
   torpido: { ad: 'Torpidodaki kâğıt', tur: 'el', m: ['Aşağıya dört kişi indik, yukarı beş kişi çıktık. Beşincinin adı Bertuğ\'muş. Nereden geldiğini kimse sormadı.', 'Üç gece boyunca üşüdüğünü söyledi. Sonunda ona kürekle vurdum. Kanı akmadı.', 'Gömmek için onu mezara götürdüm. Bagajı açtığımda içi boştu.', 'Ömer'] },
   kazi: { ad: 'Çamurlu kroki', tur: 'el', m: ['Mezarın dibinde taş bir kapak var. Dört köşesine birer çivi çakılmış.', 'Alperen dört çiviyi söktü, kapak kendiliğinden kalktı. İçeriden buz gibi bir hava geldi.', 'Aşağısı labirent gibi. En dipte taş bir yatak var. Yukarı çıkınca saydım, beş kişiydik.', 'Ozan'] },
-  nobet: { ad: 'Devrim\'in nöbet defteri', tur: 'el', m: ['1 Kasım, 23.40. Nöbetçi: Devrim. Ozan kuleden telsizle aradı. Dört defineci dört çiviyi söküp dört ayrı yere kaçmış.', 'Alperen kendi çivisini kampın dışına gömmüş. Ömer kendininkini değirmenin çarkına çakmış. Ozan\'ın çivisi kulede, kilitli dolapta duruyor. Berk ise çivisini mezarlığa götürüp 1961\'de çivileri çakanlardan en son ölenin başucuna gömmüş.', '2 Kasım, 02.15. Trafo da sustu, kuledeki kırmızı lambalar söndü. Oradaki elektrikçi Ahmet cevap vermiyor. Hızarın gece vardiyasındaki Okbi ile Mehdi de cevap vermiyor.', '2 Kasım, 02.20. Telsizde biri üşüdüğünü söylüyor. Ses benim sesim. Kapıyı sürgüledim, çıkmıyorum.'] },
-  tutanak: { ad: '1961 tutanağı', tur: 'daktilo', m: ['28 Eylül 1961. Köyden Bertuğ, Karaçam mevkiindeki eski mahzene ilk inen kişidir. Yukarı çıkan o değildir.', 'Beden, dört demir çiviyle taş yatağa bağlanmıştır. Çivileri çakanlar: Hafız Salih, Demirci Yakup, Oduncu Bekir, Değirmenci Rıza.', 'Çivilenmeyen beden yanmamaktadır; iki kez denenmiştir. Yanmadığı sürece dolaşır, istediği kişinin sesini taklit eder.', 'Sıra şudur: önce dört çivi, sonra ateş. Köy ocağının ateşi yetmez, hızarın kazanı gerekir.', 'O geceden sonra kapağın üstü toprakla örtülmüştür. Kapağın açılmaması herkes için hayırlıdır.'] },
+  nobet: { ad: 'Devrim\'in nöbet defteri', tur: 'el', m: ['1 Kasım, 23.40. Nöbetçi: Devrim. Ozan kuleden telsizle aradı. Dört defineci dört çiviyi söküp dört ayrı yere kaçmış.', 'Alperen kendi çivisini kampın dışına gömmüş. Ömer kendininkini değirmenin çarkına çakmış. Ozan\'ın çivisi kulede, kilitli dolapta duruyor. Berk ise çivisini mezarlığa götürüp 1961\'de çivileri çakanlardan en son ölenin başucuna gömmüş.', '2 Kasım, 02.15. Trafo da sustu, kuledeki kırmızı lambalar söndü. Oradaki elektrikçi Ahmet cevap vermiyor. Kereste atölyesinde geceye kalan Okbi ile Mehdi de cevap vermiyor.', '2 Kasım, 02.20. Telsizde biri üşüdüğünü söylüyor. Ses benim sesim. Kapıyı sürgüledim, çıkmıyorum.'] },
+  tutanak: { ad: '1961 tutanağı', tur: 'daktilo', m: ['28 Eylül 1961. Köyden Bertuğ, Karaçam mevkiindeki eski mahzene ilk inen kişidir. Yukarı çıkan o değildir.', 'Beden zincire vurulmuş, zinciri dört demir çiviyle kilitlenmiştir. Çivileri çakanlar: Hafız Salih, Demirci Yakup, Oduncu Bekir, Değirmenci Rıza.', 'Zinciri çiviyle kilitlenmeyen beden yanmamaktadır; iki kez denenmiştir. Yanmadığı sürece dolaşır, istediği kişinin sesini taklit eder.', 'Sıra şudur: önce dört çivi, sonra ateş. Köy ocağının ateşi yetmez, kereste atölyesinin kazanı gerekir.', 'O geceden sonra kapağın üstü toprakla örtülmüştür. Kapağın açılmaması herkes için hayırlıdır.'] },
   sukru: { ad: 'Alperen\'in defteri', tur: 'el', m: ['Kutuyu kampın dışına gömdüm. Yerini kimseye söylemedim, dedektör zaten bulur.', 'Küreği eski kazının başında bıraktım.', 'Dedektörün sesi çok çıkıyor. Dün gece çalıştırdım; ağaçların arasında biri durup dinledi.', 'Ateş sönmesin. O, ateşe yaklaşmıyor.'] },
   mektup: { ad: 'Eski mektup', tur: 'el', m: ['27 Eylül 1961. Anne, bu iş bitince eve dönüyorum. Bu gece mahzene ilk ben ineceğim, diğerleri korkuyor.', 'Muskan boynumda. Üşümem.', 'Bertuğ'] },
   haydar: { ad: 'Un çuvalındaki not', tur: 'el', m: ['Su aktıkça O beni duymuyor, ben de O\'nu duymuyorum.', 'Çiviyi çarkın göbeğine çaktım. Çark dönerken kimse alamaz. Önce savağın kolunu takıp suyu kesin.', 'Kol duvarda asılı. Savak, oluğun başındaki taş kulede.', 'Bertuğ arabada bekliyor. Üşüdüğünü söyleyip duruyor. Ömer'] },
-  kule: { ad: 'Kule defteri', tur: 'daktilo', m: ['Kule gözcüsünün notu. Yön masası: nişan çubuğunu lambanın üstüne getirin, halkadaki sayıyı okuyun.', 'Kırmızı lambalar değirmende, hızarda ve kulübededir. Geceleri üçü de yanar. Sönmüşse trafoya bakın.', 'Tehlike anında döşemedeki kapağı kapatın, sireni çevirin.'] },
+  kule: { ad: 'Kule defteri', tur: 'daktilo', m: ['Kule gözcüsünün notu. Yön masası: nişan çubuğunu lambanın üstüne getirin, halkadaki sayıyı okuyun.', 'Kırmızı lambalar değirmende, atölyede ve kulübededir. Geceleri üçü de yanar. Sönmüşse trafoya bakın.', 'Tehlike anında döşemedeki kapağı kapatın, sireni çevirin.'] },
   turbe: { ad: 'Türbeye bırakılan kâğıt', tur: 'el', m: ['Hafız Salih, Demirci Yakup, Oduncu Bekir, Değirmenci Rıza. Çivi, en son ölenin başucunda.', 'Taşlardaki yıllara iyi bakın. Burada aynı adı taşıyan başkaları da yatıyor.', 'Yanlış mezar açılırsa O gelir. Berk'] },
-  duvar: { ad: 'Duvara kazınmış yazı', tur: 'el', m: ['Kapı dört işaretle açılır.', 'İşaretler labirentin dört yanına oyulmuştur. Önlerinde mum yanar. Altlarındaki noktalar sırayı gösterir.', 'Çark, suyun olduğu odada.'] },
+  duvar: { ad: 'Kanla yazılmış yazı', tur: 'el', m: ['Önce şifreleri çöz. Sonra kapıyı aç. Eğilerek gidersen duymaz. Ses yapma.', 'Altında daha küçük bir yazı var: Dört işaret duvarlara oyulu, önlerinde mum yanar. Altlarındaki noktalar sırayı gösterir.', 'Demir kapıyı kaldıran çark, suyun olduğu odada.'] },
   kemik: { ad: 'Kemikli odadaki kâğıt', tur: 'el', m: ['Lahitlerden ikisi boş. Birinin içine girince O geçip gidiyor.', 'İçerideyken nefes almayın, O duyuyor.', 'Beni buraya sürükledi. O, muhafızın peşine düşünce ben de kaçıyorum. Muhafız buraya inerse fenerini söndürmesin. Ömer'] },
   kazan: { ad: 'Kazan talimatı', tur: 'daktilo', m: ['1. Ocağa üç kucak odun atın.', '2. Mazot vanasını açın, ocağı tutuşturun.', '3. Körüğü çevirin, ibreyi kırmızıya getirin. Körük durursa ısı düşer.', '4. Kapak ancak ibre kırmızıdayken açılır.', 'Okbi Usta'] },
 };
-export const HATIRA = { ayakkabi: { ad: 'Kundura', m: 'Tek kalmış. Topuğunda kurumuş toprak var.' }, muska: { ad: 'Muska', m: 'Deri kılıfın içindeki kâğıtta "Üşüme" yazıyor.' }, fotograf: { ad: 'Fotoğraf', m: '1961. Bertuğ, annesiyle köy meydanında. İkisi de gülüyor.' } };
+export const HATIRA = { ayakkabi: { ad: 'Kundura', yer: 'arabanın bagajında', ip: 'Tekini bagajda gördüm sanki.', m: 'Tek kalmış. Topuğunda kurumuş toprak var.' }, muska: { ad: 'Muska', yer: 'Alperen\'in gömdüğü kutunun yanında', ip: 'Boynundaymış. Çiviyle birlikte gömülmüş olabilir.', m: 'Deri kılıfın içindeki kâğıtta "Üşüme" yazıyor.' }, fotograf: { ad: 'Fotoğraf', yer: 'kuledeki dolabın rafında', ip: 'Ozan, kuledeki dolapta bir resim var demişti.', m: '1961. Bertuğ, annesiyle köy meydanında. İkisi de gülüyor.' } };
 export const CIVI = { goz: 'Göz işaretli çivi', su: 'Su işaretli çivi', alev: 'Alev işaretli çivi', ay: 'Ay işaretli çivi' };
-export const BOLUM = ['', 'Aynı Yol', 'Kulübe', 'Dört Çivi', 'Dehliz', 'Yük', 'Kül'];
+export const BOLUM = ['', 'Aynı Yol', 'Kulübe', 'Dört Çivi', 'Zindan', 'Yük', 'Kül'];
 
 /** Seslendirme dosyalarının adı: kişi + sıra (erdem1, yigit7). Sıra hiç değişmez, yeni söz sona eklenir: kaydedilmiş dosyalar kaymasın */
 const SIRA = {
-  yigit: 'yig17 yig1 yig2 yig3 yig4 yig18 yig19 yig5 yig6 yig7 yig8 yig9 yig10 yig13 yig11 yig12 yig14 ic_arac ic_vurus ic_kilit ic_iz ic_kac ic_kapi ic_elektrik ic_yakit ic_kepenk ic_geliyor ic_gitti ic_dedektor ic_civi1 ic_su ic_sustu ic_merdiven ic_yanlis ic_dort ic_kapak ic_radyo ic_parmaklik ic_tas ic_beden ic_isik ic_baglandi ic_agir ic_zincirli yig15 ic_yok ic_suruk ic_birakti yig16 ic_isi ic_hazir yig20 yig21 yig22 yig23 yig24 ic_kapandi ic_dus ic_lamba yig25 ic_ahmet ic_devrim ic_olu1 ic_olu2 ic_olu3 yig26',
+  yigit: 'yig17 yig1 yig2 yig3 yig4 yig18 yig19 yig5 yig6 yig7 yig8 yig9 yig10 yig13 yig11 yig12 yig14 ic_arac ic_vurus ic_kilit ic_iz ic_kac ic_kapi ic_elektrik ic_yakit ic_kepenk ic_geliyor ic_gitti ic_dedektor ic_civi1 ic_su ic_sustu ic_merdiven ic_yanlis ic_dort ic_kapak ic_radyo ic_parmaklik ic_tas ic_beden ic_isik ic_baglandi ic_agir ic_zincirli yig15 ic_yok ic_suruk ic_birakti yig16 ic_isi ic_hazir yig20 yig21 yig22 yig23 yig24 ic_kapandi ic_dus ic_lamba yig25 ic_ahmet ic_devrim ic_olu1 ic_olu2 ic_olu3 yig26 yig_omer ozur1 ozur2',
   kadir: 'kad1 kad2 kad3 kad4 kad5 kad6 kad7',
   ahmet: 'ahm1 ahm2 ahm3 ahm4 ahm5 ahm6 ahm7 ahm8 ahm9 ahm_ol',
   erdem: 'yol1 merkez1 merkez2 yol2 yol3 yol5 yol6 yol7 yol8 merkez3 merkez4 merkez5 merkez6 merkez7',
   omer: 'surucu1 surucu2 surucu3 surucu4 not_torpido not_haydar sur5 sur6 sur7 sur8 sur9 sur10 not_kemik sur_ol',
   okbi: 'okbi1 okbi2 okbi3 okbi4 okbi5 okbi6 okbi7 okbi8 okbi9 okbi10 okbi11 okbi12 okbi13 okbi14 - not_kazan okbi16 okbi17 okbi18 okbi19 okbi20 okb_ol',
-  mehdi: 'mehdi1 mehdi2 mehdi3 mehdi4 mehdi5 mehdi6 mehdi7 mehdi8 mehdi9 mehdi10 - mehdi12 mehdi13 meh_ol',
-  ozan: 'kayit1 kayit2 kayit3 not_kazi oz1 oz2 oz3 oz4 oz5 oz6 oz7 oz8 oz_ol', devrim: 'not_nobet dev1 dev2 dev3 dev4 dev5 dev6 dev7 dev8 - - dev11 dev12 dev_ol', alperen: 'not_sukru alp1 alp2 alp3 alp4 alp5 alp6 alp7 alp_ol', berk: 'not_turbe be1 be2 be3 be4 be5 be6 be7 be8 be_ol',
+  mehdi: 'mehdi1 mehdi2 mehdi3 mehdi4 mehdi5 mehdi6 mehdi7 mehdi8 mehdi9 mehdi10 - mehdi12 mehdi13 meh_ol meh_tufek',
+  ozan: '- - - not_kazi oz1 oz2 oz3 oz4 oz5 oz6 oz7 oz8 oz_ol', devrim: 'not_nobet dev1 dev2 dev3 dev4 dev5 dev6 dev7 dev8 - - dev11 dev12 dev_ol dev13 dev14', alperen: 'not_sukru alp1 alp2 alp3 alp4 alp5 alp6 alp7 alp_ol', berk: 'not_turbe be1 be2 be3 be4 be5 be6 be7 be8 be_ol',
   bertug: 'yol4 usudum kapi_acik telfis fis1 fis2 fis3 fis4 fis5 fis6 taklit1 isindim not_mektup taklit2', radyo: 'haber1 haber2',
 };
 export const SES_ADI = Object.fromEntries(Object.entries(SIRA).flatMap(([kim, l]) => l.split(' ').map((id, i) => [id, kim + (i + 1)]).filter(([id]) => id !== '-')));

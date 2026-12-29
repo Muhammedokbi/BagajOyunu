@@ -50,6 +50,15 @@ BAGAJ'ın yapımında işe yarayan yöntem. Önce mantık, sonra görüntü; her
 - Karakterler tek iskelet sınıfından çıkar (`Figur`): `don` ile eklem döner, `uzan` ile el bir noktaya gider. Poz bir işlevdir, hazır animasyon dosyası gerekmez.
 - Hareketli bir parçaya bağlanan beden o parçanın çocuğu yapılır; uzaklık hesabı parçanın dünyadaki yerinden alınır.
 
+## Modeller ve yüzler
+
+- **Model betikle yapılır, elle değil.** `araclar/blender/` altındaki her betik bir yapıyı baştan kurar. Betik çalışınca hem oyunun okuduğu küçük dosya (`model/yer/*.bin.gz`) hem açılıp bakılacak `.blend` çıkar. Bir ölçü değişince ikisi birden değişir.
+- **Yuvarlak şeyler uzaklık işleviyle yontulur** (`sdf.py`): yüz, el, gövde, ayakkabı. Önce kaba, sonra yalnız yüzeyin çevresi ince hesaplanır; sonuç sadeleştirilir.
+- **Doku üç boyutlu boyanır.** Dikiş, cep, fermuar ve damar, pikselin gövdedeki gerçek yerine göre çizilir; açılımın ek yerleri belli olmaz.
+- **Kemik payı modelde gelir.** Her köşe en çok iki kemiğe bağlıdır ve bu bilgi köşe renginde taşınır. Oyun açılışta hesap yapmaz.
+- **Beden araçtan sonra konur.** Arabadaki kişiler, araba o karede ilerledikten sonra yerleştirilir. Yoksa bir kare geride, koltuğun içinde kalırlar.
+- **Fotoğrafa bakılır, fotoğraf kullanılmaz.** Yüzler oyunun çizim tarzında modellenir; kaynak fotoğraf depoya girmez. Gerçek bir kişinin yüzü ancak onun izniyle yapılır.
+
 ## Korku tasarımı
 
 - **Yönetmen.** Canavar rastgele dolaşmaz. Sakin, yaklaşma, kovalama ve soluk payı sırayla gelir; süreler zorluğa göre daralır.

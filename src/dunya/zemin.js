@@ -61,23 +61,23 @@ export function zeminMalzemesi(doku, { olcek = 0.38, camurlu = null, patika = fa
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vDunya; varying vec3 vDN; ${patika ? 'attribute float patika; varying float vPat;' : ''}`)
       .replace('#include <project_vertex>', `#include <project_vertex>\n ${patika ? 'vPat = patika;' : ''} vDunya = (modelMatrix*vec4(transformed,1.)).xyz; vDN = normalize(mat3(modelMatrix)*normal);`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec3 vDunya; varying vec3 vDN; ${patika ? 'varying float vPat;' : ''} uniform sampler2D tRenk, tNormal; uniform float uYagmur, uZaman; uniform mat3 normalMatrix; ${GURULTU} ${BIRIKINTI} float su2 = 0., camur = 0., islakS = 0., derinS = 0., yapS = 0.; vec3 nSu = vec3(0.,1.,0.);`)
+      varying vec3 vDunya; varying vec3 vDN; ${patika ? 'varying float vPat;' : ''} uniform sampler2D tRenk, tNormal; uniform float uYagmur, uZaman; uniform mat3 normalMatrix; ${GURULTU} ${BIRIKINTI} float su2 = 0., camur = 0., islakS = 0., derinS = 0., yapS = 0., kazik = 0.; vec3 nSu = vec3(0.,1.,0.);`)
       .replace('#include <map_fragment>', `
         vec2 q = vDunya.xz; float dik = smoothstep(.75,.35,abs(vDN.y));
         vec2 u1 = q*${olcek.toFixed(3)}, u2 = mat2(.8,-.6,.6,.8)*q*${(olcek * 0.43).toFixed(3)};
         if (dik > .5) { u1 = vec2(q.x+q.y, vDunya.y)*1.9; u2 = u1*.43; }
         float kar = smoothstep(.38,.62,fbm(q*.5));
         vec3 a = texture2D(tRenk,u1).rgb, b = texture2D(tRenk,u2).rgb; diffuseColor.rgb = mix(a,b,kar*.6);
-        camur = smoothstep(.50,.66, fbm(q*.8+9.)) ; camur = max(camur, dik);${patika ? ' float pt = smoothstep(.25,.75, vPat + (fbm(q*1.7)-.5)*.5); camur = max(camur, pt*.9);' : ''}${camurlu ? ` camur = max(camur, smoothstep(2.9,1.5, length(q-vec2(${camurlu[0].toFixed(2)},${camurlu[1].toFixed(2)})) + (fbm(q*2.)-.5)*1.4));` : ''}
+        camur = smoothstep(.50,.66, fbm(q*.8+9.)) ; camur = max(camur, dik);${patika ? ' float pt = smoothstep(.25,.75, vPat + (fbm(q*1.7)-.5)*.5); camur = max(camur, pt*.9);' : ''}${camurlu ? ` camur = max(camur, smoothstep(2.9,1.5, length(q-vec2(${camurlu[0].toFixed(2)},${camurlu[1].toFixed(2)})) + (fbm(q*2.)-.5)*1.4)); kazik = max(smoothstep(2.5,1.4, length(q-vec2(${camurlu[0].toFixed(2)},${camurlu[1].toFixed(2)})) + (fbm(q*2.)-.5)), dik);` : ''}
         vec3 top = mix(vec3(.040,.028,.018), vec3(.022,.015,.010), fbm(vec2(q.x+q.y,vDunya.y*3.)*3.));
-        diffuseColor.rgb = mix(diffuseColor.rgb, top, max(camur*.75, dik*.94));
+        diffuseColor.rgb = mix(diffuseColor.rgb, top, max(max(camur*.75, dik*.94), kazik*.95));${camurlu ? ' { /* yeni kazılmış toprak: topak topak, mat */ vec2 kq = dik > .5 ? vec2(q.x+q.y, vDunya.y) : q; float tp = fbm(kq*9.), ts = fbm(kq*31.+3.); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.052,.034,.020)*(.35+1.1*tp)*(.7+.6*ts), kazik*.8); }' : ''}
         float duzS = smoothstep(.955,.985,vDN.y)*uYagmur, suH = fbm(q*.62+9.) + (fbm(q*2.6+4.)-.5)*.13${patika ? ' + vPat*.028' : ''};
         islakS = smoothstep(.545,.628,suH)*duzS; su2 = smoothstep(.622,.634,suH)*duzS; derinS = smoothstep(.628,.735,suH);
         diffuseColor.rgb *= mix(1., .62, uYagmur); diffuseColor.rgb *= mix(1., .52, islakS);
         if (su2 > .003) { vec3 yR; float uzS = length(vViewPosition); yapS = yaprakS(q*5.2, yR)*smoothstep(.02,.35,derinS)*smoothstep(15.,8.,uzS); diffuseColor.rgb = mix(diffuseColor.rgb, mix(diffuseColor.rgb*.62, vec3(.0052,.0050,.0042), derinS*.93), su2); diffuseColor.rgb = mix(diffuseColor.rgb, yR*.36, yapS*su2);
           float yk = smoothstep(16.,3.,uzS); vec2 r = vec2(fbm(q*1.9+uZaman*.21)-.5, fbm(q*1.9-uZaman*.18+7.)-.5)*.022; if (yk > .01) r += (halkaS(q*3.0,.85,0.) + halkaS(q*4.6+.37,1.1,5.) + halkaS(q*2.1+.71,.65,11.))*yk*.13; nSu = normalize(vec3(r.x*(1.-yapS), 1., r.y*(1.-yapS))); }`)
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(.92,.55,uYagmur); roughnessFactor = mix(roughnessFactor, .42, camur*.6*uYagmur); roughnessFactor = mix(roughnessFactor, .30, islakS*.8); roughnessFactor = mix(roughnessFactor, mix(.075,.5,yapS), su2);')
-      .replace('#include <normal_fragment_maps>', `{ vec3 a = texture2D(tNormal,u1).xyz*2.-1., b = texture2D(tNormal,u2).xyz*2.-1.; vec2 e = mix(a.xy,b.xy,kar*.6)*(1.-su2*.96)*(1.-camur*.45)*(1.-dik*.35);
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(.92,.55,uYagmur); roughnessFactor = mix(roughnessFactor, .42, camur*.6*uYagmur); roughnessFactor = mix(roughnessFactor, .30, islakS*.8); roughnessFactor = mix(roughnessFactor, .88, kazik); roughnessFactor = mix(roughnessFactor, mix(.075,.5,yapS), su2);')
+      .replace('#include <normal_fragment_maps>', `{ vec3 a = texture2D(tNormal,u1).xyz*2.-1., b = texture2D(tNormal,u2).xyz*2.-1.; vec2 e = mix(a.xy,b.xy,kar*.6)*(1.-su2*.96)*(1.-camur*.45)*(1.-dik*.35);${camurlu ? ' if (kazik > .01) { vec2 kq = dik > .5 ? vec2(q.x+q.y, vDunya.y) : q; e = mix(e, vec2(fbm(kq*13.)-fbm(kq*13.+vec2(.35,0.)), fbm(kq*13.)-fbm(kq*13.+vec2(0.,.35)))*2.6 + vec2(fbm(kq*41.)-.5, fbm(kq*41.+7.)-.5)*.7, kazik); }' : ''}
           vec3 t = dik > .5 ? normalize(cross(vDN, vec3(0,1,0))) : vec3(1,0,0); vec3 bt = normalize(cross(t, vDN)); if (dik <= .5) bt = vec3(0,0,1);
           normal = normalize(normalMatrix*normalize(mix(vDN + (t*e.x + bt*e.y)*1.15, nSu, su2))); }`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>

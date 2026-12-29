@@ -6,3 +6,7 @@
 @font-face{font-family:"Barlow";font-weight:500;font-display:swap;src:url(../yazi/barlow-ext-500-normal.woff2) format("woff2");unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1EFF}
 @font-face{font-family:"Barlow";font-weight:500;font-style:italic;font-display:swap;src:url(../yazi/barlow-500-italic.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122}
 @font-face{font-family:"Barlow";font-weight:500;font-style:italic;font-display:swap;src:url(../yazi/barlow-ext-500-italic.woff2) format("woff2");unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1EFF}
+@font-face{font-family:"Caveat";font-weight:600;font-display:swap;src:url(../yazi/caveat-600.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:"Caveat";font-weight:600;font-display:swap;src:url(../yazi/caveat-ext-600.woff2) format("woff2");unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1EFF}
+@font-face{font-family:"Caveat Brush";font-weight:400;font-display:swap;src:url(../yazi/caveat-brush-400.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:"Caveat Brush";font-weight:400;font-display:swap;src:url(../yazi/caveat-brush-ext-400.woff2) format("woff2");unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1EFF}

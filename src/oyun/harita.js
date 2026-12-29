@@ -4,7 +4,7 @@ import { clamp, lerp, smoothstep, fbm2 } from '../yardimci/matematik.js';
 export const SINIR = { x0: -304, x1: 12, z0: -150, z1: 150 };
 export const YER = {
   araba: { x: 0, z: 0, r: 9, ad: 'Araba' }, cukur: { x: -34, z: -9, r: 6, ad: 'Mezar' }, kulube: { x: -92, z: 56, r: 12, ad: 'Muhafız kulübesi' }, kamp: { x: -80, z: -74, r: 11, ad: 'Defineci kampı' },
-  degirmen: { x: -161, z: -88, r: 11, ad: 'Su değirmeni' }, hizar: { x: -258, z: -30, r: 17, ad: 'Hızar' }, kule: { x: -206, z: 86, r: 9, ad: 'Yangın kulesi' }, mezarlik: { x: -268, z: 72, r: 17, ad: 'Eski mezarlık' }, cikis: { x: -178, z: 12, r: 6, ad: 'Taş ağız' }, trafo: { x: -127, z: 13, r: 8.5, ad: 'Trafo' },
+  degirmen: { x: -161, z: -88, r: 11, ad: 'Su değirmeni' }, hizar: { x: -258, z: -30, r: 17, ad: 'Cami' }, kule: { x: -206, z: 86, r: 9, ad: 'Yangın kulesi' }, mezarlik: { x: -268, z: 72, r: 17, ad: 'Eski mezarlık' }, cikis: { x: -178, z: 12, r: 6, ad: 'Taş ağız' }, trafo: { x: -127, z: 13, r: 8.5, ad: 'Trafo' },
 };
 /** cukur.js bu adı bekliyor */
 export const SAHNE = { cukur: { x: YER.cukur.x, z: YER.cukur.z, yon: 1.45, en: 1.46, boy: 2.5, derin: 1.36 }, duris: { x: -0.35, z: 0.2, yon: 0.98 } };

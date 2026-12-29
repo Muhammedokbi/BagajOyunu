@@ -2,9 +2,11 @@
 import { Group, Mesh, MeshStandardMaterial, CylinderGeometry, BoxGeometry, PlaneGeometry, TorusGeometry, SphereGeometry, DoubleSide } from 'three';
 import { yaziDokusu } from './insaat.js';
 import { tufekYap } from './silah.js';
+import { kucukYap } from './model.js';
 
 let kagitM = null;
 export function esyaModeli(tur, M) {
+  { const h = kucukYap(tur); if (h) return h; }
   const g = new Group(), k = (geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const m = new Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.castShadow = m.receiveShadow = true; g.add(m); return m; }, par = (c, e, i = 0.12) => new MeshStandardMaterial({ color: c, emissive: e, emissiveIntensity: i, roughness: 0.4, metalness: 0.2 });
   if (tur === 'pil') for (const s of [-1, 1]) { k(new CylinderGeometry(0.017, 0.017, 0.062, 12), par(0xb07a18, 0xffa020), s * 0.022, 0.017, 0, Math.PI / 2); k(new CylinderGeometry(0.0175, 0.0175, 0.022, 12), M.koyu, s * 0.022, 0.017, 0.025, Math.PI / 2); k(new CylinderGeometry(0.006, 0.006, 0.006, 8), M.krom, s * 0.022, 0.017, -0.034, Math.PI / 2); }
   else if (tur === 'fisek') for (const [x, y] of [[-0.024, 0.021], [0.024, 0.021], [0, 0.06]]) { k(new CylinderGeometry(0.021, 0.021, 0.11, 14), par(0xa01a10, 0xff2010), x, y, 0, Math.PI / 2); k(new CylinderGeometry(0.0225, 0.0225, 0.026, 14), M.pirinc, x, y, 0.05, Math.PI / 2); }

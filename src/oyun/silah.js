@@ -2,14 +2,16 @@
 import { Group, Mesh, CylinderGeometry, BoxGeometry, TorusGeometry, IcosahedronGeometry, PlaneGeometry, MeshStandardMaterial, MeshBasicMaterial, CanvasTexture, Vector3 } from 'three';
 import { zeminY } from './harita.js';
 import { clamp, gurultu3 } from '../yardimci/matematik.js';
+import { aletYap } from './model.js';
 
 /** Euzü besmele. Tuş basılı kaldıkça harf harf aydınlanır */
 export const DUA = ['Eûzü billâhi mineşşeytânirracîm', 'Bismillâhirrahmânirrahîm'];
-const OKUMA = { hikaye: 2.1, korku: 2.7, kabus: 3.3 }, BEKLE = { hikaye: 45, korku: 65, kabus: 85 }, COKER = { hikaye: 7, korku: 5.5, kabus: 4 }, SAPMA = { hikaye: 1.5, korku: 0.85, kabus: 0.6 }, SONER = { hikaye: 0, korku: 0.3, kabus: 0.7 };
+const OKUMA = { hikaye: 1.3, korku: 2, kabus: 2.8 }, BEKLE = { hikaye: 18, korku: 40, kabus: 75 }, COKER = { hikaye: 2, korku: 2, kabus: 1.6 }, UZAK = { hikaye: 75, korku: 38, kabus: 22 }, SAPMA = { hikaye: 1.5, korku: 0.85, kabus: 0.6 }, SONER = { hikaye: 0, korku: 0.3, kabus: 0.7 };
 const ara = (a, b) => a + Math.random() * (b - a), _v = new Vector3();
 
 /** Kısa çifte: namlular -Z yönünde, kabza yerel (0, -0.05, 0.045) */
 export function tufekYap() {
+  const h = aletYap('tufek'); if (h) return h;
   const g = new Group(), celik = new MeshStandardMaterial({ color: 0x1b1d20, metalness: 0.85, roughness: 0.36 }), agac = new MeshStandardMaterial({ color: 0x4a2412, roughness: 0.5 }), k = (geo, mat, x, y, z, rx = 0, rz = 0) => { const m = new Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, 0, rz); m.castShadow = m.receiveShadow = true; g.add(m); return m; };
   for (const s of [-1, 1]) { k(new CylinderGeometry(0.0132, 0.0142, 0.46, 18), celik, s * 0.0142, 0.036, -0.27, Math.PI / 2); k(new CylinderGeometry(0.0105, 0.0105, 0.004, 16), new MeshStandardMaterial({ color: 0x020202, roughness: 1 }), s * 0.0142, 0.036, -0.4995, Math.PI / 2); k(new CylinderGeometry(0.0155, 0.0155, 0.012, 18), celik, s * 0.0142, 0.036, -0.492, Math.PI / 2); const h = k(new BoxGeometry(0.007, 0.03, 0.011), celik, s * 0.0135, 0.06, 0.028, 0.5); h.castShadow = false; }
   k(new BoxGeometry(0.008, 0.007, 0.45), celik, 0, 0.0495, -0.27); k(new BoxGeometry(0.052, 0.046, 0.125), celik, 0, 0.026, 0.0); const f = k(new CylinderGeometry(0.024, 0.019, 0.21, 16), agac, 0, 0.016, -0.175, Math.PI / 2); f.scale.set(1.08, 1, 0.8);
@@ -32,7 +34,7 @@ export class Silahlar {
 
   adim(dt, g) {
     const o = this.o, O = o.oyuncu, c = o.canavar; this.sersem = Math.max(0, this.sersem - dt); this.dolT = Math.max(0, this.dolT - dt); this.#dua(dt, g); this.#tufek(dt, g); this.#karanliktan(dt);
-    O.agir = (this.sersem > 0 ? 0.55 : 1) * (this.duaO > 0 ? 0.5 : 1); if (c.var && !c.sahnede && c.durum === 'kovala' && c.uzak() < 22) o.ogret('dua', 'Dua', 'T tuşunu basılı tutun. Dua bitince Bertuğ olduğu yere çöker.', 'Dua düğmesini basılı tutun. Dua bitince Bertuğ olduğu yere çöker.');
+    O.agir = (this.sersem > 0 ? 0.55 : 1) * (this.duaO > 0 ? 0.5 : 1); if (c.var && !c.sahnede && c.durum === 'kovala' && c.uzak() < 22) o.ogret('dua', 'Dua', 'T tuşunu basılı tutun. Okunurken Bertuğ yaklaşamaz, bitince çöküp kaçar.', 'Dua düğmesini basılı tutun. Okunurken Bertuğ yaklaşamaz, bitince çöküp kaçar.');
   }
 
   // ---------- dua ----------
@@ -42,7 +44,7 @@ export class Silahlar {
     this.duaO = bas ? Math.min(1, e + dt / (OKUMA[z] || 2.7)) : Math.max(0, e - dt * 1.5); if (this.okur && !bas && e > 0.1 && this.duaB <= 0) this.duaB = 5; this.okur = bas; o.sesler.dongu('dua', bas ? o.oyuncu.kafa : null, 0.35 + this.duaO * 0.65);
     if (this.duaO >= 1) { this.duaO = 0; this.birak = true; this.duaB = BEKLE[z] || 65; this.#duaBitti(COKER[z] || 5.5); }
   }
-  #duaBitti(sure) { const o = this.o, c = o.canavar; o.sesler.cal('dua_bitti', 1); this.beyaz = Math.max(this.beyaz, 0.34); o.yonetmen.dinlen(26); this.duaSon = o.t; if (c.var && !c.sahnede && c.uzak() < 30) c.sustur(sure); else if (!o.gorev.urkut('dua')) c.var || o.bildir('Dua', 'Orman sustu. Bir süre yaklaşamaz.'); }
+  #duaBitti(sure) { const o = this.o, c = o.canavar; o.sesler.cal('dua_bitti', 1); this.beyaz = Math.max(this.beyaz, 0.34); o.yonetmen.dinlen(UZAK[o.d.zorluk] || 38); this.duaSon = o.t; if (c.var && !c.sahnede && c.uzak() < 30) c.sustur(sure); else if (!o.gorev.urkut('dua')) c.var || o.bildir('Dua', 'Orman sustu. Bir süre yaklaşamaz.'); }
 
   // ---------- tüfek ----------
   #tufek(dt, g) {

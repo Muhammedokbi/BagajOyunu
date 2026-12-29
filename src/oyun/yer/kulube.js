@@ -3,6 +3,7 @@ import { Mesh, MeshStandardMaterial, BoxGeometry, CylinderGeometry } from 'three
 import { Insaat, yaziDokusu, yonTabelasi, DAR, DUZ } from '../insaat.js';
 import { YER } from '../harita.js';
 import { haritaCiz } from './harita-ciz.js';
+import { giydir } from '../model.js';
 import { rastgele } from '../../yardimci/matematik.js';
 
 export function kulubeKur(D, C) {
@@ -51,8 +52,9 @@ export function kulubeKur(D, C) {
   k.boru('kutuk', 0.24, 0.26, 0.5, -3.4, 0.25, -5.0, { carp: true }); k.kutu('ahsap', 0.035, 0.75, 0.045, -3.32, 0.82, -5.0, { rz: 0.5, carp: false }); k.kutu('demir', 0.2, 0.1, 0.03, -3.52, 0.53, -5.0, { rz: 0.5, carp: false }); k.boru('pas', 0.29, 0.29, 0.86, 3.2, 0.43, -3.4, { carp: true });
   yonTabelasi(k, 7.6, -1.6, [['Yol', -27], ['Kamp', -100], ['Kule', 170]]);
 
-  const L = (x, y, z, o) => D.lamba({ poz: k.v(x, y, z), ...o }), lam = L(-0.55, F + 1.05, -0.25, { renk: 0xffa040, guc: 0, menzil: 8, hale: 0.25, titrek: 0.25 }), tavan = L(0, F + 2.0, 0.5, { renk: 0xffcf90, guc: 0, menzil: 10, hale: 0.2, titrek: 0.06 }), dis = L(4.1, 2.3, 1.0, { renk: 0xffc070, guc: 0, menzil: 11, hale: 0.5, titrek: 0.1 }), soba = L(-2.95, F + 0.42, 1.7, { renk: 0xff5a18, guc: 0.0, menzil: 5, hale: 0.15, titrek: 0.45, malzeme: sk.material, kor: 9 }), tel = L(0.6, F + 1.02, 2.2, { renk: 0xffa040, guc: 0, menzil: 2.5, hale: 0.1, malzeme: kadran.material, kor: 8 });
+  const L = (x, y, z, o) => D.lamba({ poz: k.v(x, y, z), ...o }), lam = L(-0.55, F + 1.05, -0.25, { renk: 0xffa040, guc: 0, menzil: 8, hale: 0.25, titrek: 0.25 }), tavan = L(0, F + 2.0, 0.5, { renk: 0xffcf90, guc: 0, menzil: 10, hale: 0.2, titrek: 0.06 }), disM = new MeshStandardMaterial({ color: 0x1a1208, emissive: 0xffc070, emissiveIntensity: 0, roughness: 0.3 }), dis = L(4.1, 2.3, 1.0, { renk: 0xffc070, guc: 0, menzil: 11, hale: 0.5, titrek: 0.1, malzeme: disM, kor: 3 }), soba = L(-2.95, F + 0.42, 1.7, { renk: 0xff5a18, guc: 0.0, menzil: 5, hale: 0.15, titrek: 0.45, malzeme: sk.material, kor: 9 }), tel = L(0.6, F + 1.02, 2.2, { renk: 0xffa040, guc: 0, menzil: 2.5, hale: 0.1, malzeme: kadran.material, kor: 8 });
   k.boru('ampul', 0.035, 0.035, 0.07, 0, F + 2.18, 0.5, { golge: false }); k.boru('koyu', 0.006, 0.006, 0.24, 0, F + 2.32, 0.5);
+  if (giydir(D, 'kulube', k, { kapi: kapi.g, kepenk0: kepenk[0].g, kepenk1: kepenk[1].g, kepenk2: kepenk[2].g, cekmece: cek, cark })) { sk.position.z = 1.966; k.boru(disM, 0.042, 0.05, 0.11, 4.1, 2.3, 1.0, { golge: false }); }
   D.kuru(k.v(0, F + 1.3, 0), 3.6, 1.5, 2.9, 0); k.bitir();
   return { ins: k, fotoYaz, kapi, kepenk, cekmece: cek, cark, lamba: lam, tavan, disLamba: dis, soba, telsizIsik: tel, F,
     nok: { kapiOn: k.v(5.4, 0, 0.9), ic: k.v(1.6, F, 0.4), telsiz: k.v(0.6, F + 1.0, 2.4), telsizOn: k.v(0.8, F, 1.2), arsiv: k.v(-2.95, F + 1.0, 0.55), jen: k.v(gx - 0.3, 0.6, gz + 0.2), jenOn: k.v(gx - 0.2, 0, gz - 0.75), bidon: k.v(ox + 1.1, 0.22, oz - 0.95), fisek: k.v(3.4, F + 1.45, -0.35), masa: k.v(-0.4, F + 0.8, -0.2), soba: k.v(-2.95, F + 0.6, 2.1), balta: k.v(-3.4, 0.6, -5.0), foto: k.v(-3.45, F + 1.75, -0.35), harita: k.v(-1.1, F + 1.5, 2.75), pencere: k.v(3.9, F + 0.1, -1.35), raf: k.v(1.4, F + 1.4, -2.6) },

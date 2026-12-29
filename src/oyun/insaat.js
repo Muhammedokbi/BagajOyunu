@@ -3,6 +3,7 @@ import { Group, Mesh, BoxGeometry, CylinderGeometry, PlaneGeometry, SphereGeomet
 import { dokuPisir, AHSAP_GLSL, TAS_GLSL, SAC_GLSL, KABUK_GLSL } from '../yardimci/pisir.js';
 import { kaynastir } from '../yardimci/sdf.js';
 import { KATMAN } from '../efekt/ortak.js';
+import { modelTak } from './model.js';
 import { gurultu3 } from '../yardimci/matematik.js';
 
 export function yapiMalzemeleri(renderer) {
@@ -27,6 +28,7 @@ export class Insaat {
   levha(mat, w, h, x, y, z, o = {}) { return this.#kat(new Mesh(new PlaneGeometry(w, h), this.M[mat] ?? mat), x, y, z, o); }
   /** Dolu çuval: altı yayvan, dikişli köşeler, ağzı iple bağlı. boy 0.74 m, yerel x boyunca */
   cuval(mat, x, y, z, { ry = 0, rz = 0, bagli = true } = {}) {
+    if (Insaat.model?.esya?.cuval0) { const G = this.grup(x, y, z, ry); G.rotation.z = rz; modelTak(Insaat.model.esya, bagli ? (Math.round(x * 7 + z * 3) & 1 ? 'cuval0' : 'cuval2') : 'cuval1', G, Insaat.MM); return G; }
     const g = new SphereGeometry(1, 34, 22), p = g.attributes.position, us = (v, q) => Math.sign(v) * Math.abs(v) ** q, t = x * 7.1 + z * 3.3; for (let i = 0; i < p.count; i++) { let a = us(p.getX(i), 0.62), b = us(p.getY(i), 0.72), c = us(p.getZ(i), 0.66); const uc = Math.abs(a) ** 5; b *= 1 - uc * 0.45; c *= 1 - uc * 0.16; if (b < 0) b *= 0.8; const q = 1 + 0.05 * gurultu3(a * 2.1 + t, b * 2.1, c * 2.1) + 0.03 * gurultu3(a * 6 + t, b * 6, c * 6); p.setXYZ(i, a * 0.37 * q, (b * 0.215 + 0.012 * Math.sin(a * 5 + t)) * q + 0.012 * Math.abs(c) * Math.sin(a * 23), c * 0.25 * q); }
     g.computeVertexNormals(); const u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * 1.6, u.getY(i) * 0.8); const G = this.grup(x, y, z, ry); G.rotation.z = rz; const m = new Mesh(g, this.M[mat] ?? mat); G.add(m); if (bagli) { const b = new Mesh(new CylinderGeometry(0.075, 0.028, 0.1, 12), this.M[mat] ?? mat), ip = new Mesh(new CylinderGeometry(0.034, 0.034, 0.022, 12), this.M.koyu); b.rotation.z = -Math.PI / 2; b.position.set(0.415, 0.03, 0); ip.rotation.z = Math.PI / 2; ip.position.set(0.375, 0.03, 0); G.add(b, ip); } G.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); return G;
   }
@@ -61,6 +63,11 @@ export function yaziDokusu(w, h, ciz) { const c = document.createElement('canvas
 export const DAR = '"Barlow Condensed","Arial Narrow",sans-serif', DUZ = '"Barlow",system-ui,sans-serif';
 /** Direk üstünde yön okları: [[metin, açı(derece, dünya)], ...] */
 export function yonTabelasi(ins, x, z, oklar) {
+  const E = Insaat.model?.esya; if (E) { // Blender'dan gelen direk ve ok tahtaları; yazı iki yüze ayrı basılır
+    const yz = (metin, arka) => { const t = yaziDokusu(512, 104, (g) => { g.clearRect(0, 0, 512, 104); g.fillStyle = '#e9dfc2'; g.font = `700 78px ${DAR}`; g.textBaseline = 'middle'; g.textAlign = arka ? 'right' : 'left'; g.fillText(metin, arka ? 498 : 14, 56, 470); g.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 120; i++) { g.globalAlpha = 0.5; g.fillRect((i * 97) % 512, (i * 41) % 104, 5 + (i % 7) * 5, 1.6); } }); return new MeshStandardMaterial({ map: t, alphaTest: 0.35, roughness: 0.85, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.03 }); };
+    const dg = ins.grup(x, 0, z, (x * 7.3 + z) % 1); modelTak(E, 'direk', dg, Insaat.MM); oklar.forEach(([metin, aci], i) => { const a = -aci * Math.PI / 180, y = 1.88 - i * 0.27, g = ins.grup(x, y, z, a); const o = new Group(); o.position.set(0.42, 0, 0.07); o.rotation.z = ((i * 1.7 + x) % 1 - 0.5) * 0.05; g.add(o); modelTak(E, 'ok', o, Insaat.MM); for (const s of [1, -1]) { const p = new Mesh(new PlaneGeometry(0.86, 0.175), yz(metin, s < 0)); p.position.set(-0.03, 0, s * 0.0172); if (s < 0) p.rotation.y = Math.PI; p.receiveShadow = true; o.add(p); }
+      const [bx, bz] = ins.d(x + Math.cos(a) * 0.42 + Math.sin(a) * 0.07, z - Math.sin(a) * 0.42 + Math.cos(a) * 0.07); ins.carp.kutu(bx, bz, 0.51, 0.03, ins.yon + a, ins.y + y - 0.11, ins.y + y + 0.11, { gor: false, tur: 'tabela' }); }); const [px, pz] = ins.d(x, z); ins.carp.kutu(px, pz, 0.05, 0.05, ins.yon, ins.y - 0.05, ins.y + 2.05, { gor: false }); return;
+  }
   const yuz = (metin, arka) => { const t = yaziDokusu(512, 112, (g) => { g.fillStyle = '#3a2c1c'; g.fillRect(0, 0, 512, 112); for (let k = 0; k < 60; k++) { g.fillStyle = `rgba(0,0,0,${0.05 + (k % 7) * 0.02})`; g.fillRect((k * 97) % 512, (k * 31) % 112, 60 + (k % 5) * 40, 2); } g.fillStyle = '#e6dcc0'; g.font = `700 74px ${DAR}`; g.textBaseline = 'middle'; g.textAlign = arka ? 'right' : 'left'; g.fillText(metin, arka ? 446 : 30, 60, 390); const u = (q) => (arka ? 512 - q : q); g.beginPath(); g.moveTo(u(468), 26); g.lineTo(u(500), 56); g.lineTo(u(468), 86); g.fill(); }); return new MeshStandardMaterial({ map: t, roughness: 0.8, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.02 }); };
   ins.kutu('ahsap', 0.1, 2.1, 0.1, x, 1.0, z, { gor: false }); oklar.forEach(([metin, aci], i) => {
     const g = ins.grup(x, 1.88 - i * 0.27, z, -aci * Math.PI / 180), M = ins.M.ahsap, k = new Mesh(new BoxGeometry(1.02, 0.22, 0.035), [M, M, M, M, yuz(metin, false), yuz(metin, true)]); k.position.set(0.42, 0, 0.07); k.castShadow = true; g.add(k); { const a = -aci * Math.PI / 180, [bx, bz] = ins.d(x + Math.cos(a) * 0.42 + Math.sin(a) * 0.07, z - Math.sin(a) * 0.42 + Math.cos(a) * 0.07); ins.carp.kutu(bx, bz, 0.51, 0.03, ins.yon + a, ins.y + 1.88 - i * 0.27 - 0.11, ins.y + 1.88 - i * 0.27 + 0.11, { gor: false, tur: 'tabela' }); } // iki yüz de okunur, ok hep aynı yeri gösterir

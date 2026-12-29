@@ -3,7 +3,7 @@ import { Mesh, BufferGeometry, BufferAttribute, MeshStandardMaterial, CanvasText
 import { zeminY } from './harita.js';
 import { clamp, rastgele } from '../yardimci/matematik.js';
 
-/** Hızardan taş ağza inen patika (yük gelirken yürünen yolun tersi) */
+/** Atölyeden taş ağza inen patika (yük gelirken yürünen yolun tersi) */
 const PATIKA_GERI = [[-241.6, -24.8], [-222, -13], [-198, 2], [-184, 10.6]], ARA = 0.4, EN = 0.31, COK = 260;
 const yerY = (x, z) => zeminY(x, z) + 0.03, yumusat = (p) => { const s = [p[0]]; for (let i = 0; i < p.length - 1; i++) { const [a, b] = p[i], [c, d] = p[i + 1]; s.push([a * 0.75 + c * 0.25, b * 0.75 + d * 0.25], [a * 0.25 + c * 0.75, b * 0.25 + d * 0.75]); } s.push(p[p.length - 1]); return s; };
 

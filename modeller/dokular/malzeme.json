@@ -1,0 +1,767 @@
+{
+ "kereste": {
+  "renk": [
+   1,
+   1,
+   1
+  ],
+  "puruz": 0.74,
+  "metal": 0,
+  "doku": "damar",
+  "olcek": [
+   0.62,
+   1.25
+  ]
+ },
+ "kereste2": {
+  "renk": [
+   1,
+   0.7157,
+   0.4564
+  ],
+  "puruz": 0.7,
+  "metal": 0,
+  "doku": "damar",
+  "olcek": [
+   0.62,
+   1.25
+  ]
+ },
+ "hartama": {
+  "renk": [
+   0.4851,
+   0.4452,
+   0.3813
+  ],
+  "puruz": 0.8,
+  "metal": 0,
+  "doku": "damar",
+  "olcek": [
+   0.8,
+   1.4
+  ]
+ },
+ "kabuk": {
+  "renk": [
+   1,
+   1,
+   1
+  ],
+  "puruz": 0.86,
+  "metal": 0,
+  "doku": "kabuk",
+  "olcek": [
+   0.5,
+   1
+  ]
+ },
+ "kesit": {
+  "renk": [
+   1,
+   1,
+   1
+  ],
+  "puruz": 0.8,
+  "metal": 0,
+  "doku": "kesit",
+  "olcek": [
+   1,
+   1
+  ]
+ },
+ "kesit2": {
+  "renk": [
+   1,
+   0.6308,
+   0.3515
+  ],
+  "puruz": 0.78,
+  "metal": 0,
+  "doku": "damar",
+  "olcek": [
+   0.9,
+   1.6
+  ]
+ },
+ "kilim": {
+  "renk": [
+   1,
+   1,
+   1
+  ],
+  "puruz": 0.96,
+  "metal": 0,
+  "doku": "kilim",
+  "olcek": [
+   0.5263,
+   0.7692
+  ]
+ },
+ "karanlik": {
+  "renk": [
+   0,
+   0,
+   0
+  ],
+  "puruz": 1,
+  "metal": 0,
+  "duz": true
+ },
+ "tas": {
+  "renk": [
+   1,
+   1,
+   1
+  ],
+  "puruz": 0.84,
+  "metal": 0,
+  "doku": "kaya",
+  "olcek": [
+   0.9,
+   0.9
+  ]
+ },
+ "harc": {
+  "renk": [
+   0.4342,
+   0.3916,
+   0.314
+  ],
+  "puruz": 0.95,
+  "metal": 0,
+  "doku": "siva",
+  "olcek": [
+   0.8,
+   0.8
+  ]
+ },
+ "tugla": {
+  "renk": [
+   1,
+   1,
+   1
+  ],
+  "puruz": 0.86,
+  "metal": 0,
+  "doku": "tugla",
+  "olcek": [
+   2.6,
+   2.6
+  ]
+ },
+ "mermer": {
+  "renk": [
+   0.7913,
+   0.7454,
+   0.6445
+  ],
+  "puruz": 0.78,
+  "metal": 0,
+  "doku": "kaya",
+  "olcek": [
+   0.7,
+   0.7
+  ]
+ },
+ "beton": {
+  "renk": [
+   0.6445,
+   0.6172,
+   0.552
+  ],
+  "puruz": 0.88,
+  "metal": 0,
+  "doku": "siva",
+  "olcek": [
+   0.5,
+   0.5
+  ]
+ },
+ "sac": {
+  "renk": [
+   1,
+   1,
+   1
+  ],
+  "puruz": 0.5,
+  "metal": 0.4,
+  "doku": "galvaniz",
+  "olcek": [
+   0.45,
+   0.4
+  ],
+  "cift": true
+ },
+ "demir": {
+  "renk": [
+   1,
+   1,
+   1
+  ],
+  "puruz": 0.52,
+  "metal": 0.7,
+  "doku": "dovme",
+  "olcek": [
+   1.6,
+   1.6
+  ]
+ },
+ "pas": {
+  "renk": [
+   1,
+   1,
+   1
+  ],
+  "puruz": 0.82,
+  "metal": 0.25,
+  "doku": "pasli",
+  "olcek": [
+   1.4,
+   1.4
+  ]
+ },
+ "celik": {
+  "renk": [
+   0.4564,
+   0.4793,
+   0.5089
+  ],
+  "puruz": 0.28,
+  "metal": 0.95
+ },
+ "pirinc": {
+  "renk": [
+   0.2747,
+   0.1529,
+   0.0273
+  ],
+  "puruz": 0.34,
+  "metal": 0.9
+ },
+ "boya_k": {
+  "renk": [
+   0.2384,
+   0.0296,
+   0.0137
+  ],
+  "puruz": 0.55,
+  "metal": 0.1,
+  "doku": "boya",
+  "olcek": [
+   1.1,
+   1.1
+  ]
+ },
+ "boya_y": {
+  "renk": [
+   0.0561,
+   0.0782,
+   0.0513
+  ],
+  "puruz": 0.55,
+  "metal": 0.1,
+  "doku": "boya",
+  "olcek": [
+   1.1,
+   1.1
+  ]
+ },
+ "boya_s": {
+  "renk": [
+   0.4851,
+   0.2542,
+   0.0176
+  ],
+  "puruz": 0.55,
+  "metal": 0.1,
+  "doku": "boya",
+  "olcek": [
+   1.1,
+   1.1
+  ]
+ },
+ "boya_g": {
+  "renk": [
+   0.2122,
+   0.2542,
+   0.2384
+  ],
+  "puruz": 0.55,
+  "metal": 0.1,
+  "doku": "boya",
+  "olcek": [
+   1.1,
+   1.1
+  ]
+ },
+ "boya_k2": {
+  "renk": [
+   0.1022,
+   0.007,
+   0.0052
+  ],
+  "puruz": 0.95,
+  "metal": 0,
+  "cift": true
+ },
+ "ot": {
+  "renk": [
+   0.0685,
+   0.0561,
+   0.016
+  ],
+  "puruz": 1,
+  "metal": 0,
+  "cift": true
+ },
+ "kursun": {
+  "renk": [
+   0.2542,
+   0.2789,
+   0.305
+  ],
+  "puruz": 0.62,
+  "metal": 0.25,
+  "doku": "galvaniz",
+  "olcek": [
+   0.5,
+   0.5
+  ]
+ },
+ "siva": {
+  "renk": [
+   1,
+   1,
+   1
+  ],
+  "puruz": 0.95,
+  "metal": 0,
+  "doku": "badana",
+  "olcek": [
+   0.4,
+   0.4
+  ]
+ },
+ "kandil": {
+  "renk": [
+   0.0232,
+   0.0103,
+   0.003
+  ],
+  "puruz": 0.4,
+  "metal": 0,
+  "isik": [
+   1.7,
+   0.7759,
+   0.1738
+  ]
+ },
+ "talas": {
+  "renk": [
+   0.7454,
+   0.4851,
+   0.2542
+  ],
+  "puruz": 1,
+  "metal": 0,
+  "doku": "siva",
+  "olcek": [
+   1.6,
+   1.6
+  ]
+ },
+ "cini": {
+  "renk": [
+   1,
+   1,
+   1
+  ],
+  "puruz": 0.22,
+  "metal": 0,
+  "doku": "cini",
+  "olcek": [
+   2,
+   2
+  ]
+ },
+ "cini2": {
+  "renk": [
+   0.0048,
+   0.1022,
+   0.117
+  ],
+  "puruz": 0.3,
+  "metal": 0
+ },
+ "hali": {
+  "renk": [
+   1,
+   1,
+   1
+  ],
+  "puruz": 0.98,
+  "metal": 0,
+  "doku": "hali",
+  "olcek": [
+   1.6129032258064517,
+   0.8695652173913044
+  ]
+ },
+ "hali2": {
+  "renk": [
+   1,
+   1,
+   1
+  ],
+  "puruz": 0.98,
+  "metal": 0,
+  "doku": "hali2",
+  "olcek": [
+   1.3513513513513513,
+   0.8333333333333334
+  ]
+ },
+ "kubbe": {
+  "renk": [
+   1,
+   1,
+   1
+  ],
+  "puruz": 0.92,
+  "metal": 0,
+  "doku": "kubbe",
+  "olcek": [
+   16,
+   1
+  ],
+  "cift": true
+ },
+ "boya_yesil": {
+  "renk": [
+   0.0086,
+   0.0578,
+   0.0284
+  ],
+  "puruz": 0.5,
+  "metal": 0
+ },
+ "kiremit": {
+  "renk": [
+   0.7913,
+   0.5271,
+   0.3613
+  ],
+  "puruz": 0.82,
+  "metal": 0,
+  "doku": "tugla",
+  "olcek": [
+   1.7,
+   1.7
+  ]
+ },
+ "kor": {
+  "renk": [
+   0.006,
+   0.0012,
+   0.0006
+  ],
+  "puruz": 1,
+  "metal": 0,
+  "isik": [
+   1.6,
+   0.0872,
+   0.0083
+  ]
+ },
+ "boya_s2": {
+  "renk": [
+   0.2542,
+   0.1274,
+   0.0052
+  ],
+  "puruz": 0.44,
+  "metal": 0,
+  "cift": true
+ },
+ "bez": {
+  "renk": [
+   0.2122,
+   0.2623,
+   0.1248
+  ],
+  "puruz": 0.95,
+  "metal": 0,
+  "doku": "kumas",
+  "olcek": [
+   2,
+   2
+  ],
+  "cift": true
+ },
+ "bez2": {
+  "renk": [
+   0.3663,
+   0.1812,
+   0.0723
+  ],
+  "puruz": 0.95,
+  "metal": 0,
+  "doku": "kumas",
+  "olcek": [
+   2,
+   2
+  ],
+  "cift": true
+ },
+ "cuval": {
+  "renk": [
+   0.552,
+   0.4621,
+   0.305
+  ],
+  "puruz": 0.97,
+  "metal": 0,
+  "doku": "kumas",
+  "olcek": [
+   3.2,
+   3.2
+  ]
+ },
+ "halat": {
+  "renk": [
+   0.552,
+   0.3515,
+   0.1329
+  ],
+  "puruz": 0.95,
+  "metal": 0,
+  "doku": "kumas",
+  "olcek": [
+   5,
+   20
+  ]
+ },
+ "deri": {
+  "renk": [
+   1,
+   1,
+   1
+  ],
+  "puruz": 0.56,
+  "metal": 0,
+  "doku": "deri",
+  "olcek": [
+   11,
+   11
+  ]
+ },
+ "ceket": {
+  "renk": [
+   0.0666,
+   0.0844,
+   0.0423
+  ],
+  "puruz": 0.92,
+  "metal": 0,
+  "doku": "kumas",
+  "olcek": [
+   9,
+   9
+  ]
+ },
+ "deri_k": {
+  "renk": [
+   0.1022,
+   0.1022,
+   0.1022
+  ],
+  "puruz": 0.9,
+  "metal": 0,
+  "doku": "deri",
+  "olcek": [
+   11,
+   11
+  ]
+ },
+ "ceket_k": {
+  "renk": [
+   0.0144,
+   0.0185,
+   0.0103
+  ],
+  "puruz": 0.95,
+  "metal": 0,
+  "doku": "kumas",
+  "olcek": [
+   9,
+   9
+  ]
+ },
+ "siyah": {
+  "renk": [
+   0.0097,
+   0.011,
+   0.0137
+  ],
+  "puruz": 0.36,
+  "metal": 0.55
+ },
+ "mum": {
+  "renk": [
+   0.3325,
+   0.2831,
+   0.1812
+  ],
+  "puruz": 0.55,
+  "metal": 0
+ },
+ "gece": {
+  "renk": [
+   0.0103,
+   0.0232,
+   0.0612
+  ],
+  "puruz": 1,
+  "metal": 0,
+  "duz": true
+ },
+ "zduvar": {
+  "renk": [
+   1,
+   1,
+   1
+  ],
+  "puruz": 0.8,
+  "metal": 0,
+  "doku": "orgu",
+  "olcek": [
+   1,
+   1
+  ]
+ },
+ "zzemin": {
+  "renk": [
+   1,
+   1,
+   1
+  ],
+  "puruz": 0.62,
+  "metal": 0,
+  "doku": "dose",
+  "olcek": [
+   1,
+   1
+  ]
+ },
+ "cam_sicak": {
+  "renk": [
+   0.0103,
+   0.0044,
+   0.0018
+  ],
+  "puruz": 0.3,
+  "metal": 0,
+  "isik": [
+   0.42,
+   0.1357,
+   0.0215
+  ]
+ },
+ "vitray": {
+  "renk": [
+   1,
+   1,
+   1
+  ],
+  "puruz": 0.2,
+  "metal": 0,
+  "doku": "vitray",
+  "olcek": [
+   1.6,
+   1.6
+  ],
+  "isik": [
+   0.0342,
+   0.0567,
+   0.123
+  ]
+ },
+ "vitray_dis": {
+  "renk": [
+   1,
+   1,
+   1
+  ],
+  "puruz": 0.2,
+  "metal": 0,
+  "doku": "vitray",
+  "olcek": [
+   1.6,
+   1.6
+  ],
+  "isik": [
+   1.3,
+   0.6231,
+   0.2442
+  ]
+ },
+ "cam": {
+  "renk": [
+   0.003,
+   0.0044,
+   0.006
+  ],
+  "puruz": 0.06,
+  "metal": 0.2
+ },
+ "porselen": {
+  "renk": [
+   0.0685,
+   0.0137,
+   0.0052
+  ],
+  "puruz": 0.2,
+  "metal": 0
+ },
+ "kemik": {
+  "renk": [
+   0.4793,
+   0.4072,
+   0.2705
+  ],
+  "puruz": 0.66,
+  "metal": 0
+ },
+ "toprak": {
+  "renk": [
+   0.1559,
+   0.0723,
+   0.0296
+  ],
+  "puruz": 1,
+  "metal": 0,
+  "doku": "siva",
+  "olcek": [
+   0.6,
+   0.6
+  ]
+ },
+ "kagit": {
+  "renk": [
+   0.3231,
+   0.2831,
+   0.2016
+  ],
+  "puruz": 0.9,
+  "metal": 0
+ },
+ "komur": {
+  "renk": [
+   0.0033,
+   0.003,
+   0.0027
+  ],
+  "puruz": 0.9,
+  "metal": 0
+ }
+}
