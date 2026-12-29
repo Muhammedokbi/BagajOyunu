@@ -43,6 +43,10 @@ Altı bölüm, yaklaşık bir saat, üç ayrı son. Karakterlerin yerleri, şifr
 </tr>
 </table>
 
+<p align="center"><img src="gorsel/readme/selfie.jpg" width="900" alt="Toplu selfie: en önde telefonu tutan Bertuğ, arkasında kollarını kavuşturmuş on bir kişilik ekip, Ozan ile Berk arkadaşlarının sırtında, Erdem'in elinde telsiz, en arkada Yiğit'in arabası ve sisli orman"></p>
+
+<p align="center"><i>Çekim arası. Telefon Bertuğ'da.</i></p>
+
 ## V3'te yeni
 
 - **Herkesin kendi yüzü var.** On iki kişi tek tek modellendi: saçları, gözlükleri, kıyafetleri, elleri ayrı. Göz kırpıyor, bakıyor, konuşurken ağızları oynuyor.

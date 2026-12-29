@@ -80,6 +80,8 @@ Yüzler oyunun çizim tarzında, fotoğrafa bakılarak elle modellendi. Fotoğra
 | Cami ve altındaki atölye, camide güvenli bölge | bitti |
 | Kalemin doğru tutulması | bitti |
 | Karakterlerin yüzleri ve kıyafetleri | bitti |
-| Aynada Yiğit, arkada kırmızı ışıkta Bertuğ | oyunda bitti, fragmanda çekimi yapılıyor |
+| Aynada Yiğit, arkada kırmızı ışıkta Bertuğ | bitti; oyunda da filmde de var |
 | Sürerken gözün direksiyona yakın durması | bitti |
-| Yeni zip ve GitHub | hazırlanıyor |
+| V3 fragmanı, dikey videolar, sayfa görselleri | bitti |
+| Toplu selfie: Bertuğ çekiyor, ekip TEKNOFEST pozunda | bitti ([`selfi.py`](../araclar/blender/selfi.py)) |
+| Kendi motorumuz (Rust ve C++), Windows ve Linux | bitti ([`motor/`](../motor/README.md)) |
