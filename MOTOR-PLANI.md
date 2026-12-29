@@ -48,6 +48,7 @@ Karar: motor baştan sona **Rust ve C++**. Kod [`motor/`](motor/README.md) klas�
 | Bertuğ kameranın dibine gelince fener yüzünü bembeyaz yakıyordu | Fener çok yakındakini kısarak aydınlatır |
 | Ağır çizimde ok fareyi kaçırıyor, çekişin son parçası kayboluyordu | Tutma farenin ilk basıldığı yere bakar; bırakıldığı karede son parça da uygulanır |
 | Arabanın dörtlüleri videoda sonradan boyanarak söndürülüyordu, kara leke kalıyordu | Lambaların gücü zamana bağlanır: dörtlü yanıp söner, sahnenin ortasında elektrik kesilir |
+| Banner için cami çekilirken önündeki ağaçlar minareyi kapatıyordu | `--seyrelt x,z,yarıçap`: o dairedeki ağaçlar çekimde görünmez; sahne dosyasına da yazılır |
 | Geri alma yalnız nesneleri biliyordu | Kişi, poz, kare ve fener değişiklikleri de aynı sırada geri alınır |
 
 ## Dürüst hesap

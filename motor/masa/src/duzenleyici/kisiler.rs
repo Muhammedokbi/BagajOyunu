@@ -256,6 +256,7 @@ impl Duzenleyici {
         self.z = Zaman { en: k.sure * 1.06, c: k, ..Default::default() };
         self.sec = Secim::Yok;
         self.gecmis.sahne_acildi(&self.z.c);
+        self.cizer.seyrelt(&self.q, &self.s, &self.z.c.seyrelt);
         self.zamani_uygula();
     }
     pub(super) fn sahne_secici(&mut self, ui: &mut Ui) {

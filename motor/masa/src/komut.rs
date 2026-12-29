@@ -52,6 +52,7 @@ Ekler
                       --kisi bertug:kos@x,z,yön,y   sahneye kişi koyar, birden çok yazılabilir (yön ve y yazılmayabilir)
                       --fener x,y,z,x,y,z           fenerin yeri ve baktığı nokta; yazılmazsa kameranın elinde
   kare ve film için:  --boy 1600x900  --gece  --yagmur 0.6  --simsek 1  --lamba 0 (elektrik kesik)
+                      --seyrelt x,z,yarıçap   o dairedeki ağaçlar çizilmez, birden çok yazılabilir
   film için:          --fps 30  --bulanik 4 (hareket bulanıklığı)  --ses muzik.mp3
                       --aralik 6.5,7  yalnız o saniyeler; kare sıraları filmin tamamındakiyle aynı
 ";
@@ -63,7 +64,7 @@ pub struct Girdi {
     ek: Vec<(String, String)>,
 }
 /// Yanına değer alan ekler ve tek başına yazılanlar
-const DEGERLI: [&str; 17] = ["lamba", "aralik", "kok", "o", "boy", "goz", "hedef", "aci", "fps", "resim", "kisi", "fener", "yagmur", "simsek", "ses", "bulanik", "zaman"];
+const DEGERLI: [&str; 18] = ["seyrelt", "lamba", "aralik", "kok", "o", "boy", "goz", "hedef", "aci", "fps", "resim", "kisi", "fener", "yagmur", "simsek", "ses", "bulanik", "zaman"];
 const YALNIZ: [&str; 7] = ["json", "gece", "isaretsiz", "surum", "yardim", "h", "help"];
 
 impl Girdi {
@@ -186,7 +187,7 @@ pub fn kamera_kur(s: &Sahne, ad: &str) -> Result<(Kamera, Option<u32>), Hata> {
 
 /// Komut satırından gelip görüntünün üstüne geçenler: kamera, kişiler, fener
 #[derive(Default)]
-struct Ustune { goz: Option<Vec3>, hedef: Option<Vec3>, aci: Option<f32>, kisi: Vec<KisiAn>, fener: Option<Fener> }
+struct Ustune { goz: Option<Vec3>, hedef: Option<Vec3>, aci: Option<f32>, kisi: Vec<KisiAn>, fener: Option<Fener>, seyrelt: Vec<[f32; 3]> }
 impl Ustune {
     fn oku(g: &Girdi, zemin: &dyn Fn(f32, f32) -> f32) -> Result<Self, Hata> {
         let fener = g.ek("fener").map(|d| -> Result<Fener, Hata> {
@@ -195,7 +196,7 @@ impl Ustune {
             let (yer, h) = (Vec3::new(x, y, z), Vec3::new(a, b, c));
             Ok(Fener { yer, yon: (h - yer).normalize_or(Vec3::NEG_Z), guc: 1.0, elde: false })
         }).transpose()?;
-        Ok(Self { goz: g.nokta("goz")?, hedef: g.nokta("hedef")?, aci: g.ek("aci").map(sayi).transpose()?.map(|a| a.clamp(5.0, 130.0)), kisi: g.hepsi("kisi").map(|q| kisi_coz(q, zemin)).collect::<Result<_, _>>()?, fener })
+        Ok(Self { goz: g.nokta("goz")?, hedef: g.nokta("hedef")?, aci: g.ek("aci").map(sayi).transpose()?.map(|a| a.clamp(5.0, 130.0)), kisi: g.hepsi("kisi").map(|q| kisi_coz(q, zemin)).collect::<Result<_, _>>()?, fener, seyrelt: g.hepsi("seyrelt").map(|d| { let l = d.split(',').map(sayi).collect::<Result<Vec<_>, _>>()?; <[f32; 3]>::try_from(l).map_err(|_| Hata::yeni("--seyrelt üç sayı ister: x,z,yarıçap")) }).collect::<Result<_, _>>()? })
     }
     fn kamera(&self, k: &mut Kamera) {
         if let Some(p) = self.goz { k.konum = p; }
@@ -345,6 +346,7 @@ pub fn calistir(g: &Girdi, kok: &Path) -> Result<(), Hata> {
             if let Some(y) = kare_sahnesi(kok, ad, yer.is_ok(), zaman.is_some()) { // zaman çizelgesinin tek bir anı
                 let c = Cizelge::oku(&y)?;
                 let mut r = Resimci::yeni(&mut s, g.boy()?)?;
+                r.cizer.seyrelt(&r.q, &s, &[&c.seyrelt[..], &ust.seyrelt].concat());
                 r.sahne(&mut s, &c, g.ayar(c.ayar.unwrap_or_default())?, zaman.unwrap_or(0.0), &ust)?.save(&yol).map_err(|e| Hata::yeni(format!("{} yazılamadı: {e}", yol.display())))?;
                 yaz!("{}", yol.display());
                 return Ok(());
@@ -352,6 +354,7 @@ pub fn calistir(g: &Girdi, kok: &Path) -> Result<(), Hata> {
             let (mut k, sec) = yer?;
             ust.kamera(&mut k);
             let mut r = Resimci::yeni(&mut s, g.boy()?)?;
+            r.cizer.seyrelt(&r.q, &s, &ust.seyrelt);
             r.cizer.kisiler(&r.dev, &r.q, &s, &ust.kisi, k.konum)?;
             r.cek(&s, &Gorunum { secili: sec.filter(|_| !g.var("isaretsiz")), fener: ust.fener, ..Gorunum::yeni(k, ayar, zaman.unwrap_or(3.0)) }, &yol)?;
             if js { jyaz(json!({ "resim": yol, "goz": y3(k.konum), "yon": k.yon, "egim": k.egim, "aci": k.aci })); } else { yaz!("{}   göz {:.2},{:.2},{:.2}   yön {:.0}°   eğim {:.0}°", yol.display(), k.konum.x, k.konum.y, k.konum.z, k.yon, k.egim); }
@@ -366,6 +369,7 @@ pub fn calistir(g: &Girdi, kok: &Path) -> Result<(), Hata> {
             let kareler = aralik(g.ek("aralik"), c.sure, fps)?;
             let mut y = Yazici::ac(&yol, boy, fps, g.ek("ses"))?;
             let mut r = Resimci::yeni(&mut s, boy)?;
+            r.cizer.seyrelt(&r.q, &s, &[&c.seyrelt[..], &ust.seyrelt].concat());
             let (n, mut ort, bas) = (kareler.len() as u32, Ortala::yeni((boy.0 * boy.1 * 3) as usize), std::time::Instant::now());
             for (sira, i) in (1..).zip(kareler) {
                 // obtüratör karenin yarısı kadar açık kalır; ara kareler o süreye yayılır

@@ -104,6 +104,12 @@ Haritanın istenen yerine kişi koyup resim çekmek (kişi:poz@x,z,yön):
 motor/program/bagaj-motor kare kule --gece --kisi bertug:dort@-201.6,89.2,245 -o kule.png
 ```
 
+Kadrajı kapatan ağaçları gizlemek (x, z, yarıçap; birden çok yazılabilir):
+
+```bash
+motor/program/bagaj-motor kare hizar --goz=-246,3,-80 --hedef=-259,12,-36 --seyrelt=-257,-52,17 --seyrelt=-257,-70,15 -o cami.png
+```
+
 Kayıtlı sahneyi dikey videoya çekmek:
 
 ```bash

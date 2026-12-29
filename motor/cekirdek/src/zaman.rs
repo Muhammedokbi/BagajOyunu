@@ -121,10 +121,13 @@ pub struct Cizelge {
     /// sahnenin görünüşü: gece, yağmur, sis...
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ayar: Option<crate::cizim::Ayar>,
+    /// bu sahnede görünmeyen ağaçlar: `[x, z, yarıçap]` daireleri
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub seyrelt: Vec<[f32; 3]>,
 }
 impl Default for Cizelge {
     fn default() -> Self {
-        Self { ad: "gezinti".into(), sure: 20.0, iz: BTreeMap::new(), taban: BTreeMap::new(), kisi: vec![], ayar: None }
+        Self { ad: "gezinti".into(), sure: 20.0, iz: BTreeMap::new(), taban: BTreeMap::new(), kisi: vec![], ayar: None, seyrelt: vec![] }
     }
 }
 

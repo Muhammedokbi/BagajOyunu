@@ -167,6 +167,8 @@ pub struct Sahne {
     pub agac: usize,
     /// ağaçların kökü: x, z
     pub govde: Vec<[f32; 2]>,
+    /// ağaç, çalı ve otların kopyaları
+    pub cok: Range<u32>,
     agirlar: Vec<YerAgi>,
 }
 
@@ -253,7 +255,7 @@ impl Sahne {
             l.into_iter().map(|(d, t)| t.join().map_err(|_| Hata::yeni("model okunurken durdu"))?.map(|m| (d, m))).collect::<Result<_, _>>()
         })?;
         let mut k = Kurucu {
-            s: Sahne { kok: kok.into(), yerler: vec![], nesne: vec![], malzeme: h.malzeme.clone(), doku: h.doku.clone(), zemin_doku: h.zemin_doku, yol_doku: h.yol_doku, kose: vec![], indis: vec![], kopya: vec![], cizim: vec![], isik: h.isik.clone(), alev: h.alev.clone(), zemin, agac: 0, govde: vec![], agirlar: vec![] },
+            s: Sahne { kok: kok.into(), yerler: vec![], nesne: vec![], malzeme: h.malzeme.clone(), doku: h.doku.clone(), zemin_doku: h.zemin_doku, yol_doku: h.yol_doku, kose: vec![], indis: vec![], kopya: vec![], cizim: vec![], isik: h.isik.clone(), alev: h.alev.clone(), zemin, agac: 0, govde: vec![], cok: 0..0, agirlar: vec![] },
             ham: vec![],
         };
         for y in &h.yerler {
@@ -337,6 +339,7 @@ impl Sahne {
 
         // --- orman: çok sayıda aynı ağ; gövdenin uzakta kullanılan sade hâli aynı yerleşimi paylaşır ---
         let mut cok_ag: HashMap<usize, (i32, Range<u32>, Vec3, Vec3)> = HashMap::new();
+        let cok_bas = k.s.kopya.len() as u32;
         let mut gorulen: HashMap<&str, usize> = HashMap::new();
         let kac_im = h.cok.iter().fold(HashMap::<&str, usize>::new(), |mut a, c| { *a.entry(&c.im).or_default() += 1; a });
         let f32ler = |o: usize, n: usize| -> Result<Vec<f32>, Hata> { Ok(veri.get(o..o + n * 4).ok_or_else(|| Hata::yeni("orman verisi eksik"))?.chunks_exact(4).map(|b| f32::from_le_bytes([b[0], b[1], b[2], b[3]])).collect()) };
@@ -366,8 +369,16 @@ impl Sahne {
             let aralik = match mz.tur.as_str() { "govde" if kac_im[c.im.as_str()] > 1 => if sira == 0 { [0.0, 34.0] } else { [34.0, f32::INFINITY] }, "ot" => [0.0, 55.0], _ => [0.0, f32::INFINITY] };
             k.s.cizim.push(Cizim { indis, taban, malzeme: c.malzeme as u32, kopya: ilk..ilk + c.n as u32, alt: a, ust: u, tur: tur(mz), aralik, nesne: None });
         }
+        k.s.cok = cok_bas..k.s.kopya.len() as u32;
 
         k.bitir()
+    }
+
+    /// Kadrajı kapatan ağaçlar çekimde aradan çıksın: `[x, z, yarıçap]` dairelerinin içindekiler görünmez olur
+    pub fn seyrek(&self, daire: &[[f32; 3]]) -> Vec<Kopya> {
+        let mut l = self.kopya[self.cok.start as usize..self.cok.end as usize].to_vec();
+        for k in &mut l { if daire.iter().any(|d| (k.m[3] - d[0]).hypot(k.m[11] - d[1]) < d[2]) { for i in [0, 1, 2, 4, 5, 6, 8, 9, 10] { k.m[i] = 0.0; } } }
+        l
     }
 
     // ---- bulma ----
@@ -546,6 +557,17 @@ pub(crate) mod sinama {
         let boy = n.ust - n.alt;
         assert!(boy.x.max(boy.z) > 1.5 && boy.x.max(boy.z) < 2.6 && boy.y < 1.2, "yatak boyu {boy}");
         assert!(s.cizim.iter().all(|c| c.indis.end as usize <= s.indis.len() && c.kopya.end as usize <= s.kopya.len() && (c.malzeme as usize) < s.malzeme.len()));
+    }
+    #[test]
+    fn seyreltilen_dairedeki_agaclar_gorunmez_otekiler_kalir() {
+        let s = dunya();
+        let [x, z] = s.govde[100];
+        let k = s.seyrek(&[[x, z, 6.0]]);
+        let bos = |k: &Kopya| k.m[0] == 0.0 && k.m[5] == 0.0 && k.m[10] == 0.0;
+        let icinde = |k: &Kopya| (k.m[3] - x).hypot(k.m[11] - z) < 6.0;
+        assert!(s.govde.len() > 4000 && k.len() == s.cok.len());
+        assert!(k.iter().filter(|k| icinde(k)).count() > 0 && k.iter().all(|k| bos(k) == icinde(k)));
+        assert!(!s.seyrek(&[]).iter().any(bos));
     }
     #[test]
     fn kimlikler_tek() {

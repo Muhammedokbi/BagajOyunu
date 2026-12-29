@@ -320,7 +320,7 @@ impl Cizer {
         let tampon = |ad: &str, veri: &[u8], tur: wgpu::BufferUsages| dev.create_buffer_init(&wgpu::util::BufferInitDescriptor { label: Some(ad), contents: veri, usage: tur });
         let kose = tampon("köşe", bytemuck::cast_slice(&std::mem::take(&mut s.kose)), wgpu::BufferUsages::VERTEX);
         let indis = tampon("indis", bytemuck::cast_slice(&std::mem::take(&mut s.indis)), wgpu::BufferUsages::INDEX);
-        let kopya = tampon("kopya", bytemuck::cast_slice(&s.kopya), wgpu::BufferUsages::VERTEX);
+        let kopya = tampon("kopya", bytemuck::cast_slice(&s.kopya), wgpu::BufferUsages::VERTEX | wgpu::BufferUsages::COPY_DST);
         let l: Vec<NesneU> = s.nesne.iter().map(|n| NesneU { m: satir(n.matris()), bayrak: [n.don.gizli as u32, 0, 0, 0] }).collect();
         let nesne = tampon("nesne", bytemuck::cast_slice(&l), wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST);
         let kare = kare_tampon(dev);
@@ -472,6 +472,12 @@ impl Cizer {
         for c in s.cizim.iter_mut().filter(|c| c.nesne == Some(i) || (c.nesne.is_none() && c.tur != Tur::Yaprak && na.cmple(c.ust).all() && nb.cmpge(c.alt).all())) {
             (c.alt, c.ust) = (c.alt.min(a), c.ust.max(b));
         }
+        self.surum += 1;
+    }
+
+    /// Dairelerin içindeki ağaçları çizimden çıkarır; boş liste hepsini geri getirir
+    pub fn seyrelt(&mut self, q: &wgpu::Queue, s: &Sahne, daire: &[[f32; 3]]) {
+        q.write_buffer(&self.kopya, s.cok.start as u64 * size_of::<Kopya>() as u64, bytemuck::cast_slice(&s.seyrek(daire)));
         self.surum += 1;
     }
 
