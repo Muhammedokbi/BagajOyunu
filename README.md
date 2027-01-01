@@ -172,3 +172,15 @@ araclar/dagitim/itch.sh cikti
 ---
 
 **English:** BAGAJ ("Trunk") V3 is a free first-person horror game that runs in the browser and opens with a three-minute short film. Six chapters, about an hour, three endings. Every building and character was modelled in Blender for this version; the source files are in [`modeller/`](modeller). It also has its own engine and level editor, written from scratch in Rust and C++: [`motor/`](motor/README.md). Turkish voice and subtitles only. [Play it on itch.io](https://bagajstudio.itch.io/bagaj).
+
+## Lisans ve izin
+
+Telif hakkı (c) 2027 Muhammed Okbi. Bu proje [PolyForm Noncommercial 1.0.0](LICENSE) lisansıyla paylaşılır.
+
+- **Serbest:** kişisel, okul ve araştırma amaçlı, ticari olmayan kullanım.
+- **İsim kalır:** paylaşılan her kopyada, değiştirilmiş olsa bile, lisans ve şu satır bulunmalıdır:
+  `Required Notice: Copyright (c) 2027 Muhammed Okbi (https://github.com/Muhammedokbi)`
+- **İzin gerekir:** para kazanmak için veya şirkette kullanmadan önce yazılı izin alınmalıdır. İletişim: [https://muhammedokbi.github.io/profile/](https://muhammedokbi.github.io/profile/)
+- Başkalarına ait kütüphane, model, görsel ve yazı tipleri bu lisansa girmez, kendi lisanslarında kalır. Başkasına ait olanlar: `lib` içindeki Three.js (MIT) ve Theatre.js (Apache 2.0), Barlow ve Caveat yazı tipleri (SIL OFL) ve "Kullanılanlar" bölümünde sayılan diğerleri.
+
+**English:** Free for noncommercial use if the license and the notice line above are kept. Commercial use needs prior written permission: [contact](https://muhammedokbi.github.io/profile/). Third-party parts keep their own licenses.
